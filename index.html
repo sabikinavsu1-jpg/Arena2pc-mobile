@@ -3378,6 +3378,9 @@ function poseMdlKnife(m, name, time, shift){
   }
 }
 const mdlTime = (m, name) => { const q = m.mdl.data.seqs[name]; return (q.n - 1)/q.fps; };
+// в осмотре обычных ножей КТ/Т первые ~3.4 секунды нож стоит неподвижно — это и было «отставание»; начинаем сразу с движения
+const INSPECT_LEAD = { ctknife:3.3, tknife:3.3 };
+const inspectLead = m => INSPECT_LEAD[m?.mdl?.kind] || 0;
 // положение рук на экране: угол обзора из настроек и покачивание при ходьбе
 function placeMdlKnife(m, bx, by){
   const k = Math.tan(wCam.fov*Math.PI/360) / Math.tan(((m.mdl.fov || MDL_FOV) + wCam.fov - 60)*Math.PI/360);
@@ -3397,7 +3400,7 @@ function mdlClip(m, name, time, speed = 1){
 function animateMdlKnife(m){
   const calm = state.inspect != null || state.slash != null ? .3 : 1;
   placeMdlKnife(m, Math.sin(state.bob)*.004*calm, Math.abs(Math.cos(state.bob))*.005*calm);
-  if (state.inspect != null) mdlClip(m, 'inspect', state.inspect);
+  if (state.inspect != null) mdlClip(m, 'inspect', state.inspect + inspectLead(m));
   else if (state.slash != null) { const name = 'slash' + state.slashSide; mdlClip(m, name, slashShape(Math.min(1, state.slash/MDL_SLASH))*mdlTime(m, name)); }
   else if (state.equipTime < mdlTime(m, 'draw')) mdlClip(m, 'draw', state.equipTime);
   else mdlClip(m, 'idle', 0);
@@ -3406,8 +3409,9 @@ function animateMdlKnife(m){
 // взмах: удар показываем как есть, участок, где рука целиком за краем экрана, проматываем, дальше — возврат
 const slashShape = p => p < .35 ? p/.35*.25 : p < .45 ? .25 + (p - .35)*3 : .55 + (p - .45)/.55*.45;
 const knifeSlashTime = () => state.currentWeaponModel?.mdl ? MDL_SLASH : .55;
-const knifeInspectTime = () => state.currentWeaponModel?.mdl ? mdlTime(state.currentWeaponModel, 'inspect') : proceduralInspectTime();
+const knifeInspectTime = () => state.currentWeaponModel?.mdl ? mdlTime(state.currentWeaponModel, 'inspect') - inspectLead(state.currentWeaponModel) : proceduralInspectTime();
 loadKnife(settings.knife);
+loadKnife('ctknife'); loadKnife('tknife');   // обычные ножи КТ и Т грузим сразу в меню, а не в начале раунда: иначе первые секунды в руке рисованный нож и анимация отстаёт
 loadKnife('m9');   // из этой модели берутся запасные руки для гранат
 for (const k of MDL_KINDS) if (isNadeFile(k)) loadKnife(k);
 
@@ -3992,7 +3996,7 @@ function damagePlayer(amount, from, info){
   SFX.play(info?.head && armored ? 'headshot' : state.playerHP <= 0 ? 'death' : armored ? 'kevlar' : 'hurt');
   const v = $('damageVig'); v.classList.add('show'); setTimeout(() => v.classList.remove('show'), 120);
   if (state.playerHP <= 0) {
-    state.playerHP = 0; state.alive = false; state.playerDeaths++;
+    state.playerHP = 0; state.alive = false; state.playerDeaths++; state.kit = false;
     if (net.match) net.send({ t:'die', victim:net.id, by:from.id, info });
     if (from !== playerActor) { from.rec.kills++; reward(from, killReward(info.weapon)); }
     showKill(from, playerActor, info);
@@ -5159,7 +5163,9 @@ function danceCamera(){
   camera.rotation.set(player.pitch, player.yaw, 0);
 }
 // ===== БОМБА C4 (классика, не в сети): террористы ставят, спецназ разминирует =====
-const BOMB = { fuse:40, plant:3.2, defuse:10, radius:22 };
+const BOMB = { fuse:40, plant:3.2, defuse:10, defuseKit:5, radius:22 };
+// набор сапёра: с ним разминируют за 5 секунд, без него за 10; у ботов набор есть примерно у половины
+const defuseTime = who => (who === playerActor ? state.kit : who && (who.kit ??= Math.random() < .5)) ? BOMB.defuseKit : BOMB.defuse;
 const bomb = { held:false, phase:'off', carrier:null, pos:null, sites:[], site:null, pAct:null, defuser:null, dprog:0, dFrame:0, chaser:null, beep:0, mesh:null, led:null, hint:null };
 let bombRig = null, bombView = null, bombHeld = false, bombFrame = 0, bombData = null, bombTried = false;
 const bombOn = () => ['classic', 'comp', 'wingman'].includes(state.mode) && !net.match;
@@ -5446,7 +5452,7 @@ function bombStep(dt){
       if (bomb.led) { bomb.led.visible = true; setTimeout(() => { if (bomb.led) bomb.led.visible = false; }, 90); }
     }
     if (bomb.defuser && (!bomb.defuser.alive || bombFrame - bomb.dFrame > 4)) { bomb.defuser = null; bomb.dprog = 0; }
-    if (bomb.defuser) { bomb.dprog += dt; if (bomb.dprog >= BOMB.defuse) bombDefused(); }
+    if (bomb.defuser) { bomb.dprog += dt; if (bomb.dprog >= defuseTime(bomb.defuser)) bombDefused(); }
   }
   bombUi();
 }
@@ -5457,13 +5463,15 @@ function bombPlayer(dt){
     else if (bomb.phase === 'planted' && state.team === 'CT' && bombNear(P, bomb.pos, 1.8)) kind = 'defuse';
   }
   bomb.hint = kind;
-  if (kind && (keys.KeyE || bombHeld || (bomb.held && state.fireHeld)) && playing()) {
+  // закладка — только с бомбой в руках и кнопкой огня (достань её слотом бомбы); разминирование — кнопкой «Разминировать» / E
+  const press = kind === 'plant' ? bomb.held && state.fireHeld : keys.KeyE || bombHeld;
+  if (kind && press && playing()) {
     const a = bomb.pAct;
     if (!a || a.kind !== kind || Math.hypot(P.x-a.x, P.z-a.z) > .4) bomb.pAct = { kind, p:0, x:P.x, z:P.z };
     else {
       a.p += dt;
       if (kind === 'plant' && a.p >= BOMB.plant) bombPlant(P.clone(), playerActor);
-      else if (kind === 'defuse' && a.p >= BOMB.defuse) bombDefused();
+      else if (kind === 'defuse' && a.p >= defuseTime(playerActor)) bombDefused();
     }
   } else bomb.pAct = null;
 }
@@ -5531,8 +5539,9 @@ function bombUi(){
     if (bomb.phase === 'carried') txt = bomb.carrier === playerActor ? `У тебя бомба • точка ${bomb.site.n}` : t === 'T' ? 'Бомба у напарника' : '';
     else if (bomb.phase === 'dropped') txt = t === 'T' ? 'Бомба упала — подбери!' : 'Бомба упала';
     else if (bomb.phase === 'planted') txt = t === 'CT' ? `Бомба на точке ${bomb.site.n} — разминируй!` : `Охраняй бомбу • точка ${bomb.site.n}`;
-    if (bomb.hint === 'plant') btn = 'Поставить'; else if (bomb.hint === 'defuse') btn = 'Разминировать';
-    if (bomb.pAct) bar = bomb.pAct.p / (bomb.pAct.kind === 'plant' ? BOMB.plant : BOMB.defuse);
+    if (bomb.hint === 'plant') txt = bomb.held ? `Зажми огонь — ставишь бомбу • точка ${bomb.site.n}` : `Точка ${bomb.site.n}: достань бомбу и зажми огонь`;
+    else if (bomb.hint === 'defuse') btn = 'Разминировать';
+    if (bomb.pAct) bar = bomb.pAct.p / (bomb.pAct.kind === 'plant' ? BOMB.plant : defuseTime(playerActor));
     else if (bomb.defuser && state.team === 'T') bar = 0;
   }
   const key = txt + '|' + btn + '|' + Math.round(bar*50);
@@ -5994,7 +6003,7 @@ function newRoster(){
 
 // ===== ДЕНЬГИ И ЗАКУП (только соревновательный) =====
 const ECO = { start:800, max:16000, win:3250, loss:1900, buyTime:20 };
-const PRICES = { m4a4:2900, m4a1:2900, ak47:2700, scout:1700, awp:4750, deagle:700, revolver:600, usp:200, glock:200, he:300, flash:200, smoke:300, molotov:400, decoy:50 };
+const PRICES = { kit:400, m4a4:2900, m4a1:2900, ak47:2700, scout:1700, awp:4750, deagle:700, revolver:600, usp:200, glock:200, he:300, flash:200, smoke:300, molotov:400, decoy:50 };
 const killReward = weapon => weapon === 'awp' ? 100 : 300;
 // size — игроков в команде, win/max — раунды, maps — на каких картах идёт режим (остальные — на любой)
 const MODE_INFO = { dm:{ size:5 }, classic:{ size:5, win:5, max:8 }, comp:{ size:5, win:9, max:16, eco:true },
@@ -6041,7 +6050,15 @@ function botBuy(r){
   if (!r.nade && Math.random() < .5) { const kind = botNadeKind(); if (pay(kind)) r.nade = kind; }
 }
 const nadeFull = id => (state.nades[id] || 0) >= NADES[id].max;
+function buyKit(){
+  if (!canBuyNow()) return 'time';
+  if (!inBuyZone()) return 'zone';
+  if (state.team !== 'CT' || state.kit) return 'owned';
+  if (state.money < PRICES.kit) return 'money';
+  state.money -= PRICES.kit; state.kit = true; SFX.play('buy'); updateHUD(); return 'ok';
+}
 function buy(id){
+  if (id === 'kit') return buyKit();
   const nade = NADES[id], slot = nade ? 'grenade' : WEAPONS[id].slot;
   if (!canBuyNow()) return 'time';
   if (!inBuyZone()) return 'zone';
@@ -6073,6 +6090,15 @@ function openBuyMenu(){
       row.appendChild(b);
     }
     body.appendChild(row);
+  }
+  if (state.team === 'CT') {
+    body.insertAdjacentHTML('beforeend', '<h3>Снаряжение</h3>');
+    const row = document.createElement('div'); row.className = 'items';
+    const b = document.createElement('button');
+    b.className = 'btn buy' + (state.kit ? ' active' : !open || state.money < PRICES.kit ? ' off' : '');
+    b.innerHTML = `<b>Набор сапёра</b><span>${state.kit ? 'куплено' : '$' + PRICES.kit}</span><small>разминирование 5 с вместо 10</small>`;
+    b.onclick = () => { if (buyKit() === 'ok') openBuyMenu(); else if (!state.kit) SFX.play('deny'); };
+    row.appendChild(b); body.appendChild(row);
   }
   body.insertAdjacentHTML('beforeend', `<p class="buy-note">Победа в раунде +$${ECO.win}, поражение +$${ECO.loss}, нож за килл $300. Максимум $${ECO.max}. Выжил — оружие остаётся.</p>`);
   openPanel('shop');
@@ -7744,7 +7770,7 @@ function beginGame(mode, map, waited){
   prewarmModels();
   closeOverlays(); releaseAll(); timers = []; stopSpectate(); clearBots(); useLevel(map);
   Object.assign(state, { inGame:true, paused:false, mode, map, playerKills:0, playerDeaths:0, scoreCT:0, scoreT:0, round:1,
-    money:ECO.start, maxRounds:MODE_INFO[mode].max || 0, roundsToWin:MODE_INFO[mode].win || 0 });
+    money:ECO.start, kit:false, maxRounds:MODE_INFO[mode].max || 0, roundsToWin:MODE_INFO[mode].win || 0 });
   state.team = Math.random() < .5 ? 'CT' : 'T'; state.enemyTeam = state.team === 'CT' ? 'T' : 'CT';
   state.chosen = { ...LOADOUTS[state.team].default };
   state.roster = net.match ? netRoster() : newRoster();
@@ -7826,6 +7852,9 @@ const NEWS = [
     'Обычный нож у команд разный: у КТ тактический кинжал, у Т охотничий нож, с твоими перчатками вместо чужих',
   ] },
   { ver:73, items:[ 'Число StatTrak на ноже теперь на открытой части клинка, а не под рукой у гарды, и стало крупнее' ] },
+  { ver:76, items:[ 'Обычный нож больше не отстаёт на несколько секунд: модели ножей КТ и Т грузятся сразу в меню' ] },
+  { ver:77, items:[ 'Осмотр обычного ножа начинается сразу: раньше нож 3 секунды стоял неподвижно, а потом начиналась анимация' ] },
+  { ver:78, items:[ 'Бомбу теперь ставят так: достать слотом бомбы и зажать кнопку огня (кнопки «Поставить» больше нет). Набор сапёра ($400, за КТ): разминирование 5 с вместо 10' ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
 function showNews(){
