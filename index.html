@@ -3385,11 +3385,15 @@ function placeMdlKnife(m, bx, by){
   if (m.mdl.glove !== settings.glove) paintMdlHands(m);
 }
 function mdlClip(m, name, time, speed = 1){
-  const clicks = m.mdl.data.seqs[name].clicks, was = m.mdl.heard;
-  if (was?.name === name && was.time < time) { if (clicks.some(c => c/speed > was.time && c/speed <= time)) SFX.play('flick'); }
+  const clicks = m?.mdl?.data?.seqs?.[name]?.clicks;
+  const was = m.mdl.heard;
+  if (was?.name === name && was.time < time && Array.isArray(clicks)) {
+    if (clicks.some(c => c/speed > was.time && c/speed <= time)) SFX.play('flick');
+  }
   m.mdl.heard = { name, time };
   poseMdlKnife(m, name, time*speed);
 }
+
 function animateMdlKnife(m){
   const calm = state.inspect != null || state.slash != null ? .3 : 1;
   placeMdlKnife(m, Math.sin(state.bob)*.004*calm, Math.abs(Math.cos(state.bob))*.005*calm);
