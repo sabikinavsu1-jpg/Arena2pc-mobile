@@ -635,17 +635,6 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
 #gameHUD.spectating #bombUi,#gameHUD.spectating #bBomb{display:none}
 #newsList .nv{list-style:none;font-weight:700;color:var(--accent);margin:8px 0 2px}
 .snow-card{border-color:#8fd3ff!important;background:linear-gradient(135deg,rgba(80,150,220,.35),rgba(255,255,255,.08))!important}
-
-/* плашка «Обновление» в меню */
-#updBanner{position:absolute;z-index:7;top:calc(var(--bar) + 8px);left:max(14px,env(safe-area-inset-left));display:flex;align-items:center;gap:9px;max-width:min(300px,42vw);padding:7px 12px 7px 10px;border:1px solid rgba(125,255,160,.45);border-radius:8px;background:linear-gradient(180deg,rgba(20,44,28,.92),rgba(10,24,16,.92));color:#fff;text-align:left;font:inherit;cursor:pointer;pointer-events:auto}
-#updBanner[hidden]{display:none}
-#updBanner i{flex:none;width:9px;height:9px;border-radius:50%;background:#7dffa0}
-#updBanner.fresh i{animation:updPulse 1.4s infinite}
-#updBanner.fresh{border-color:#7dffa0;box-shadow:0 0 14px rgba(125,255,160,.35)}
-#updBanner span{display:block;min-width:0}
-#updBanner b{display:block;font-size:12px;letter-spacing:1px;color:#7dffa0}
-#updBanner small{display:block;font-size:11px;line-height:1.3;color:#cfd8e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@keyframes updPulse{0%{box-shadow:0 0 0 0 rgba(125,255,160,.8)}100%{box-shadow:0 0 0 9px rgba(125,255,160,0)}}
 </style>
 </head>
 <body>
@@ -665,7 +654,6 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
     </nav>
     <div class="tb-right"><span class="wallet"></span><div class="user" id="userCard"></div></div>
   </div>
-  <button id="updBanner" type="button" hidden><i></i><span><b id="updTitle"></b><small id="updText"></small></span></button>
   <div id="roomBar" hidden>Комната <b></b><span></span><button class="btn btn-primary" id="roomSetup">Настроить матч</button><button class="btn" id="roomLeave">Выйти</button></div>
   <div id="lobbyGun"><button data-step="-1" aria-label="Предыдущее оружие">‹</button><span></span><button data-step="1" aria-label="Следующее оружие">›</button></div>
   <div class="footer"><a href="https://t.me/kokzb" target="_blank" rel="noopener">Телеграм-канал: t.me/kokzb</a><button class="buy-gems" hidden>💎 Купить алмазы</button><button data-action="upgrader">Апгрейдер — магазин, кейсы, VIP-агенты</button></div>
@@ -5254,41 +5242,10 @@ function bombEquip(){
     // бомба стоит почти вертикально лицом к игроку, как в CS:GO: экран сверху, клавиатура снизу (модель повёрнута на 90°)
     const S = .85, OFF = .0432*S, M = (x, y, z) => new THREE.Vector3(x*S, y*S - OFF, z*S);   // точка в системе самой модели
     const Mv = (x, y, z) => new THREE.Vector3(-z*S, y*S - OFF, x*S);                            // она же в системе вида
-    const G = handMats.glove, SL = handMats.sleeve;
-    bombView = new THREE.Group(); bombView.userData.real = !!bombData; bombRig = { S, M, Mv };
+    bombView = new THREE.Group(); bombView.userData.real = !!bombData; bombRig = { S, M, Mv, pt:0, tip:new THREE.Vector3() };
     const model = new THREE.Group(); model.rotation.y = -Math.PI/2; bombView.add(model); bombRig.model = model;
     const body = new THREE.Mesh(bomb.mesh.children[0].geometry, bomb.mesh.children[0].material); body.scale.setScalar(S); body.position.y = -OFF; model.add(body);
-    const cap = (r, len, mat, par) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(.001, len - 2*r), 4, 10), mat); par.add(m); return m; };
-    const finger = (par, x, y, z, r, l1, l2, a1, a2, yaw = 0) => {
-      const g0 = new THREE.Group(); g0.position.set(x, y, z); g0.rotation.set(-a1, yaw, 0, 'YXZ'); par.add(g0);
-      const s1 = cap(r, l1, G, g0); s1.rotation.x = -Math.PI/2; s1.position.z = -l1/2;
-      const g1 = new THREE.Group(); g1.position.z = -l1; g1.rotation.x = -a2; g0.add(g1);
-      const s2 = cap(r*.92, l2, G, g1); s2.rotation.x = -Math.PI/2; s2.position.z = -l2/2;
-      return { g0, g1 };
-    };
-    const sleeve = (par, x, y, z, dx, dy, dz, len) => {   // рукав уходит за нижний край экрана
-      const d = new THREE.Vector3(dx, dy, dz).normalize();
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(.03, .043, len, 14), SL);
-      m.position.set(x, y, z).addScaledVector(d, len/2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d); par.add(m);
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(.031, .031, .022, 14), G); cuff.position.set(x, y, z); cuff.quaternion.copy(m.quaternion); par.add(cuff);
-    };
-    // --- левая рука: ладонь у левого края, большой палец лежит на лицевой стороне рядом с экраном ---
-    const LH = new THREE.Group(); LH.position.set(-.1, .016, .01); bombView.add(LH); bombRig.LH = LH;
-    cap(.025, .1, G, LH).rotation.x = Math.PI/2;
-    const T = [new THREE.Vector3(-.072, .056, .0), new THREE.Vector3(-.066, .052, -.034), new THREE.Vector3(-.058, .046, -.058)];
-    const palmEnd = new THREE.Vector3(-.092, .03, .012);
-    const tj = cap(.013, palmEnd.distanceTo(T[0]), G, bombView); bombSeg(tj, palmEnd, T[0]);
-    for (let i = 0; i < 2; i++) { const t = cap(i ? .0098 : .0108, T[i].distanceTo(T[i+1]), G, bombView); bombSeg(t, T[i], T[i+1]); }
-    sleeve(LH, -.03, 0, .05, -.3, .2, .95, .42);
-    // --- правая рука снизу: указательный стучит по кнопкам ---
-    const RH = new THREE.Group(); RH.position.set(.07, .075, .125); RH.rotation.x = -.25; bombView.add(RH); bombRig.RH = RH; bombRig.RH0 = RH.position.clone();
-    const rp = new THREE.Mesh(new THREE.BoxGeometry(.066, .022, .062), G); RH.add(rp);
-    const rk = cap(.0125, .066, G, RH); rk.rotation.z = Math.PI/2; rk.position.set(0, -.001, -.03);
-    [-.009, .008, .025].forEach((x, i) => finger(RH, x, -.002, -.032, [.0085, .008, .007][i], .027, .022, 1.15 + i*.05, 1.5));
-    finger(RH, -.033, -.002, -.006, .0098, .028, .022, .5, .55, .5);
-    sleeve(RH, .016, 0, .03, .3, .25, .95, .42);
-    bombRig.idx = [cap(.0088, .05, G, bombView), cap(.0078, .042, G, bombView)];
-    bombRig.tip = new THREE.Vector3();
+    bombRig.parts = bombBuildHands(bombView);
     // --- экран-таймер на жёлтой полоске и лампочки (в системе модели) ---
     const cv = document.createElement('canvas'); cv.width = 40; cv.height = 192;
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
@@ -5299,7 +5256,58 @@ function bombEquip(){
     bombRig.red = led(-.0067, .025, .0752); bombRig.green = led(-.0067, -.0167);
     wScene.add(bombView);
   }
-  bombUp = 0; bombT = 0; bombView.visible = true; SFX.play('ui');
+  bombRig.pt = 0; bombRig.tipInit = false; bombUp = 0; bombT = 0; bombView.visible = true; SFX.play('ui');
+}
+// ---- руки: два обхвата (левая держит, правая жмёт кнопки) из эллипсоидов и капсул ----
+const BP_UP = new THREE.Vector3(0, 1, .35), BP_Y = new THREE.Vector3(0, 1, 0);
+const bv = a => new THREE.Vector3(a[0], a[1], a[2]);
+const bl = (a, b, t) => new THREE.Vector3(a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, a[2] + (b[2] - a[2])*t);
+function bombIK(B, T){   // два сустава указательного пальца: достаёт до кнопки и сгибается вверх
+  const l1 = .05, l2 = .042, v = T.clone().sub(B), dist = v.length() || 1, d = Math.max(.02, Math.min(dist, l1 + l2 - .002)), dir = v.divideScalar(dist);
+  const a = (l1*l1 - l2*l2 + d*d)/(2*d), h = Math.sqrt(Math.max(0, l1*l1 - a*a));
+  const perp = BP_UP.clone().sub(dir.clone().multiplyScalar(BP_UP.dot(dir))).normalize();
+  return [B.clone().addScaledVector(dir, a).addScaledVector(perp, h), B.clone().addScaledVector(dir, d)];
+}
+// t = 0 — обе руки держат бомбу, t = 1 — правая рука набирает код; tip — куда ставит палец
+function bombPrims(t, tip){
+  const P = [], cap = (a, b, r, sl) => P.push({ k:'cap', a, b, r, sl }), ell = (c, r) => P.push({ k:'ell', c, r });
+  ell(bv([-.100, -.002, .050]), [.027, .034, .046]);                                  // левая ладонь
+  const LT = [[-.088, .016, .082], [-.072, .048, .058], [-.060, .052, .030]];         // большой палец лежит на корпусе
+  cap(bv(LT[0]), bv(LT[1]), .0108); cap(bv(LT[1]), bv(LT[2]), .0098);
+  cap(bv([-.108, -.008, .090]), bv([-.118, -.004, .125]), .030);                      // запястье и рукав
+  cap(bv([-.118, -.004, .125]), bv([-.205, .075, .42]), .036, true);
+  ell(bl([.100, -.002, .050], [.070, .062, .118], t), [.027 + (.030 - .027)*t, .034 + (.013 - .034)*t, .046 + (.036 - .046)*t]);   // правая ладонь
+  const RI = [[.088, .016, .082], [.072, .048, .058], [.060, .052, .030]], RP = [[.046, .060, .112], [.036, .058, .092], [.034, .052, .076]];
+  const RT = RI.map((p, i) => bl(p, RP[i], t));
+  cap(RT[0], RT[1], .0108); cap(RT[1], RT[2], .0098);
+  const B = bl([.09, -.02, .02], [.050, .068, .088], t), T = bl([.05, -.047, .02], [tip.x, tip.y, tip.z], t), [K, E] = bombIK(B, T);
+  cap(B, K, .0088); cap(K, E, .0078);                                                 // указательный
+  [.064, .080, .096].forEach((x, j) => {                                              // остальные пальцы подогнуты
+    const z0 = .040 + .01*j, r = [.0085, .008, .007][j];
+    const f0 = bl([.092, -.025, z0], [x, .064, .092], t), f1 = bl([.07, -.045, z0], [x, .050, .074], t), f2 = bl([.05, -.047, z0], [x, .040, .088], t);
+    cap(f0, f1, r); cap(f1, f2, r*.95);
+  });
+  const w0 = bl([.108, -.008, .090], [.085, .064, .150], t), w1 = bl([.118, -.004, .125], [.095, .066, .185], t), e = bl([.205, .075, .42], [.205, .095, .43], t);
+  cap(w0, w1, .030); cap(w1, e, .036, true);
+  return P;
+}
+function bombBuildHands(parent){
+  const G = handMats.glove, SL = handMats.sleeve, parts = [];
+  for (const p of bombPrims(.5, new THREE.Vector3(.01, .04, .04))) {
+    let m;
+    if (p.k === 'ell') m = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), G);
+    else { const L = Math.max(.01, p.a.distanceTo(p.b)); m = new THREE.Mesh(new THREE.CapsuleGeometry(p.r, L, 4, 12), p.sl ? SL : G); m.userData.L = L; }
+    parent.add(m); parts.push(m);
+  }
+  return parts;
+}
+function bombPose(parts, P){
+  P.forEach((p, i) => {
+    const m = parts[i];
+    if (p.k === 'ell') { m.position.copy(p.c); m.scale.set(p.r[0], p.r[1], p.r[2]); return; }
+    const d = p.b.clone().sub(p.a), L = Math.max(.001, d.length());
+    m.position.copy(p.a).add(p.b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(BP_Y, d.divideScalar(L)); m.scale.y = L/m.userData.L;
+  });
 }
 function bombLcd(txt){
   const r = bombRig; if (!r || r.txt === txt) return; r.txt = txt;
@@ -5307,36 +5315,34 @@ function bombLcd(txt){
   c.fillStyle = '#2b3008'; c.font = 'bold 30px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.save(); c.translate(20, 96); c.rotate(-Math.PI/2); c.fillText(txt, 0, 1); c.restore(); r.tex.needsUpdate = true;
 }
-const _bUp = new THREE.Vector3(0, 1, .35), _bY = new THREE.Vector3(0, 1, 0);
-function bombSeg(m, a, b){ m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(_bY, b.clone().sub(a).normalize()); }
+// бомба всегда по центру и одного размера, что бы ни стояло в настройках положения и угла обзора оружия
+function bombPlace(x, y, tilt, roll){
+  const side = wScene.scale.x < 0 ? -1 : 1, k = Math.tan(wCam.fov*Math.PI/360)/Math.tan(Math.PI/6);
+  bombView.scale.set(k*side, k, k);
+  bombView.position.set(x*k - wScene.position.x/side, y*k - wScene.position.y, -.38*k - wScene.position.z);
+  bombView.rotation.set(tilt, 0, roll);
+}
 function bombAnim(dt){
   if (!bombView) return;
   bombT += dt; bombUp = Math.min(1, bombUp + dt*3.4);
   if (player.moving && player.onGround) state.bob += dt*10;
   const R = bombRig, e = 1 - Math.pow(1 - bombUp, 3);   // бомба поднимается снизу в руки
   const bx = Math.sin(state.bob*.5)*.005, by = Math.abs(Math.cos(state.bob*.5))*-.007;
-  bombView.scale.x = settings.hand === 'left' ? -1 : 1;   // левая рука зеркалит всю сцену: возвращаем бомбу как есть
-  bombView.position.set(bx, -.40 + e*.33 + by + Math.sin(bombT*1.6)*.002, -.38);
-  bombView.rotation.set(1.32 + (1 - e)*.6, 0, Math.sin(bombT*1.1)*.012 * e);
+  bombPlace(bx, -.40 + e*.33 + by + Math.sin(bombT*1.6)*.002, 1.4 + (1 - e)*.6, Math.sin(bombT*1.1)*.012*e);
   const plant = bomb.pAct?.kind === 'plant', prog = plant ? Math.min(.999, bomb.pAct.p / BOMB.plant) : 0;
-  // какую кнопку жмём: при закладке по очереди набираем 7355608, иначе палец висит над пятёркой
+  // при закладке правая рука идёт к клавиатуре и по очереди набирает 7355608; иначе обе руки просто держат бомбу
   const n = BOMB_CODE.length, step = Math.floor(prog*n), ph = prog*n - step;
   const digit = plant ? BOMB_CODE[step] : 5, kc = BOMB_KEYS[digit];
   const press = plant ? (ph < .55 ? Math.sin(ph/.55*Math.PI) : 0) : 0;
   const target = R.Mv(BOMB_KX[kc[0]], .0873, BOMB_KZ[kc[1]]);
-  target.y += .006 + (plant ? .028*(1 - press) : .03 + Math.sin(bombT*2.2)*.004);
+  target.y += .006 + (plant ? .028*(1 - press) : .03);
   if (!R.tipInit) { R.tip.copy(target); R.tipInit = true; }
   R.tip.lerp(target, Math.min(1, dt*(plant ? 22 : 8)));
-  R.RH.position.set(R.RH0.x, R.RH0.y - (plant ? press*.006 : 0), R.RH0.z);
-  const B = new THREE.Vector3(-.026, -.003, -.034).applyEuler(R.RH.rotation).add(R.RH.position);
-  const v = R.tip.clone().sub(B), d = Math.max(.02, Math.min(v.length(), .09)), dir = v.normalize();
-  const l1 = .05, l2 = .042, a = (l1*l1 - l2*l2 + d*d)/(2*d), h = Math.sqrt(Math.max(0, l1*l1 - a*a));
-  const perp = _bUp.clone().sub(dir.clone().multiplyScalar(_bUp.dot(dir))).normalize();
-  const K = B.clone().addScaledVector(dir, a).addScaledVector(perp, h), E = B.clone().addScaledVector(dir, d);
-  bombSeg(R.idx[0], B, K); bombSeg(R.idx[1], K, E);
-  // экран и лампочки: набранные цифры справа, остальное звёздочки (как в CS:GO)
-  const typed = plant ? Math.min(n, step + (ph > .3 ? 1 : 0)) : 0;
-  bombLcd('*'.repeat(n - typed) + BOMB_CODE.slice(0, typed).join(''));
+  R.pt += ((plant ? 1 : 0) - R.pt)*Math.min(1, dt*9);
+  bombPose(R.parts, bombPrims(R.pt, R.tip));
+  // экран и лампочки: набранные цифры справа, остальное звёздочки (как в CS:GO); в руках показан весь код
+  const typed = plant ? Math.min(n, step + (ph > .3 ? 1 : 0)) : n;
+  bombLcd(plant ? '*'.repeat(n - typed) + BOMB_CODE.slice(0, typed).join('') : BOMB_CODE.join(''));
   const blink = plant ? Math.floor(bombT*9)%2 : (bombT % 1.2 < .12 ? 1 : 0);
   R.red.material.color.setHex(blink ? 0xff2a10 : 0x3a0600);
   R.green.material.color.setHex(plant && typed === n ? 0x34ff5a : 0x062a0e);
@@ -5344,7 +5350,7 @@ function bombAnim(dt){
 function bombLeave(dt){   // убирание: бомба уходит вниз, а оружие в это время достаётся
   if (!bombView) { bombOut = -1; return; }
   bombOut += dt; const k = Math.min(1, bombOut/.26), e = k*k;
-  bombView.position.y = -.07 - e*.35; bombView.rotation.x = 1.32 + e*.9;
+  bombPlace(0, -.07 - e*.35, 1.4 + e*.9, 0);
   if (k >= 1) { bombView.visible = false; bombOut = -1; }
 }
 function bombUnequip(){
@@ -6964,7 +6970,8 @@ const actorById = id => id === net.id ? playerActor : state.bots.find(b => b.id 
 const netSay = t => $('netMsg').textContent = t;
 
 // ---- комнаты по коду: сообщения идут через открытый интернет-брокер (MQTT), свой сервер не нужен ----
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+// несколько независимых брокеров: подключаемся ко всем сразу, чтобы хватило любого, который доступен в твоей сети
+const BROKERS = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const mqText = new TextEncoder(), mqRead = new TextDecoder();
 const mqStr = s => { const b = mqText.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
 function mqPack(type, body){
@@ -6977,7 +6984,7 @@ function mqttOpen(url, topics, will, onMessage, onLost){
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(url, 'mqtt'); ws.binaryType = 'arraybuffer';
     let buf = new Uint8Array(0), ready = false, closing = false, ping = 0;
-    const timer = setTimeout(() => ws.close(), 7000);
+    const timer = setTimeout(() => ws.close(), 6000);
     const link = {
       send(topic, msg, keep){ if (ws.readyState === 1) ws.send(mqPack(keep ? 0x31 : 0x30, mqStr(topic).concat(Array.from(mqText.encode(JSON.stringify(msg)))))); },
       busy(){ return ws.bufferedAmount > 3000; },     // сеть не успевает — свежие позиции важнее очереди
@@ -7005,7 +7012,7 @@ function mqttOpen(url, topics, will, onMessage, onLost){
     ws.onclose = () => { clearTimeout(timer); clearInterval(ping); if (!ready) reject(new Error('нет связи')); else if (!closing) onLost(); };
   });
 }
-const ICE = { iceServers:[{ urls:['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+const ICE = { iceServers:[{ urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun.nextcloud.com:443'] }] };
 const SNAPSHOTS = ['s','bots'];
 const NET_V = 44;   // у всех в комнате должна быть одна версия игры
 // ведёт себя как WebSocket к server.py, только лобби ведёт сам хост прямо в игре.
@@ -7014,6 +7021,13 @@ function openRoom(code){
   const hosting = !code, me = hosting ? 'p1' : 'g' + Math.random().toString(36).slice(2, 8);
   const room = { readyState:0, code, onopen:null, onmessage:null, onclose:null, onerror:null };
   let link = null, players = [], joined = false, closed = false, retry = 0, beat = 0, count = 0;
+  let links = [], chosen = null;   // открытые соединения с брокерами; гость после входа оставляет одно
+  const active = () => chosen ? [chosen] : links;
+  const mux = {   // все брокеры как одна связь
+    send(t, m, keep){ for (const x of active()) x.l.send(t, m, keep); },
+    busy(){ return active().some(x => x.l.busy()); },
+    close(){ for (const x of links) x.l.close(); }
+  };
   const peers = {}, newest = {};          // прямые соединения: у гостя одно (с хостом), у хоста по одному на гостя
   const isOpen = p => p?.ev.readyState === 'open' && p.snap.readyState === 'open';
   function drop(id){ const p = peers[id]; if (!p) return; delete peers[id]; try { p.pc.close(); } catch {} }
@@ -7102,13 +7116,14 @@ function openRoom(code){
     if (m.t === 'team') { who.team = m.team === 'T' ? 'T' : 'CT'; lobby(); }
     else if (m.t === 'bye') { players = players.filter(p => p !== who); drop(who.id); const left = { t:'left', id:who.id, host:false }; post('all', left); emit(left); lobby(); }
   }
-  function got(where, m){
+  function got(where, m, entry){
     if (closed || m.from === me) return;
     if (hosting) { if (where === topic('h')) hostGot(m); return; }
     if (m.t === 'error') { if (where === topic(me)) emit(m); return; }
     if (m.t === 'lobby') {
       if (!m.players.some(p => p.id === me)) return;
       if (m.v !== NET_V && !joined) return fail('У хоста другая версия игры. Все должны скачать последнюю.');
+      if (!chosen && entry) { chosen = entry; for (const x of links) if (x !== entry) x.l.close(); links = [entry]; }   // гость остаётся на том брокере, где хост ответил
       const first = !joined; joined = true; clearInterval(retry); emit({ ...m, you:me });
       if (first) { connectDirect(); beat = setInterval(() => deliver('p1', { t:'ping', from:me, ts:performance.now(), rtt:room.stats?.ping }), 2000); }
       return;
@@ -7118,29 +7133,38 @@ function openRoom(code){
     if (m.t !== 'bye') return receive(m);
     if (m.from === 'p1') { emit({ t:'left', id:'p1', host:true }); fail('Хост вышел, комната закрыта'); }
   }
-  // хост в лобби сворачивал игру, чтобы скинуть код, и связь оборвалась — открываем ту же комнату заново
-  function lost(){
+  // один брокер пропал: пока жив хоть один — играем дальше; иначе хост в лобби открывает ту же комнату заново
+  function linkLost(entry){
+    links = links.filter(x => x !== entry);
+    if (chosen === entry) return finish();
+    if (links.length) return;
     if (hosting && !net.match) { link = null; room.readyState = 0; start(); } else finish();
   }
   async function start(){
-    const keep = room.code, order = keep ? [Number(keep[0]) - 1] : BROKERS.map((_, i) => i);
-    for (const i of order) {
-      if (!keep) room.code = (i + 1) + String(Math.floor(Math.random()*1e5)).padStart(5, '0');
-      try {
-        const opened = await mqttOpen(BROKERS[i], [topic('all'), topic(hosting ? 'h' : me)],
-          { topic:topic(hosting ? 'all' : 'h'), msg:{ t:'bye', from:me } }, got, lost);
-        if (closed) return opened.close();
-        link = opened; break;
-      } catch { if (!keep) room.code = ''; if (closed) return; }
-    }
-    if (!link) { room.onerror?.(); return finish(); }
-    room.readyState = 1; room.onopen?.();
+    if (!room.code) room.code = '1' + String(Math.floor(Math.random()*1e5)).padStart(5, '0');   // первая цифра больше ничего не значит, гость пробует всех брокеров
+    const topics = [topic('all'), topic(hosting ? 'h' : me)], will = { topic:topic(hosting ? 'all' : 'h'), msg:{ t:'bye', from:me } };
+    links = []; chosen = null;
+    await new Promise(done => {
+      let settled = 0;
+      for (const url of BROKERS) {
+        const entry = { url, l:null };
+        mqttOpen(url, topics, will, (where, m) => got(where, m, entry), () => linkLost(entry)).then(l => {
+          if (closed || (chosen && chosen !== entry)) return l.close();
+          entry.l = l; links.push(entry); done();
+          if (!hosting && joined === false && room.joinMsg) l.send(topic('h'), room.joinMsg());   // гость, который подключился позже, тоже просится в комнату
+        }).catch(() => {}).finally(() => { if (++settled === BROKERS.length) done(); });
+      }
+    });
+    if (closed) return;
+    if (!links.length) { room.onerror?.(); return finish(); }
+    link = mux; room.readyState = 1; room.onopen?.();
   }
   room.send = text => {
     const m = JSON.parse(text);
     if (m.t === 'join') {          // пароль никуда не отправляется, только ник
       if (hosting) { players = [{ id:me, nick:m.nick, team:'CT', look:m.look }]; return lobby(); }
-      let tries = 0; const ask = () => { if (++tries > 4) fail('Комната не найдена. Проверь код, и пусть хост не закрывает игру.'); else post('h', { t:'join', nick:m.nick, look:m.look, v:NET_V }); };
+      let tries = 0; room.joinMsg = () => ({ t:'join', nick:m.nick, look:m.look, v:NET_V, from:me });
+      const ask = () => { if (++tries > 6) fail('Комната не найдена. Проверь код, и пусть хост не закрывает игру.'); else post('h', { t:'join', nick:m.nick, look:m.look, v:NET_V }); };
       clearInterval(retry); retry = setInterval(ask, 2500); return ask();
     }
     if (m.t === 'team' || m.t === 'look') return hosting ? hostGot({ ...m, from:me }) : post('h', m);
@@ -7156,7 +7180,7 @@ function openRoom(code){
 function netConnect(create){
   const typed = $('netAddr').value.trim().replace(/^\w+:\/\//, '').replace(/\/.*$/, ''), code = typed.replace(/\s/g, '');
   const ownServer = !create && /[.:]|localhost/.test(code);     // адрес вместо кода — свой server.py
-  if (!create && !ownServer && !/^[123]\d{5}$/.test(code)) return netSay('Впиши код комнаты: 6 цифр, их видит тот, кто создал игру');
+  if (!create && !ownServer && !/^[1-4]\d{5}$/.test(code)) return netSay('Впиши код комнаты: 6 цифр, их видит тот, кто создал игру');
   const acc = findAccount(session);
   if (!acc) return netSay('Сначала войди в аккаунт');
   netClose();
@@ -7855,6 +7879,13 @@ const NEWS = [
   { ver:76, items:[ 'Обычный нож больше не отстаёт на несколько секунд: модели ножей КТ и Т грузятся сразу в меню' ] },
   { ver:77, items:[ 'Осмотр обычного ножа начинается сразу: раньше нож 3 секунды стоял неподвижно, а потом начиналась анимация' ] },
   { ver:78, items:[ 'Бомбу теперь ставят так: достать слотом бомбы и зажать кнопку огня (кнопки «Поставить» больше нет). Набор сапёра ($400, за КТ): разминирование 5 с вместо 10' ] },
+  { ver:79, items:[
+    'Онлайн: игра подключается ко всем серверам комнат сразу (добавлен сервер на порту 443), поэтому должна работать без VPN',
+    'Убрана зелёная плашка «Обновление» в меню',
+  ] },
+  { ver:80, items:[
+    'Бомба в руках переделана: стоит вертикально, как в CS:GO (экран сверху, клавиатура снизу), руки стали аккуратными',
+  ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
 function showNews(){
@@ -7866,25 +7897,6 @@ function showNews(){
 }
 { const c = $('snowCard'); if (c && !snowOpen()) c.style.display = 'none'; }
 setTimeout(showNews, 2500);
-// ---- плашка «Обновление» в меню: всегда показывает последнюю версию из NEWS ----
-function openNews(){
-  const seen = settings.seenNews || 0;
-  const list = NEWS.filter(n => n.ver > seen).reverse();
-  const show = list.length ? list : [NEWS[NEWS.length - 1]];
-  $('newsVer').textContent = show.length > 1 ? `Версии ${show[show.length-1].ver}–${NEWS_VER}` : `Версия ${NEWS_VER}`;
-  $('newsList').innerHTML = show.map(n => (show.length > 1 ? `<li class="nv">Версия ${n.ver}</li>` : '') + n.items.map(t => `<li>${t}</li>`).join('')).join('');
-  $('news').classList.add('open'); settings.seenNews = NEWS_VER; saveSettings(); refreshUpdBanner();
-}
-function refreshUpdBanner(){
-  const b = $('updBanner'); if (!b) return;
-  const last = NEWS[NEWS.length - 1];
-  $('updTitle').textContent = `ОБНОВЛЕНИЕ ${last.ver}`;
-  $('updText').textContent = last.items[0] || '';
-  b.classList.toggle('fresh', (settings.seenNews || 0) < NEWS_VER);
-  b.hidden = false;
-}
-$('updBanner').onclick = () => { SFX.play('ui'); openNews(); };
-refreshUpdBanner();
 
 // ---- настройки по разделам ----
 const SET_TABS = [['gfx','Графика'], ['snd','Звук'], ['ctl','Управление'], ['gear','Снаряжение'], ['acc','Аккаунт']];
