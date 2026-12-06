@@ -378,8 +378,8 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 #specInfo{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:calc(210*var(--u));padding:0 calc(10*var(--u));
   background:rgba(10,15,22,.75);border-radius:calc(6*var(--u));font-size:calc(15*var(--u));font-weight:800;white-space:nowrap}
 #specInfo small{font-size:calc(11*var(--u));font-weight:600;color:#aab4c0}
-body:not(.editing) #gameHUD.spectating :is(#crosshair,#hitmark,#hpBox,#ammoBox,#joy,#bRun,#bFire,#bFire2,#bAim,#bJump,#bCrouch,#bReload,#bInspect,#bHand,#bDance,#bSigns,#bShop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
-body:not(.editing) #gameHUD.bhop :is([data-lay="radar"],[data-lay="money"],[data-lay="ammo"],[data-lay="feed"],#bFire,#bFire2,#bAim,#bReload,#bShop,#bHand,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
+body:not(.editing) #gameHUD.spectating :is(#crosshair,#hitmark,#hpBox,#ammoBox,#joy,#bRun,#bFire,#bFire2,#bAim,#bJump,#bCrouch,#bReload,#bInspect,#bHand,#bDrop,#bDance,#bSigns,#bShop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
+body:not(.editing) #gameHUD.bhop :is([data-lay="radar"],[data-lay="money"],[data-lay="ammo"],[data-lay="feed"],#bFire,#bFire2,#bAim,#bReload,#bShop,#bHand,#bDrop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
 body #gameHUD.bhop #hud-top-cs2 :is(.team-score){display:none}
 body #gameHUD.bhop #hud-top-cs2 .timer-box{min-width:130px}
 @media (max-height:560px){
@@ -598,7 +598,7 @@ body:not(.uppage) #caseList{display:flex;gap:10px 28px;flex-wrap:wrap}body:not(.
 body.uppage .gift-row{display:none}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;max-width:86vw;background:#17202b;border:1px solid var(--accent);border-radius:10px;padding:12px 18px;font-size:13px;text-align:center;line-height:1.5;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.6)}#toast[hidden]{display:none}
 #bDance[hidden],#bSigns[hidden]{display:none!important}#bDance.on,#bSigns.on{background:rgba(255,170,40,.45)}
-body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim,#bReload,#bInspect,#bHand,#bShop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
+body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim,#bReload,#bInspect,#bHand,#bDrop,#bShop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
 #gemshop.overlay{z-index:30}
 .buy-gems[hidden]{display:none!important}
 #gemshop>*:not(.ov-head){max-width:520px;margin-left:auto;margin-right:auto}
@@ -630,9 +630,23 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
 #bombFill{display:block;height:100%;width:0;background:#ffd24a}
 #bBomb{display:none;pointer-events:auto;position:absolute;right:26%;bottom:44%;z-index:7;padding:14px 18px;border-radius:14px;border:2px solid #ffd24a;background:rgba(0,0,0,.6);color:#ffd24a;font:700 16px system-ui;touch-action:none}
 #bBomb.show{display:block}
+#keyBinds{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;width:100%}
+#keyBinds .kb{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+#keyBinds .kb button{min-width:78px;padding:4px 10px;border-radius:8px;border:1px solid #4a5560;background:#2b333c;color:#fff;font:600 13px system-ui;cursor:pointer}
+#keyBinds .kb button.wait{border-color:#ffd24a;color:#ffd24a}
+#keyBinds .kreset{grid-column:1/-1;justify-self:start}
+@media (pointer:coarse){#keyRow{display:none!important}}
 #bombFlash{position:fixed;inset:0;background:#fff3c8;opacity:0;pointer-events:none;z-index:50;transition:opacity .7s}
 #bombFlash.show{opacity:.9;transition:none}
 #gameHUD.spectating #bombUi,#gameHUD.spectating #bBomb{display:none}
+#bPick{display:none;pointer-events:auto;position:absolute;right:26%;bottom:58%;z-index:7;padding:12px 16px;border-radius:14px;border:2px solid #7fd4ff;background:rgba(0,0,0,.6);color:#7fd4ff;font:700 15px system-ui;touch-action:none}
+#bPick.show{display:block}
+#gameHUD.desktop #bPick{display:none!important}
+#dropHint{display:none;position:absolute;left:50%;bottom:26%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.5);color:#fff;padding:4px 12px;border-radius:12px;font:600 14px system-ui;pointer-events:none;white-space:nowrap}
+#dropHint.show{display:block}
+#gameHUD:not(.desktop) #dropHint{display:none!important}
+#gameHUD.spectating :is(#bPick,#dropHint){display:none!important}
+body:not(.editing) #bDrop.off{display:none}
 #newsList .nv{list-style:none;font-weight:700;color:var(--accent);margin:8px 0 2px}
 .snow-card{border-color:#8fd3ff!important;background:linear-gradient(135deg,rgba(80,150,220,.35),rgba(255,255,255,.08))!important}
 </style>
@@ -815,13 +829,15 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
     <div class="row" data-tab="gfx"><label>Руки по умолчанию</label><button class="btn" id="btnVmReset">Сбросить</button></div>
     <div class="row" data-tab="gfx"><label>Формат экрана (растянутый)</label><div class="aspect-group" data-set="aspect"><button data-v="full">Весь</button><button data-v="16:9">16:9</button><button data-v="4:3">4:3</button></div></div>
     <div class="row" data-tab="gfx"><label>Качество графики</label><div class="aspect-group" data-set="quality"><button data-v="low">Низкое</button><button data-v="medium">Среднее</button><button data-v="high">Высокое</button></div><small class="hint">Низкое — больше FPS. Сглаживание меняется после перезапуска игры</small></div>
+    <div class="row" data-tab="ctl"><label>Прыжок как в бхопе</label><div class="aspect-group" data-set="autoHop"><button data-v="on">Вкл</button><button data-v="off">Выкл</button></div><small class="hint">Держишь прыжок — прыгаешь снова сам; в воздухе вбок + поворот камеры разгоняют</small></div>
+    <div class="row" data-tab="ctl" id="keyRow" style="flex-wrap:wrap"><label>Клавиши (ПК)</label><div id="keyBinds"></div></div>
     <div class="row" data-tab="ctl"><label>Присед</label><div class="aspect-group" data-set="crouchMode"><button data-v="toggle">Нажать</button><button data-v="hold">Зажать</button></div></div>
     <div class="row" data-tab="ctl"><label>Сенсорные кнопки</label><div class="aspect-group" data-set="touch"><button data-v="auto">Авто</button><button data-v="on">Вкл</button><button data-v="off">Выкл</button></div></div>
     <div class="row" data-tab="ctl"><label>Левая кнопка огня</label><div class="aspect-group" data-set="leftFire"><button data-v="on">Вкл</button><button data-v="off">Выкл</button></div></div>
     <div class="row" data-tab="gfx"><label>Искры в лобби</label><div class="aspect-group" data-set="sparks"><button data-v="on">Вкл</button><button data-v="off">Выкл</button></div><small class="hint">Если лобби тормозит — выключи</small></div>
     <div class="row" data-tab="ctl"><label>Смена оружия</label><div class="aspect-group" data-set="switcher"><button data-v="wheel">Колесо</button><button data-v="buttons">Кнопки</button></div></div>
     <div class="row" data-tab="ctl"><label>Расположение кнопок</label><button class="btn btn-primary" data-edit>Изменить</button></div>
-    <div class="row" data-tab="ctl"><small style="color:#6b7480">ПК: WASD — ходьба, мышь — огонь/прицел, R — перезарядка, F — осмотр, J — смена руки, E — играть за бота, 1–4 — оружие, Q — прошлое оружие, B — магазин, Tab — таблица, Ctrl/C — присед, колесо — смена оружия, Esc — пауза. После смерти: клик или ← → — другой тиммейт, пробел — вид</small></div>
+    <div class="row" data-tab="ctl"><small style="color:#6b7480">ПК: WASD — ходьба, мышь — огонь/прицел, R — перезарядка, F — осмотр, J — смена руки, E — играть за бота, 1–4 — оружие, Q — прошлое оружие, B — магазин, Tab — таблица, Ctrl/C — присед, колесо — смена оружия, G — выбросить оружие, E — поднять, Esc — пауза. Клавиши можно поменять в списке выше. После смерти: клик или ← → — другой тиммейт, пробел — вид</small></div>
   </div>
 </div>
 
@@ -859,13 +875,14 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
 
   <div class="ctl touchonly" id="joy" data-lay="joy"><div id="knob"></div></div>
   <button class="ctl rect touchonly" id="bRun" data-lay="run" aria-label="Автобег"></button>
-  <div id="bombUi"><div id="bombTxt"></div><div id="bombBar"><i id="bombFill"></i></div></div><button id="bBomb" type="button"></button><div id="bombFlash"></div>
+  <div id="bombUi"><div id="bombTxt"></div><div id="bombBar"><i id="bombFill"></i></div></div><button id="bBomb" type="button"></button><div id="bombFlash"></div><div id="dropHint"></div><button id="bPick" type="button"></button>
   <button class="ctl touchonly" id="bFire" data-lay="fire" aria-label="Огонь"></button>
   <button class="ctl touchonly" id="bFire2" data-lay="fire2" aria-label="Огонь слева"></button>
   <button class="ctl touchonly" id="bAim" data-lay="aim" aria-label="Прицел"></button>
   <button class="ctl touchonly" id="bJump" data-lay="jump" aria-label="Прыжок"></button>
   <button class="ctl touchonly" id="bCrouch" data-lay="crouch" aria-label="Присед"></button>
   <button class="ctl touchonly" id="bReload" data-lay="reload" aria-label="Перезарядка"></button>
+  <button class="ctl touchonly" id="bDrop" data-lay="drop" aria-label="Выбросить оружие"></button>
   <button class="ctl touchonly" id="bInspect" data-lay="inspect" aria-label="Осмотр оружия"></button>
   <button class="ctl touchonly" id="bHand" data-lay="hand" aria-label="Смена руки"></button>
   <button class="ctl" id="bDance" data-lay="dance" aria-label="Танец" hidden></button>
@@ -999,7 +1016,7 @@ const store = {
 };
 const settings = Object.assign(
   { sensitivity:3, scopeSens:3, fov:75, crosshair:20, difficulty:1, volume:70, aspect:'full', touch:'auto', leftFire:'on', skin:0, knife:'default', hand:'right', handBtn:'on', sparks:'on', switcher:'wheel', vmFov:60, vmX:0, vmY:0, vmZ:0,
-    nick:'Игрок', voice:'on', soundMode:'html', map:'arena',
+    nick:'Игрок', voice:'on', soundMode:'html', map:'arena', autoHop:'on', binds:{},
     // на телефоне присед по нажатию, на компьютере — пока держишь клавишу
     crouchMode:matchMedia('(pointer: coarse)').matches ? 'toggle' : 'hold',
     quality:matchMedia('(pointer: coarse)').matches ? 'medium' : 'high' },
@@ -3769,7 +3786,9 @@ function botAttack(b, t, dist, aligned){
     hurt(t, 55, b, { weapon:'knife', head:false });
     return;
   }
-  const gun = b.guns[b.weapon], cfg = WEAPONS[gun.id];
+  const gun = b.guns[b.weapon];
+  if (!gun) { if (b.weapon !== 'nade') botEquip(b, b.guns.primary ? 'primary' : 'pistol'); return; }   // в руках не оружие (граната) — стрелять нечем
+  const cfg = WEAPONS[gun.id];
   if (gun.ammo <= 0 || !botSees(eyeOf(b), eyeOf(t))) return;
   gun.ammo--; b.flashTime = .05; b.spotted = 1.5; noise(b);
   if (net.match) net.send({ t:'shot', id:b.id, w:gun.id });
@@ -3985,6 +4004,7 @@ function damagePlayer(amount, from, info){
   const v = $('damageVig'); v.classList.add('show'); setTimeout(() => v.classList.remove('show'), 120);
   if (state.playerHP <= 0) {
     state.playerHP = 0; state.alive = false; state.playerDeaths++; state.kit = false;
+    dropOnDeath();
     if (net.match) net.send({ t:'die', victim:net.id, by:from.id, info });
     if (from !== playerActor) { from.rec.kills++; reward(from, killReward(info.weapon)); }
     showKill(from, playerActor, info);
@@ -4062,7 +4082,7 @@ function endRound(winner){
 function resetPlayer(spawn, kit){
   stopDance();
   player.pos.copy(spawn); player.vy = 0; player.onGround = true; player.jumped = false; player.ducked = false; player.eye = 1.7; setCrouch(false);
-  player.yaw = spawnYaw(spawn); player.pitch = 0;
+  player.yaw = spawnYaw(spawn); player.pitch = 0; player.hop = newHop();
   state.playerHP = 100; state.armor = 100; state.alive = true;
   // в обычных режимах выдаётся по одной каждой, в соревновательном — что куплено
   state.nades = kit ? { ...kit.nade } : { he:1, flash:1, smoke:1, molotov:1, decoy:1 };
@@ -4098,7 +4118,7 @@ function finishMatch(){
 function startRound(){
   const kit = isSnow() ? { primary:null, pistol:LOADOUTS[state.team].default.pistol, nade:{ snow:999 } } : state.mode === 'duel' ? { primary:'awp', pistol:LOADOUTS[state.team].default.pistol, nade:0 } : isEco() ? playerKit() : null;
   if (isEco() && state.round > 1) saveBotKits();
-  bombClear(); stopSpectate(); clearBots(); clearGrenades(); bsp?.reset(); setSleeves(state.team); useTeamLoadout(state.team); applySkinToAll(); loadKnife(teamKnife());
+  bombClear(); clearDrops(); stopSpectate(); clearBots(); clearGrenades(); bsp?.reset(); setSleeves(state.team); useTeamLoadout(state.team); applySkinToAll(); loadKnife(teamKnife());
   if (isBhop()) startBhop();
   else if (state.mode === 'dm') {
     const spots = bsp ? [...bsp.spawns.DM].sort(() => Math.random() - .5) : SPAWNS.DM;
@@ -4127,7 +4147,7 @@ function startRound(){
 const createWeaponState = id => ({ id, ammo:WEAPONS[id].mag, reserve:WEAPONS[id].reserve });
 const GRENADE = { name:'Граната', fireRate:300, auto:false };
 const currentCfg = () => state.currentSlot === 'knife' ? WEAPONS.knife
-  : state.currentSlot === 'grenade' ? GRENADE : WEAPONS[state.weapons[state.currentSlot].id];
+  : state.currentSlot === 'grenade' ? GRENADE : state.weapons[state.currentSlot] ? WEAPONS[state.weapons[state.currentSlot].id] : WEAPONS.knife;
 const gunState = () => state.weapons[state.currentSlot] || null;
 
 function modelForSlot(){
@@ -4154,7 +4174,7 @@ function switchToSlot(slot){
   if (slot === 'bomb') return bombEquip();
   if (bomb.held) bombUnequip();
   if (isSnow() && slot !== 'grenade') return;
-  if (dancing() || (isBhop() && slot !== 'knife') || !state.alive || slot === state.currentSlot || (slot === 'grenade' && !nadeTotal()) || (slot === 'primary' && !state.weapons.primary)) return;
+  if (dancing() || (isBhop() && slot !== 'knife') || !state.alive || slot === state.currentSlot || (slot === 'grenade' && !nadeTotal()) || (slot === 'primary' && !state.weapons.primary) || (slot === 'pistol' && !state.weapons.pistol)) return;
   state.lastSlot = state.currentSlot; state.currentSlot = slot;
   if (slot === 'grenade') pickNade();
   equipCurrentWeapon();
@@ -4272,10 +4292,18 @@ function updatePlayer(dt){
   const speed = player.speed * (crouching ? .45 : 1) * (state.scoped ? .55 : 1) * (state.currentSlot === 'knife' ? 1.15 : 1);
   let dx = (-Math.sin(player.yaw)*f + Math.cos(player.yaw)*s) * speed * dt;
   let dz = (-Math.cos(player.yaw)*f - Math.sin(player.yaw)*s) * speed * dt;
-  const hopping = isBhop() && !!bsp?.bhop;
+  let hopping = isBhop() && !!bsp?.bhop;
   if (hopping) {   // держишь прыжок — прыгаешь сразу, как коснулся земли
     player.moving = len > .15; if (state.jumpHeld || keys.Space) jump();
     [dx, dz] = bhopStep(dx, dz, len > .15, dt);
+  } else if (!isBhop() && settings.autoHop !== 'off' && player.hop && !bomb.pAct) {
+    // в остальных режимах так же: держишь прыжок — прыгаешь снова сам, а в воздухе скорость набирается стрейфом.
+    // Пока стоишь или идёшь по земле без прыжка, движение обычное
+    const held = state.jumpHeld || keys.Space;
+    if (held) jump();
+    hopping = (held || !player.onGround) && dt > 0;
+    if (hopping) [dx, dz] = bhopStep(dx, dz, len > .15, dt);
+    else if (dt > 0) player.hop.v = [dx/dt, dz/dt];   // запоминаем скорость на земле: с неё начнётся прыжок
   }
   const p = player.pos, wasGround = player.onGround, fall = player.vy;
   player.moving = len > .15;
@@ -4980,7 +5008,7 @@ function bhopStep(dx, dz, moving, dt){
     const cap = Math.min(wish, 30/UNIT), add = cap - (v[0]*ux + v[1]*uz);   // потолок 30 ед/с по направлению желания, как в Source
     if (add > 0) { const a = Math.min(add, 12*wish*dt); v[0] += ux*a; v[1] += uz*a; }
   }
-  const sp = Math.hypot(v[0], v[1]), top = 22; if (sp > top) { v[0] *= top/sp; v[1] *= top/sp; }
+  const sp = Math.hypot(v[0], v[1]), top = isBhop() ? 22 : player.speed*1.8; if (sp > top) { v[0] *= top/sp; v[1] *= top/sp; }
   hop.want = Math.hypot(v[0], v[1])*dt;
   return [v[0]*dt, v[1]*dt];
 }
@@ -4988,6 +5016,7 @@ function bhopAfter(dt){
   const hop = player.hop, p = player.pos, gx = p.x - hop.at.x, gz = p.z - hop.at.z, gone = Math.hypot(gx, gz);
   if (hop.want > .01 && gone < hop.want*.9 && hop.v) { hop.v[0] = gx/dt; hop.v[1] = gz/dt; }   // стена гасит скорость
   hop.want = 0; hop.speed += (gone/dt*UNIT - hop.speed)*Math.min(1, dt*8);
+  if (!bsp?.bhop) return;   // дальше — телепорты и блоки, они только на бхоп-карте
   const wide = 16/UNIT, tall = 72/UNIT;
   const zone = bsp.bhop.zones.find(z => p.x+wide > z.min.x && p.x-wide < z.max.x && p.z+wide > z.min.z && p.z-wide < z.max.z && p.y < z.max.y+.03 && p.y+tall > z.min.y);
   if (zone) return bhopWarp(zone.to);
@@ -5443,7 +5472,7 @@ function bombStep(dt){
     const q = posOf(bomb.carrier).clone(); bomb.pos = q; bomb.phase = 'dropped'; bomb.carrier = null; bomb.chaser = null; bombShow(q);
   }
   if (bomb.phase === 'dropped') {
-    for (const a of [playerActor, ...state.bots]) if (isAlive(a) && teamOf(a) === 'T' && bombNear(posOf(a), bomb.pos, 1.3)) {
+    for (const a of [playerActor, ...state.bots]) if (isAlive(a) && teamOf(a) === 'T' && !(a.isPlayer && performance.now() < (bomb.noPick || 0)) && bombNear(posOf(a), bomb.pos, 1.3)) {
       bomb.carrier = a; bomb.phase = 'carried'; bomb.mesh.visible = false;
       if (a.isPlayer) showBigMsg('ТЫ ПОДОБРАЛ БОМБУ', 1.5);
       break;
@@ -6033,7 +6062,7 @@ const BUY_RADIUS = 13;   // покупать можно только возле 
 const inBuyZone = () => !state.buyOrigin || (Math.hypot(player.pos.x - state.buyOrigin.x, player.pos.z - state.buyOrigin.z) < BUY_RADIUS && Math.abs(player.pos.y - state.buyOrigin.y) < 3.5);
 // что остаётся у игрока на новый раунд: выжил — всё своё, погиб — только бесплатный пистолет
 function playerKit(){
-  if (state.round > 1 && state.alive) return { primary:state.weapons.primary?.id || null, pistol:state.weapons.pistol.id, nade:{ ...state.nades } };
+  if (state.round > 1 && state.alive) return { primary:state.weapons.primary?.id || null, pistol:state.weapons.pistol?.id || LOADOUTS[state.team].default.pistol, nade:{ ...state.nades } };
   return { primary:null, pistol:LOADOUTS[state.team].default.pistol, nade:0 };
 }
 function saveBotKits(){
@@ -6231,7 +6260,7 @@ function updateSpectator(dt){
     if (!m.knife && !m.nade) updateArms(m.group);
   }
   const gun = b.guns[b.weapon];
-  const what = b.weapon === 'knife' ? 'Нож' : b.weapon === 'nade' ? NADES[b.nadeKind || 'he'].name : `${WEAPONS[gun.id].name} ${gun.ammo}/${gun.reserve}`;
+  const what = b.weapon === 'knife' ? 'Нож' : b.weapon === 'nade' ? NADES[b.nadeKind || 'he'].name : (gun ? `${WEAPONS[gun.id].name} ${gun.ammo}/${gun.reserve}` : '');
   const label = b.alive ? `${nameTag(b)}<small>❤ ${Math.ceil(b.health)} • 🛡 ${Math.ceil(b.armor)} • ${what}</small>` : `${nameTag(b)}<small>убит</small>`;
   if (label !== s.label) { s.label = label; $('specInfo').innerHTML = label; $('specView').textContent = s.view === 'eyes' ? 'Вид сзади' : 'От лица'; }
 }
@@ -6857,7 +6886,7 @@ const wheel = { open:false, from:null, pick:null, timer:0, html:'' };
 function wheelItems(){
   const w = state.weapons, items = [];
   if (w.primary) items.push({ slot:'primary', angle:90, icon:weaponIcon(w.primary.id), text:`${w.primary.ammo}/${w.primary.reserve}` });
-  items.push({ slot:'pistol', angle:0, icon:weaponIcon(w.pistol.id), text:`${w.pistol.ammo}/${w.pistol.reserve}` });
+  if (w.pistol) items.push({ slot:'pistol', angle:0, icon:weaponIcon(w.pistol.id), text:`${w.pistol.ammo}/${w.pistol.reserve}` });
   items.push({ slot:'knife', angle:180, icon:knifeIcon(state.selectedKnife), text:'' });
   const hasBomb = bomb.phase === 'carried' && bomb.carrier === playerActor && state.roundActive;
   if (hasBomb) items.push({ slot:'bomb', angle:-90, icon:BOMB_ICON, text:'C4' });
@@ -6909,12 +6938,12 @@ function switchButton(){
   if (wheel.html !== html) { wheel.html = html; $('bLast').innerHTML = html; }
   // второй вариант — отдельная кнопка на каждое оружие
   const main = state.weapons.primary;
-  const names = { primary:main ? WEAPONS[main.id].name : 'Пусто', pistol:WEAPONS[state.weapons.pistol?.id || 'usp'].name,
+  const names = { primary:main ? WEAPONS[main.id].name : 'Пусто', pistol:state.weapons.pistol ? WEAPONS[state.weapons.pistol.id].name : 'Пусто',
     knife:KNIFE_NAMES[state.selectedKnife], grenade:nadeTotal() ? `${NADES[state.nadeKind].short} ×${nadeCnt(state.nadeKind)}` : 'Граната ×0' };
   for (const s in names) {
     const el = $('slot_'+s); if (el.textContent !== names[s]) el.textContent = names[s];
     el.classList.toggle('on', slot === s);
-    el.style.opacity = s === 'grenade' && !nadeTotal() || s === 'primary' && !main ? .35 : '';
+    el.style.opacity = s === 'grenade' && !nadeTotal() || s === 'primary' && !main || s === 'pistol' && !state.weapons.pistol ? .35 : '';
   }
   const prev = '⇄ ' + names[slot]; if ($('bPrev').textContent !== prev) $('bPrev').textContent = prev;
   if (wheel.open && !state.alive) closeWheel();
@@ -7382,11 +7411,12 @@ const ICONS = {
   eye:'<path fill="none" stroke="currentColor" stroke-width="2.6" d="M2 16c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S6 23 2 16z"/><circle cx="16" cy="16" r="5"/>',
   signs:'<path d="M7 18v-8a2 2 0 0 1 4 0v7h1.5V5a2 2 0 0 1 4 0v12H18V8a2 2 0 0 1 4 0v11l2-3a2.2 2.2 0 0 1 3.6 2.5L22 27a8 8 0 0 1-15-4z"/>',
   dance:'<path d="M12 5l16-3v19a5 4 0 1 1-3-3.6V9l-10 2v13a5 4 0 1 1-3-3.6z"/>',
-  swap:'<path d="M4 11h18V5l8 8-8 8v-6H4zM28 23H14v-2l-8 5 8 5v-4h14z"/>'
+  swap:'<path d="M4 11h18V5l8 8-8 8v-6H4zM28 23H14v-2l-8 5 8 5v-4h14z"/>',
+  drop:'<path d="M13 3h6v12h5l-8 9-8-9h5z"/><path d="M5 26h22v3H5z"/>'
 };
 const svg = n => `<svg viewBox="0 0 32 32" fill="currentColor">${ICONS[n]}</svg>`;
 for (const [id,n] of Object.entries({ bFire:'bullet', bFire2:'bullet', bAim:'aim', bJump:'jump', bCrouch:'crouch',
-  bReload:'reload', bShop:'cart', bInspect:'eye', bRun:'run', bPause:'pause', bScore:'stats', bHand:'swap', bDance:'dance', bSigns:'signs' })) $(id).innerHTML = svg(n);
+  bReload:'reload', bShop:'cart', bInspect:'eye', bRun:'run', bPause:'pause', bScore:'stats', bHand:'swap', bDance:'dance', bSigns:'signs', bDrop:'drop' })) $(id).innerHTML = svg(n);
 
 function addKillfeed(text, cls){
   const el = document.createElement('div'); el.innerHTML = text; if (cls) el.className = cls;
@@ -7451,7 +7481,29 @@ function drawRadar(){
     radar.fillStyle = enemy ? '#ff4040' : '#4a9eff';
     radar.beginPath(); radar.arc(b.group.position.x, b.group.position.z, 1.2, 0, Math.PI*2); radar.fill();
   }
+  // бомба: упавшая — видна террористам, у напарника — значок над ним, заложенная — видна всем
+  const bombMark = (x, z, up) => {
+    radar.save(); radar.translate(x, z); radar.rotate(-player.yaw); radar.translate(0, up);
+    radar.fillStyle = '#ffd24a'; radar.strokeStyle = '#000'; radar.lineWidth = .35;
+    radar.beginPath(); radar.rect(-1.7, -1.1, 3.4, 2.2); radar.fill(); radar.stroke();
+    radar.fillStyle = '#000'; radar.fillRect(-1.2, -.6, 1.3, .55); radar.restore();
+  };
+  if (bomb.phase === 'dropped' && bomb.pos && state.team === 'T') bombMark(bomb.pos.x, bomb.pos.z, 0);
+  else if (bomb.phase === 'carried' && state.team === 'T' && bomb.carrier && bomb.carrier !== playerActor && bomb.carrier.alive && bomb.carrier.group) {
+    const q = bomb.carrier.group.position;
+    radar.strokeStyle = '#ffd24a'; radar.lineWidth = .5; radar.beginPath(); radar.arc(q.x, q.z, 2, 0, Math.PI*2); radar.stroke();
+    bombMark(q.x, q.z, -3.6);
+  } else if (bomb.phase === 'planted' && bomb.pos) {
+    const t = (performance.now() % 800) / 800;
+    radar.strokeStyle = `rgba(255,70,70,${1 - t})`; radar.lineWidth = .6; radar.beginPath(); radar.arc(bomb.pos.x, bomb.pos.z, 1.6 + t*4, 0, Math.PI*2); radar.stroke();
+    radar.fillStyle = '#ff4040'; radar.beginPath(); radar.arc(bomb.pos.x, bomb.pos.z, 1.6, 0, Math.PI*2); radar.fill();
+  }
   radar.restore();
+  if (bomb.phase === 'carried' && bomb.carrier === playerActor && state.alive) {   // бомба у тебя — значок под стрелкой
+    radar.fillStyle = '#ffd24a'; radar.strokeStyle = '#000'; radar.lineWidth = 2;
+    radar.beginPath(); radar.rect(c-9, c+18, 18, 11); radar.fill(); radar.stroke();
+    radar.fillStyle = '#000'; radar.fillRect(c-6, c+21, 7, 3);
+  }
   radar.fillStyle = '#fff'; radar.beginPath(); radar.moveTo(c,c-12); radar.lineTo(c+8,c+8); radar.lineTo(c-8,c+8); radar.fill();
 }
 
@@ -7470,7 +7522,7 @@ const LAYOUT = {
   fire2:['l',215,125,68,68], shop:['l',262,215,62,62], reload:['l',266,300,72,72],
   s1:['r',815,66,122,36], s2:['r',815,106,122,36], s3:['r',815,146,122,36], s4:['r',815,186,122,36], prev:['c',440,305,110,40],
   last:['r',815,178,118,56], feed:['r',748,94,260,100], hp:['c',440,380,250,32],
-  inspect:['r',718,188,48,48], hand:['r',718,132,48,48], dance:['r',662,188,48,48], signs:['r',606,188,48,48],
+  inspect:['r',718,188,48,48], hand:['r',718,132,48,48], drop:['r',648,234,44,44], dance:['r',662,188,48,48], signs:['r',606,188,48,48],
   ng1:['c',340,342,44,34], ng2:['c',390,342,44,34], ng3:['c',440,342,44,34], ng4:['c',490,342,44,34], ng5:['c',540,342,44,34],
   pause:['r',852,22,34,34], ammo:['r',772,22,110,34],
   fire:['r',718,292,118,118], aim:['r',612,298,78,78], jump:['r',833,266,74,74], crouch:['r',833,352,74,74]
@@ -7573,6 +7625,7 @@ function touchStart(e){
       case 'bDance': role = 'tap'; toggleDance('rock'); break;
       case 'bSigns': role = 'tap'; toggleDance('signs'); break;
       case 'bReload': role = 'tap'; startReload(); break;
+      case 'bDrop': role = 'tap'; dropHeld(); break;
       case 'bRun': role = 'tap'; autoRun = !autoRun; el.classList.toggle('on', autoRun); break;
       case 'bLast': if (state.alive) { role = 'wheel'; openWheel(local(e.clientX, e.clientY)); } break;
       case 'bPrev': role = 'tap'; switchToSlot(state.lastSlot); break;
@@ -7654,7 +7707,7 @@ addEventListener('mousemove', e => {
 });
 addEventListener('wheel', e => {
   if (!playing()) return;
-  const order = ['primary','pistol','knife','grenade'].filter(s => (s !== 'grenade' || nadeTotal()) && (s !== 'primary' || state.weapons.primary));
+  const order = ['primary','pistol','knife','grenade'].filter(s => (s !== 'grenade' || nadeTotal()) && (s !== 'primary' || state.weapons.primary) && (s !== 'pistol' || state.weapons.pistol));
   const i = order.indexOf(state.currentSlot) + Math.sign(e.deltaY);
   if (e.deltaY) switchToSlot(order[(i + order.length) % order.length]);
 }, { passive:true });
@@ -7672,37 +7725,85 @@ function updateMouseHint(){
   $('mouseHint').classList.toggle('show', show);
   document.body.classList.toggle('nocursor', playing() && lastInput === 'mouse' && noLock);
 }
+
+// ===== НАСТРОЙКА КЛАВИШ (ПК) =====
+// внутри игры клавиши остаются стандартными, поэтому нажатую клавишу переводим в стандартную для её действия
+const BIND_ACTIONS = [
+  ['forward','Вперёд','KeyW'], ['back','Назад','KeyS'], ['left','Влево','KeyA'], ['right','Вправо','KeyD'], ['jump','Прыжок','Space'], ['crouch','Присед','ControlLeft'],
+  ['reload','Перезарядка','KeyR'], ['inspect','Осмотр','KeyF'], ['last','Прошлое оружие','KeyQ'], ['drop','Выбросить оружие','KeyG'], ['use','Поднять / обезвредить','KeyE'],
+  ['slot1','Основное','Digit1'], ['slot2','Пистолет','Digit2'], ['slot3','Нож','Digit3'], ['slot4','Граната','Digit4'], ['slot5','Бомба','Digit5'],
+  ['hand','Смена руки','KeyJ'], ['shop','Магазин','KeyB'], ['board','Таблица','Tab'], ['dance1','Танец','KeyT'], ['dance2','Распальцовка','KeyY']];
+var bindRev = {}, bindOff = new Set(), bindWait = null;
+const bindCode = act => settings.binds?.[act] || BIND_ACTIONS.find(x => x[0] === act)[2];
+function rebuildBinds(){
+  bindRev = {}; bindOff = new Set();
+  for (const [act,,def] of BIND_ACTIONS) { const c = bindCode(act); if (c !== def) { bindRev[c] = def; bindOff.add(def); } }
+  for (const c in bindRev) bindOff.delete(c);
+}
+const keyCanon = code => bindRev[code] || (bindOff.has(code) ? null : code);
+const KEY_NAMES = { Space:'Пробел', ControlLeft:'Ctrl', ControlRight:'Ctrl ›', ShiftLeft:'Shift', ShiftRight:'Shift ›', AltLeft:'Alt', AltRight:'Alt ›', Tab:'Tab', ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Backquote:'~', CapsLock:'Caps', Enter:'Enter' };
+const codeName = c => KEY_NAMES[c] || String(c).replace(/^Key|^Digit/, '');
+function renderBinds(){
+  const box = $('keyBinds'); if (!box) return;
+  box.innerHTML = BIND_ACTIONS.map(([a, label]) => `<div class="kb"><span>${label}</span><button type="button" data-bind="${a}">${codeName(bindCode(a))}</button></div>`).join('')
+    + '<button type="button" class="btn kreset" id="keyReset">Сбросить клавиши</button>';
+}
+function setBind(act, code){
+  const def = BIND_ACTIONS.find(x => x[0] === act)[2], old = bindCode(act);
+  const other = BIND_ACTIONS.find(x => x[0] !== act && bindCode(x[0]) === code);
+  settings.binds = { ...(settings.binds || {}) };
+  if (other) { const od = other[2]; if (old === od) delete settings.binds[other[0]]; else settings.binds[other[0]] = old; }   // клавиша была занята — меняемся местами
+  if (code === def) delete settings.binds[act]; else settings.binds[act] = code;
+  saveSettings(); rebuildBinds(); renderBinds();
+}
+rebuildBinds(); renderBinds();
+$('keyBinds')?.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'keyReset') { settings.binds = {}; saveSettings(); rebuildBinds(); renderBinds(); bindWait = null; return; }
+  if (!b.dataset.bind) return;
+  renderBinds(); bindWait = b.dataset.bind;
+  const nb = $('keyBinds').querySelector(`[data-bind="${bindWait}"]`); nb.textContent = 'Нажми клавишу…'; nb.classList.add('wait');
+});
+addEventListener('keydown', e => {
+  if (!bindWait) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.code !== 'Escape' && !['MetaLeft','MetaRight'].includes(e.code)) setBind(bindWait, e.code); else renderBinds();
+  bindWait = null;
+}, true);
 addEventListener('keydown', e => {
   if (!state.inGame || editing || e.target.matches?.('input[type=text]')) return;
+  const ec = keyCanon(e.code); if (!ec) return;
   if (['Tab','Space'].includes(e.code) || e.ctrlKey) e.preventDefault();
-  if (e.code === 'Escape' || e.code === 'KeyP') {
+  if (ec === 'Escape' || ec === 'KeyP') {
     if (panelOpen()) closePanels(); else if (state.paused) resumeGame(); else pauseGame(); return;
   }
-  if (panelOpen() && (e.code === 'KeyB' || e.code === 'Tab')) { closePanels(); return; }
+  if (panelOpen() && (ec === 'KeyB' || ec === 'Tab')) { closePanels(); return; }
   if (!playing()) return;
   if (state.spec) {
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') spectateNext(1);
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') spectateNext(-1);
-    if (e.code === 'Space') spectateView();
-    if (e.code === 'KeyE') takeOver();
-    if (e.code === 'Tab') openBoard();
+    if (ec === 'ArrowRight' || ec === 'KeyD') spectateNext(1);
+    if (ec === 'ArrowLeft' || ec === 'KeyA') spectateNext(-1);
+    if (ec === 'Space') spectateView();
+    if (ec === 'KeyE') takeOver();
+    if (ec === 'Tab') openBoard();
     return;
   }
-  keys[e.code] = true;
-  if (settings.crouchMode === 'toggle' && !e.repeat && (e.code === 'ControlLeft' || e.code === 'KeyC')) setCrouch(!player.crouch);
-  const slot = { Digit1:'primary', Digit2:'pistol', Digit3:'knife', Digit4:'grenade', Digit5:'bomb' }[e.code];
+  keys[ec] = true;
+  if (settings.crouchMode === 'toggle' && !e.repeat && (ec === 'ControlLeft' || ec === 'KeyC')) setCrouch(!player.crouch);
+  const slot = { Digit1:'primary', Digit2:'pistol', Digit3:'knife', Digit4:'grenade', Digit5:'bomb' }[ec];
   if (slot === 'grenade' && state.currentSlot === slot && !bomb.held) cycleNade(); else if (slot) switchToSlot(slot);
-  if (e.code === 'KeyQ') switchToSlot(state.lastSlot);
-  if (e.code === 'KeyR') startReload();
-  if (e.code === 'KeyF') inspect();
-  if (e.code === 'KeyT' && !e.repeat) toggleDance('rock');
-  if (e.code === 'KeyY' && !e.repeat) toggleDance('signs');
-  if (e.code === 'KeyJ' && !e.repeat) swapHand();
-  if (e.code === 'Space') jump();
-  if (e.code === 'KeyB') openShop();
-  if (e.code === 'Tab') openBoard();
+  if (ec === 'KeyQ') switchToSlot(state.lastSlot);
+  if (ec === 'KeyG' && !e.repeat && playing()) dropHeld();
+  if (ec === 'KeyE' && !e.repeat && playing()) dropSwap();
+  if (ec === 'KeyR') startReload();
+  if (ec === 'KeyF') inspect();
+  if (ec === 'KeyT' && !e.repeat) toggleDance('rock');
+  if (ec === 'KeyY' && !e.repeat) toggleDance('signs');
+  if (ec === 'KeyJ' && !e.repeat) swapHand();
+  if (ec === 'Space') jump();
+  if (ec === 'KeyB') openShop();
+  if (ec === 'Tab') openBoard();
 });
-addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('keyup', e => { keys[e.code] = false; const c = keyCanon(e.code); if (c) keys[c] = false; });
 
 // ===== МАГАЗИН И ТАБЛИЦА (игра на это время стоит) =====
 const panelOpen = () => !!document.querySelector('.panel.open');
@@ -7809,7 +7910,7 @@ function resumeGame(){ closeOverlays(); state.paused = false; showGame(true); ap
 function returnToMenu(){
   if (net.match) netClose();   // ушёл посреди матча — выходим из комнаты
   state.inGame = false; state.paused = false; timers = []; SFX.stopAll(); releaseAll();
-  stopDance(); stopSpectate(); clearBots(); clearGrenades(); setScoped(false);
+  stopDance(); stopSpectate(); clearBots(); clearGrenades(); clearDrops(); setScoped(false);
   closeOverlays(); document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
   if (locked()) document.exitPointerLock();
   $('bigMsg').classList.remove('show'); $('damageVig').classList.remove('show');
@@ -7885,6 +7986,23 @@ const NEWS = [
   ] },
   { ver:80, items:[
     'Бомба в руках переделана: стоит вертикально, как в CS:GO (экран сверху, клавиатура снизу), руки стали аккуратными',
+  ] },
+  { ver:81, items:[
+    'Исправлена ошибка «Cannot read properties of undefined (reading \'id\')»: игра вылетала, когда у бота в руках была граната',
+    'Прыжок как в бхопе во всех режимах: держишь прыжок — прыгаешь снова сам, в воздухе скорость набирается стрейфом (вбок + поворот камеры). Выключается в настройках',
+    'На компьютере клавиши можно поменять: Настройки → Управление → Клавиши',
+  ] },
+  { ver:82, items:[
+    'Выбросить оружие: G на компьютере, кнопка со стрелкой вниз на телефоне. Можно выбросить всё, кроме ножа (бомбу тоже)',
+    'Когда тебя убивают, выпадает то, что было в руках, и бомба. Оружие подбирается, если подойти: слот пуст — сразу, занят — кнопка «Поднять» или E',
+    'На миникарте видно упавшую бомбу, заложенную бомбу и напарника, который несёт бомбу',
+  ] },
+  { ver:83, items:[
+    'Исправлен вылет при выбросе оружия и при смерти с оружием в руках (Cannot read properties of null)',
+  ] },
+  { ver:84, items:[
+    'Выброшенное оружие лежит на земле настоящей моделью, а не плашкой',
+    'Кнопка выброса оружия больше не лежит на кнопке огня',
   ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
@@ -8101,6 +8219,144 @@ function onResize(){
 addEventListener('resize', onResize);
 
 // ===== ЦИКЛ =====
+
+// ===== ВЫБРОС ОРУЖИЯ: G на компьютере, кнопка на телефоне; при смерти выпадает то, что было в руках =====
+// работает только в офлайн-игре: в сетевой другие игроки такое оружие бы не увидели
+var drops = [], dropLabels = {}, dropKey = '', dropNear = null;
+const dropsOn = () => !net.match && !isBhop() && !isSnow() && !dancing();
+const dropFloor = (x, y, z) => bsp ? bsp.col.trace(0, x, y + .3, z, x, y - 30, z).y : 0;
+function dropLabelTex(name){
+  if (dropLabels[name]) return dropLabels[name];
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
+  const g = cv.getContext('2d'); g.font = '700 30px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(name, 128, 32); g.fillStyle = '#fff'; g.fillText(name, 128, 32);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  return dropLabels[name] = tex;
+}
+// упавшее оружие в мире: упрощённая «доска» с названием, настоящую модель в руках не используем
+// настоящая модель оружия лежит на земле на боку: собираем один раз на каждое оружие и дальше копируем (без рук, без вспышки)
+const dropTpl = {};
+function dropModel(id){
+  if (!dropTpl[id]) {
+    const m = buildGunModel(WEAPONS[id]), g = m.group;
+    g.remove(m.muzzle); mergeParts(g); paintGun(m, skinOf(id));
+    g.position.set(0, 0, 0); g.rotation.set(0, 0, Math.PI/2);
+    const holder = new THREE.Group(); holder.add(g); dropTpl[id] = holder;
+  }
+  return dropTpl[id].clone();
+}
+function dropMake(slot, w, pos, vel){
+  const long = slot === 'primary', grp = new THREE.Group();
+  let body = null; try { body = dropModel(w.id); } catch (e) { console.warn('drop model', e); }
+  if (body) grp.add(body);
+  else {   // запасной вариант, если модель не собралась: простая плашка
+    grp.add(new THREE.Mesh(new THREE.BoxGeometry(long ? .9 : .32, .09, .14), new THREE.MeshBasicMaterial({ color:long ? 0x55606b : 0x6a6f78 })));
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(long ? .92 : .34, .02, .05), new THREE.MeshBasicMaterial({ color:0xffb43a })); stripe.position.y = .055; grp.add(stripe);
+  }
+  grp.position.copy(pos); grp.rotation.y = Math.random()*6.28; scene.add(grp);
+  const d = { slot, w:{ ...w }, grp, vx:vel.x, vy:vel.y, vz:vel.z, still:false, age:0, noPick:1.2 };
+  drops.push(d);
+  while (drops.length > 24) dropRemove(0);
+  return d;
+}
+function dropRemove(i){
+  const d = drops[i]; if (!d) return;
+  scene.remove(d.grp);
+  drops.splice(i, 1);
+}
+function clearDrops(){ while (drops.length) dropRemove(0); dropNear = null; dropKey = ''; $('dropHint').classList.remove('show'); $('bPick').classList.remove('show'); }
+// после того как слот опустел — берём в руки то, что осталось
+function dropAfter(slot){
+  if (state.currentSlot === slot) {
+    state.reloading = false;
+    state.lastSlot = 'knife'; state.currentSlot = state.weapons.primary ? 'primary' : state.weapons.pistol ? 'pistol' : 'knife';
+    setScoped(false); equipCurrentWeapon(true);
+  }
+  updateHUD();
+}
+function dropThrow(slot){
+  const w = state.weapons[slot]; if (!w) return;
+  const p = player.pos, dir = viewDir(0), ex = p.x, ey = p.y + player.eye - .2, ez = p.z;
+  let len = 1.0;
+  if (bsp) { const t = bsp.col.trace(0, ex, ey, ez, ex + dir.x*len, ey + dir.y*len, ez + dir.z*len); if (t.frac < 1) len = Math.max(.15, len*t.frac - .15); }
+  state.weapons[slot] = null;
+  dropMake(slot, w, new THREE.Vector3(ex + dir.x*len, ey + dir.y*len, ez + dir.z*len), new THREE.Vector3(dir.x*3.4 + (Math.random()-.5)*1.2, Math.max(.8, dir.y*3.4 + 1.3), dir.z*3.4 + (Math.random()-.5)*1.2));
+  dropAfter(slot); SFX.play('ui');
+}
+function dropBombNow(){
+  if (bomb.phase !== 'carried' || bomb.carrier !== playerActor) return;
+  if (bomb.held) bombUnequip();
+  bomb.pAct = null;
+  const p = player.pos, dir = viewDir(0); let len = 1.7;
+  if (bsp) { const t = bsp.col.trace(0, p.x, p.y + 1.2, p.z, p.x + dir.x*len, p.y + 1.2, p.z + dir.z*len); if (t.frac < 1) len = Math.max(.3, len*t.frac - .25); }
+  const q = new THREE.Vector3(p.x + dir.x*len, p.y, p.z + dir.z*len);
+  if (bsp) q.y = bsp.col.trace(0, q.x, p.y + 1, q.z, q.x, p.y - 6, q.z).y;
+  bomb.pos = q; bomb.phase = 'dropped'; bomb.carrier = null; bomb.chaser = null; bomb.noPick = performance.now() + 1500;
+  bombShow(q); showBigMsg('ТЫ ВЫБРОСИЛ БОМБУ', 1.2); SFX.play('ui'); updateHUD();
+}
+// G / кнопка: выбросить то, что в руках (нож выбросить нельзя; бомба — если она в руках или в руках нож/граната)
+function dropHeld(){
+  if (!state.inGame || !state.alive || state.paused || !dropsOn()) return;
+  const carrying = bomb.phase === 'carried' && bomb.carrier === playerActor;
+  if (carrying && (bomb.held || state.currentSlot === 'knife' || state.currentSlot === 'grenade')) return dropBombNow();
+  if (state.currentSlot === 'primary' || state.currentSlot === 'pistol') dropThrow(state.currentSlot);
+}
+// смерть: падает то, что было в руках (если в руках нож — основное, а за ним пистолет), бомба падает сама
+function dropOnDeath(){
+  if (!dropsOn()) return;
+  const cur = state.currentSlot, slot = (cur === 'primary' || cur === 'pistol') && state.weapons[cur] ? cur : state.weapons.primary ? 'primary' : state.weapons.pistol ? 'pistol' : null;
+  if (!slot) return;
+  const w = state.weapons[slot], p = player.pos, a = Math.random()*6.28;
+  state.weapons[slot] = null; state.currentSlot = 'knife'; setScoped(false);
+  const y = dropFloor(p.x, p.y + .3, p.z) + .5;
+  dropMake(slot, w, new THREE.Vector3(p.x + Math.cos(a)*.3, y, p.z + Math.sin(a)*.3), new THREE.Vector3(Math.cos(a)*.8, 1.2, Math.sin(a)*.8)).noPick = 0;
+}
+function dropTake(i){
+  const d = drops[i]; if (!d || !state.alive) return;
+  const old = state.weapons[d.slot], p = player.pos;
+  state.weapons[d.slot] = d.w;
+  if (old) dropMake(d.slot, old, new THREE.Vector3(p.x, p.y + .5, p.z), new THREE.Vector3(0, 1, 0));   // что было в слоте, падает под ноги
+  dropRemove(i);
+  if (!bomb.held && (d.slot === 'primary' || state.currentSlot === 'knife' || state.currentSlot === d.slot)) {
+    state.lastSlot = state.currentSlot === d.slot ? 'knife' : state.currentSlot; state.currentSlot = d.slot; state.reloading = false; setScoped(false); equipCurrentWeapon(true);
+  }
+  SFX.play('ui'); updateHUD();
+}
+// E / кнопка «Поднять»: обменять оружие на лежащее рядом
+function dropSwap(){
+  if (!state.alive || !dropsOn() || !dropNear) return;
+  const i = drops.indexOf(dropNear); if (i >= 0) dropTake(i);
+}
+function dropsStep(dt){
+  let near = null, nd = 1e9;
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i], g = d.grp; d.age += dt; d.noPick -= dt;
+    if (d.age > 150) { dropRemove(i); continue; }
+    if (!d.still) {
+      d.vy -= 14*dt;
+      let nx = g.position.x + d.vx*dt, nz = g.position.z + d.vz*dt, ny = g.position.y + d.vy*dt;
+      if (bsp && (d.vx || d.vz) && bsp.col.trace(0, g.position.x, g.position.y, g.position.z, nx, g.position.y, nz).frac < 1) { d.vx = d.vz = 0; nx = g.position.x; nz = g.position.z; }
+      const fy = dropFloor(nx, ny, nz) + .06;
+      if (ny <= fy) { ny = fy; d.still = true; }
+      g.position.set(nx, ny, nz); g.rotation.y += dt*7;
+    }
+    if (!state.alive || d.noPick > 0 || !dropsOn()) continue;
+    const dx = g.position.x - player.pos.x, dz = g.position.z - player.pos.z, dist = Math.hypot(dx, dz);
+    if (dist > 1.3 || Math.abs(g.position.y - player.pos.y) > 1.6) continue;
+    if (!state.weapons[d.slot]) { dropTake(i); continue; }   // слот пуст — подбираем сразу
+    if (dist < nd) { nd = dist; near = d; }
+  }
+  dropNear = state.alive && dropsOn() ? near : null;
+  $('bDrop').classList.toggle('off', !dropsOn());
+  const key = dropNear ? dropNear.w.id : '';
+  if (key !== dropKey) {
+    dropKey = key;
+    const nm = key ? WEAPONS[key].name : '';
+    $('dropHint').textContent = key ? `E — поднять ${nm}` : ''; $('dropHint').classList.toggle('show', !!key);
+    $('bPick').textContent = key ? `Поднять ${nm}` : ''; $('bPick').classList.toggle('show', !!key);
+  }
+}
+{ const b = $('bPick'); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); dropSwap(); }); }
 function step(dt){
   for (const t of [...timers]) {
     if (!timers.includes(t)) continue;
@@ -8118,7 +8374,7 @@ function step(dt){
   else if (state.currentWeaponModel && !state.spec) hideModel(state.currentWeaponModel);
   pathBudget = 1;
   if (state.roundActive) for (const b of state.bots) updateBot(b, dt);
-  bombStep(dt); snowFall(dt);
+  bombStep(dt); snowFall(dt); dropsStep(dt);
   syncBotLook(); updateSpectator(dt);
   updateCorpses(dt);
   updateGrenades(dt);
