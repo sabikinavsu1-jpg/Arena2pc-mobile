@@ -2166,11 +2166,13 @@ const bipod = (f, y) => [-1,1].flatMap(s => [C('m', [s*.022,y,f], [s*.05,y-.03,f
 
 // кольца-рёбра вдоль цевья
 const ribs = (m, f0, f1, y, r, step) => Array.from({ length:Math.floor((f1-f0)/step) }, (_,i) => barrel(m, f0+i*step, f0+i*step+step*.5, y, r));
+// подвижные детали для перезарядки: g — имя группы (mag — магазин, charge — рукоять затвора, slide — затвор пистолета)
+const grp = (g, p) => ({ ...p, g, pivot:0 });
 function m4(silenced){
   const common = [
     P('s', .066, [[-.17,0],[-.17,.05],[.19,.05],[.19,-.004],[.17,0]]),
     P('s', .071, [[-.17,-.03],[-.17,.002],[.172,.002],[.172,-.012],[.095,-.022],[.088,-.07],[-.012,-.065],[-.03,-.037],[-.12,-.037]]),
-    box2('d', .073, -.002, .082, .012, .032), C('m', [.03,.026,-.112], [.052,.026,-.126], .012),
+    box2('d', .073, -.002, .082, .012, .032), grp('charge', C('m', [.03,.026,-.112], [.052,.026,-.126], .012)),
     C('m', [.033,-.024,.012], [.043,-.024,.012], .008), C('m', [-.038,-.016,-.1], [.038,-.016,-.1], .005), C('m', [-.038,-.01,.14], [.038,-.01,.14], .005),
     box2('d', .048, -.192, -.166, .032, .047), barrel('d', .188, .212, .012, .044),
     P('d', .046, [[-.12,-.034],[-.052,-.038],[-.07,-.09,-.088,-.172],[-.148,-.16],[-.132,-.09,-.12,-.034]]),
@@ -2185,9 +2187,9 @@ function m4(silenced){
     P('m', .008, [[.47,-.004],[.502,-.004],[.508,-.042],[.472,-.042]], [[[.479,-.014],[.494,-.014],[.498,-.033],[.481,-.033]]]),
     barrel('m', .65, .668, .01, .019), barrel('s', .665, .96, .01, .03), barrel('d', .668, .684, .01, .0318),
     barrel('d', .942, .96, .01, .0318), barrel('d', .958, .964, .01, .011),
-    P('m', .045, [[-.002,-.062],[.08,-.062],[.086,-.13,.116,-.205],[.048,-.218],[.012,-.14,-.002,-.062]]),
-    P('d', .048, [[.022,-.075],[.03,-.075],[.036,-.13,.062,-.205],[.054,-.206],[.028,-.13,.022,-.075]]),
-    P('d', .048, [[.05,-.072],[.058,-.072],[.064,-.13,.09,-.2],[.082,-.202],[.056,-.13,.05,-.072]]),
+    grp('mag', P('m', .045, [[-.002,-.062],[.08,-.062],[.086,-.13,.116,-.205],[.048,-.218],[.012,-.14,-.002,-.062]])),
+    grp('mag', P('d', .048, [[.022,-.075],[.03,-.075],[.036,-.13,.062,-.205],[.054,-.206],[.028,-.13,.022,-.075]])),
+    grp('mag', P('d', .048, [[.05,-.072],[.058,-.072],[.064,-.13,.09,-.2],[.082,-.202],[.056,-.13,.05,-.072]])),
     barrel('m', -.34, -.165, .022, .019),
     P('s', .054, [[-.26,.046],[-.45,.05],[-.47,.032],[-.476,-.1],[-.45,-.106],[-.424,-.062],[-.372,-.052],[-.356,-.076],[-.33,-.07],[-.324,-.028],[-.26,-.01]]),
     P('d', .058, [[-.462,.05],[-.488,.036],[-.494,-.103],[-.472,-.108]])
@@ -2199,9 +2201,9 @@ function m4(silenced){
     barrel('m', .465, .725, .012, .0125), barrel('d', .5, .575, .012, .019),
     P('d', .016, [[.5,0],[.5,.125],[.514,.132],[.524,.126],[.578,.018],[.578,0]], [[[.511,.03],[.511,.086],[.547,.03]]]),
     barrel('d', .72, .805, .012, .022, .019), barrel('m', .736, .744, .012, .0232), barrel('m', .762, .77, .012, .0222),
-    P('d', .045, [[-.002,-.062],[.082,-.062],[.09,-.15,.13,-.246],[.11,-.262],[.052,-.252],[.014,-.16,-.002,-.062]]),
-    P('m', .048, [[.022,-.075],[.029,-.075],[.036,-.16,.072,-.24],[.065,-.24],[.029,-.16,.022,-.075]]),
-    P('m', .048, [[.052,-.072],[.059,-.072],[.066,-.15,.102,-.236],[.095,-.237],[.059,-.15,.052,-.072]]),
+    grp('mag', P('d', .045, [[-.002,-.062],[.082,-.062],[.09,-.15,.13,-.246],[.11,-.262],[.052,-.252],[.014,-.16,-.002,-.062]])),
+    grp('mag', P('m', .048, [[.022,-.075],[.029,-.075],[.036,-.16,.072,-.24],[.065,-.24],[.029,-.16,.022,-.075]])),
+    grp('mag', P('m', .048, [[.052,-.072],[.059,-.072],[.066,-.15,.102,-.236],[.095,-.237],[.059,-.15,.052,-.072]])),
     barrel('m', -.31, -.165, .022, .022),
     P('s', .058, [[-.22,.05],[-.27,.056],[-.455,.062],[-.478,.045],[-.495,-.11],[-.462,-.128],[-.4,-.082],[-.31,-.022],[-.22,-.01]],
       [[[-.31,.004],[-.42,.006],[-.43,-.056],[-.39,-.05]]]),
@@ -2211,6 +2213,21 @@ function m4(silenced){
 function ring(f, y, r, spike = -1, long = r){
   return Array.from({ length:18 }, (_,i) => { const a = i/18*Math.PI*2, d = i === spike ? long : r; return [f + Math.cos(a)*d, y + Math.sin(a)*d]; });
 }
+// Перезарядка от первого лица (как в новых перезарядках CS2): оружие поднимается и заваливается, левая рука достаёт магазин,
+// уходит за новым, вставляет его, потом передёргивает затвор. Все числа — в координатах модели (x вправо, y вверх, z назад, f = -z).
+//   grab — куда уходит левая рука за магазином, out — на сколько вынимается магазин, drop — рука уходит вниз за новым,
+//   ch — где она берётся за рукоять/затвор, travel — как далеко оттягивает, pos/rot — подъём и наклон оружия, rack — крен при затворе
+const RELOAD_ANIM = {
+  ak47:  { grab:[0,-.092,.185], out:[0,-.146,-.087], drop:[0,-.16,.05], ch:[.025,.068,.225], travel:.085, pos:[-.10,.03,.05], rot:[.95,.08,-.3], rack:.2 },
+  m4a4:  { grab:[0,-.111,.265], out:[0,-.165,-.043], drop:[0,-.16,.05], ch:[.045,.085,.44],  travel:.08,  pos:[-.10,.03,.05], rot:[.95,.08,-.3], rack:.2 },
+  m4a1:  { grab:[0,-.115,.255], out:[0,-.165,-.043], drop:[0,-.16,.05], ch:[.045,.081,.43],  travel:.08,  pos:[-.10,.03,.05], rot:[.95,.08,-.3], rack:.2 },
+  glock: { grab:[0,-.095,.02],  out:[0,-.166,.032],  drop:[0,-.14,.04], ch:[0,.145,.045],    travel:.07,  pos:[-.06,.02,.03], rot:[.6,.05,-.25],  rack:.15 },
+  usp:   { grab:[0,-.08,.017],  out:[0,-.166,.032],  drop:[0,-.14,.04], ch:[0,.145,.037],    travel:.07,  pos:[-.06,.02,.03], rot:[.6,.05,-.25],  rack:.15 },
+  deagle:{ grab:[0,-.075,.015], out:[0,-.166,.032],  drop:[0,-.14,.04], ch:[0,.155,.045],    travel:.07,  pos:[-.06,.02,.03], rot:[.6,.05,-.25],  rack:.15 },
+  // снайперки: левая рука достаёт магазин снизу, вставляет новый; затвор не трогает
+  awp:   { grab:[0,-.075,.18],  out:[0,-.13,0],      drop:[0,-.16,.05], ch:[0,-.03,.05],     travel:0,    pos:[-.08,.02,.04], rot:[.7,.06,-.25],   rack:0 },
+  scout: { grab:[0,-.065,.14],  out:[0,-.12,0],      drop:[0,-.16,.05], ch:[0,-.03,.05],     travel:0,    pos:[-.08,.02,.04], rot:[.7,.06,-.25],   rack:0 }
+};
 const MODELS = {
   m4a4: { muzzle:[.012,.81], parts:m4(false) },
   m4a1: { muzzle:[.01,.97], parts:m4(true) },
@@ -2222,7 +2239,7 @@ const MODELS = {
     box2('d', .0655, -.165, .2, .019, .023),
     ...[[-.14,-.006],[-.085,-.016],[-.04,-.016],[.16,.004],[.188,-.022]].map(([f,y]) => C('m', [-.035,y,f], [.035,y,f], .0055)),
     P('m', .069, [[-.128,.01],[.012,-.002],[.026,-.016],[.006,-.016],[-.002,-.01],[-.13,.002]]),
-    C('m', [.03,.014,.066], [.072,.014,.05], .007),
+    grp('charge', C('m', [.03,.014,.066], [.072,.014,.05], .007)),
     // колодка прицела
     P('d', .052, [[.114,.022],[.114,.062],[.134,.07],[.204,.062],[.208,.022]]),
     P('m', .022, [[.104,.07],[.104,.084],[.122,.084],[.192,.07],[.192,.064],[.12,.07]]),
@@ -2242,10 +2259,10 @@ const MODELS = {
     box2('m', .007, .636, .643, .07, .095),
     P('d', .03, [[.664,-.008],[.664,.024],[.72,.024],[.702,-.008]]),
     // изогнутый магазин с рёбрами
-    P('s', .042, [[.028,-.044],[.116,-.044],[.128,-.15,.25,-.258],[.202,-.308],[.098,-.236,.052,-.15],[.028,-.098,.028,-.044]]),
-    P('d', .0445, [[.058,-.058],[.064,-.058],[.078,-.176,.212,-.28],[.207,-.285],[.07,-.18,.058,-.058]]),
-    P('d', .0445, [[.088,-.055],[.094,-.055],[.106,-.158,.23,-.263],[.225,-.268],[.099,-.162,.088,-.055]]),
-    P('d', .048, [[.2,-.31],[.25,-.258],[.261,-.267],[.21,-.321]]),
+    grp('mag', P('s', .042, [[.028,-.044],[.116,-.044],[.128,-.15,.25,-.258],[.202,-.308],[.098,-.236,.052,-.15],[.028,-.098,.028,-.044]])),
+    grp('mag', P('d', .0445, [[.058,-.058],[.064,-.058],[.078,-.176,.212,-.28],[.207,-.285],[.07,-.18,.058,-.058]])),
+    grp('mag', P('d', .0445, [[.088,-.055],[.094,-.055],[.106,-.158,.23,-.263],[.225,-.268],[.099,-.162,.088,-.055]])),
+    grp('mag', P('d', .048, [[.2,-.31],[.25,-.258],[.261,-.267],[.21,-.321]])),
     // рукоять, скоба и приклад
     P('v', .046, [[-.12,-.036],[-.058,-.036],[-.08,-.07,-.082,-.098],[-.092,-.14,-.108,-.17],[-.158,-.152],[-.138,-.09,-.12,-.036]]),
     guard(-.062, -.035), trigger(-.058, -.037),
@@ -2259,7 +2276,7 @@ const MODELS = {
     P('d', .06, [[-.24,.045],[-.26,.068],[-.41,.068],[-.43,.045]]),
     barrel('m', -.15, .22, .042, .023), barrel('s', .22, .46, .032, .027, .022), barrel('m', .45, .95, .032, .019, .016),
     barrel('d', .93, 1.03, .032, .026), box2('m', .056, .955, .972, .02, .044),
-    box2('d', .048, .015, .105, -.125, -.05), guard(-.075, -.056), trigger(-.07, -.058),
+    grp('mag', box2('d', .048, .015, .105, -.125, -.05)), guard(-.075, -.056), trigger(-.07, -.058),
      
     ...scope(.03, .135, .043), ...bipod(.32, -.032)] },
   scout: { boltAxis:0.03, knob:[.086,-.01,.103], bolt:[C('m', [.02,.03,-.08], [.08,-.005,-.1], .007), C('d', [.074,-.002,-.098], [.094,-.014,-.105], .014)], muzzle:[.025,.91], parts:[
@@ -2269,14 +2286,15 @@ const MODELS = {
     box2('d', .056, -.48, -.448, -.125, .05),
     barrel('m', .3, .85, .025, .015, .012), barrel('d', .83, .91, .025, .019),
     ...[.12,.17,.22,.27].map(f => box2('d', .068, f, f+.03, -.012, .008)),
-    box2('d', .042, .01, .08, -.105, -.04), guard(-.072, -.044), trigger(-.068, -.046),
+    grp('mag', box2('d', .042, .01, .08, -.105, -.04)), guard(-.072, -.044), trigger(-.068, -.046),
      
     ...scope(.02, .105, .033), ...bipod(.31, -.024)] },
   glock: { muzzle:[.032,.188], parts:[
-    P('s', .052, [[-.118,.006],[-.118,.054],[-.108,.062],[.17,.062],[.178,.05],[.178,.006]]),
-    ...[0,1,2,3,4,5,6].map(i => box2('d', .055, -.108+i*.01, -.104+i*.01, .012, .056)),
-    box2('m', .0535, .02, .072, .045, .06),
-    P('d', .012, [[.146,.06],[.151,.077],[.163,.077],[.169,.06]]), P('d', .032, [[-.108,.06],[-.106,.079],[-.082,.079],[-.074,.06]]),
+    grp('slide', P('s', .052, [[-.118,.006],[-.118,.054],[-.108,.062],[.17,.062],[.178,.05],[.178,.006]])),
+    ...[0,1,2,3,4,5,6].map(i => grp('slide', box2('d', .055, -.108+i*.01, -.104+i*.01, .012, .056))),
+    grp('slide', box2('m', .0535, .02, .072, .045, .06)),
+    grp('slide', P('d', .012, [[.146,.06],[.151,.077],[.163,.077],[.169,.06]])), grp('slide', P('d', .032, [[-.108,.06],[-.106,.079],[-.082,.079],[-.074,.06]])),
+    grp('mag', P('d', .042, [[-.082,-.04],[-.036,-.04],[-.066,-.187],[-.112,-.187]])),
     P('t', .048, [[-.128,.006],[.17,.006],[.172,-.014],[.157,-.028],[.084,-.03],[.08,-.075],[.066,-.084],[.002,-.081],[-.012,-.095],[-.022,-.11,-.019,-.128],
         [-.033,-.138,-.032,-.152],[-.052,-.19],[-.126,-.172],[-.106,-.118,-.097,-.075],[-.091,-.022,-.128,-.008]],
       [[[-.004,-.031],[.068,-.031],[.065,-.067],[.054,-.071],[.006,-.069],[-.011,-.049]]]),
@@ -2285,11 +2303,12 @@ const MODELS = {
     P('d', .054, [[-.048,-.187],[-.128,-.17],[-.136,-.19],[-.052,-.218],[-.028,-.204],[-.034,-.19]]),
     barrel('m', .176, .183, .032, .012), barrel('d', .182, .185, .032, .006), trigger(-.008, -.031)] },
   usp: { muzzle:[.032,.462], parts:[
-    P('s', .052, [[-.11,.006],[-.11,.052],[-.098,.06],[.15,.06],[.17,.042],[.17,.006]]),
-    ...[0,1,2,3,4].map(i => box2('d', .055, -.098+i*.012, -.093+i*.012, .014, .052)),
-    box2('d', .0535, .012, .072, .037, .058),
-    P('d', .012, [[.134,.058],[.144,.076],[.156,.076],[.163,.056]]), P('d', .03, [[-.1,.058],[-.096,.079],[-.074,.079],[-.064,.058]]),
-    P('m', .012, [[-.108,.018],[-.13,.052],[-.117,.06],[-.1,.04]]),
+    grp('slide', P('s', .052, [[-.11,.006],[-.11,.052],[-.098,.06],[.15,.06],[.17,.042],[.17,.006]])),
+    ...[0,1,2,3,4].map(i => grp('slide', box2('d', .055, -.098+i*.012, -.093+i*.012, .014, .052))),
+    grp('slide', box2('d', .0535, .012, .072, .037, .058)),
+    grp('slide', P('d', .012, [[.134,.058],[.144,.076],[.156,.076],[.163,.056]])), grp('slide', P('d', .03, [[-.1,.058],[-.096,.079],[-.074,.079],[-.064,.058]])),
+    grp('slide', P('m', .012, [[-.108,.018],[-.13,.052],[-.117,.06],[-.1,.04]])),
+    grp('mag', P('d', .042, [[-.082,-.04],[-.036,-.04],[-.062,-.18],[-.108,-.18]])),
     P('d', .048, [[-.138,.006],[.166,.006],[.166,-.016],[.152,-.03],[.092,-.03],[.089,-.078],[.075,-.087],[.004,-.084],[-.018,-.09],[-.04,-.178],[-.044,-.188],[-.12,-.185],[-.095,-.09],[-.1,-.026],[-.12,-.006]],
       [[[-.004,-.032],[.076,-.032],[.073,-.07],[.064,-.074],[.007,-.072],[-.01,-.05]]]),
     ...[.108,.124,.14].map(f => box2('m', .0495, f, f+.005, -.027, -.012)),
@@ -2306,11 +2325,12 @@ const MODELS = {
     P('s', .034, [[.092,.014],[.274,.014],[.268,-.008], ...[0,1,2,3,4,5].flatMap(i => [[.25-i*.026,-.008],[.246-i*.026,.002],[.238-i*.026,.002],[.234-i*.026,-.008]]),[.092,-.008]]),
     P('d', .014, [[.232,.086],[.248,.11],[.263,.11],[.272,.08]]),
     // затвор с косыми насечками
-    P('d', .062, [[-.14,.012],[-.14,.06],[-.116,.087],[0,.087],[.014,.012]]),
-    ...[0,1,2,3,4,5].map(i => { const f = -.116+i*.016; return P('m', .0645, [[f,.02],[f+.005,.02],[f+.019,.076],[f+.014,.076]]); }),
-    C('m', [.028,.056,-.1], [.039,.056,-.1], .012), box2('m', .067, -.1, -.072, .052, .06),
-    P('d', .032, [[-.122,.083],[-.117,.104],[-.092,.104],[-.084,.086]]),
-    P('m', .014, [[-.134,.028],[-.168,.064],[-.156,.082],[-.128,.056]]),
+    grp('slide', P('d', .062, [[-.14,.012],[-.14,.06],[-.116,.087],[0,.087],[.014,.012]])),
+    ...[0,1,2,3,4,5].map(i => { const f = -.116+i*.016; return grp('slide', P('m', .0645, [[f,.02],[f+.005,.02],[f+.019,.076],[f+.014,.076]])); }),
+    grp('slide', C('m', [.028,.056,-.1], [.039,.056,-.1], .012)), grp('slide', box2('m', .067, -.1, -.072, .052, .06)),
+    grp('slide', P('d', .032, [[-.122,.083],[-.117,.104],[-.092,.104],[-.084,.086]])),
+    grp('slide', P('m', .014, [[-.134,.028],[-.168,.064],[-.156,.082],[-.128,.056]])),
+    grp('mag', P('d', .05, [[-.095,-.04],[-.04,-.04],[-.062,-.2],[-.118,-.2]])),
     P('d', .052, [[-.166,0],[-.14,.012],[.1,.012],[.099,-.016],[.091,-.026],[.091,-.074],[.075,-.087],[.006,-.083],[-.022,-.092],[-.044,-.196],[-.05,-.207],[-.136,-.205],[-.132,-.19],[-.102,-.095],[-.106,-.026],[-.138,-.012]],
       [[[-.002,-.03],[.077,-.03],[.075,-.07],[.065,-.075],[.009,-.073],[-.009,-.05]]]),
     P('d', .059, [[-.09,-.032],[-.03,-.048],[-.052,-.182],[-.12,-.182],[-.092,-.09]]),
@@ -2599,6 +2619,10 @@ const HANDS = {
 };
 function addHands(group, id){
   for (const [make,f,y] of HANDS[id] || []) {
+    if (make === foreHand || make === supportHand) {   // левая рука отдельно: достаёт магазин и передёргивает затвор (у AWP и скаута затвор работает правая)
+      const hand = new THREE.Group(); make(hand, f, y); group.add(hand);
+      (group.userData.arms ||= []).push(...hand.userData.arms); group.userData.lhand = hand; continue;
+    }
     if (make !== gripHand || !group.userData.bolt) { make(group, f, y); continue; }
     const hand = new THREE.Group(); make(hand, f, y); group.add(hand);   // правая рука отдельно: она передёргивает затвор
     (group.userData.arms ||= []).push(...hand.userData.arms);
@@ -3505,7 +3529,8 @@ function botMats(team, agent = 'default'){
     const m = {};
     for (const [k,c] of Object.entries({ ...BOT_COLORS[team], ...(AGENTS[agent].colors || {}) })) if (k !== 'glove' && k !== 'boot') m[k] = std(c,.85,.05);
     Object.assign(m, { skin:std(0xc58d6c,.75,0), boot:std(AGENTS[agent].colors?.boot ?? 0x121212,.7,.1), glove:std(AGENTS[agent].colors?.glove ?? 0x202226,.75,.05), lens:std(0x35546e,.15,.4),
-      gun:baseMats(), flash:new THREE.MeshBasicMaterial({ color:0xffd24a }), nade:std(0x3f5a2f,.6,.1) });
+      gun:baseMats(), flash:new THREE.MeshBasicMaterial({ color:0xffd24a }), nade:std(0x3f5a2f,.6,.1),
+      eye:std(0xf1efe8,.5,0), hair:std(0x2b1f17,.9,0), lip:std(0x9c5b50,.7,0) });
     m.gun.s = std(0x30333a,.5,.35);
     botMatCache[key] = m;
   }
@@ -3555,45 +3580,86 @@ function baked(key, build){
 }
 function block(g, mat, w,h,d, x,y,z){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); g.add(m); return m; }
 function oval(g, mat, rTop, rBottom, h, y, depth = 1, x = 0, z = 0){
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h, 12), mat);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h, 16), mat);
   m.position.set(x,y,z); m.scale.set(1,1,depth); g.add(m); return m;
 }
 function ball(g, mat, r, x,y,z){ const m = new THREE.Mesh(new THREE.SphereGeometry(r,12,9), mat); m.position.set(x,y,z); g.add(m); return m; }
 
 // высоты: ступни 0, таз .92, плечи 1.38, голова 1.66. Лицом бот смотрит в -z.
+// эллипсоид с полуосями rx, ry, rz — из них собраны голова, плечи, колени
+function ell(g, mat, rx, ry, rz, x,y,z){ const m = new THREE.Mesh(new THREE.SphereGeometry(1,16,12), mat); m.scale.set(rx,ry,rz); m.position.set(x,y,z); g.add(m); return m; }
 function torsoParts(g, M, team){
-  oval(g, M.pants, .19, .17, .16, .95, .68);
-  oval(g, M.uniform, .22, .18, .46, 1.22, .62);
-  ball(g, M.uniform, .1, -.2,1.39,0); ball(g, M.uniform, .1, .2,1.39,0);
-  block(g, M.vest, .34,.32,.31, 0,1.24,0);
-  block(g, M.boot, .4,.055,.3, 0,1.04,0);
-  for (const x of [-.11,0,.11]) block(g, M.mask, .085,.11,.06, x,1.13,-.175);
-  block(g, M.mask, .09,.13,.06, -.1,1.33,-.17);
-  if (team === 'CT') { block(g, M.helmet, .3,.28,.1, 0,1.25,.2); block(g, M.boot, .05,.14,.04, .11,1.42,.18); }
-  else if (team === 'T') { block(g, M.mask, .26,.34,.15, 0,1.22,.22); block(g, M.uniform, .2,.1,.07, 0,1.1,.3); }
-}
-function headParts(g, M, team){   // начало координат — центр головы
-  oval(g, M.skin, .055, .06, .07, -.11); oval(g, M.uniform, .085, .12, .1, -.185, .85);
-  ball(g, M.mask, .125, 0,0,0);
-  block(g, M.skin, .15,.05,.05, 0,.012,-.105);
-  if (team === 'CT') {
-    ball(g, M.helmet, .14, 0,.045,.012); block(g, M.helmet, .27,.03,.28, 0,.055,.008);
-    block(g, M.lens, .17,.045,.03, 0,.095,-.128); block(g, M.boot, .045,.09,.07, -.14,-.005,.01); block(g, M.boot, .045,.09,.07, .14,-.005,.01);
-  } else {
-    oval(g, M.helmet, .095, .132, .09, .085); block(g, M.helmet, .04,.13,.03, .06,.03,.128);
-    block(g, M.boot, .05,.016,.012, -.035,.016,-.132); block(g, M.boot, .05,.016,.012, .035,.016,-.132);
+  // таз, ремень и пряжка
+  oval(g, M.pants, .175, .165, .17, .96, .66);
+  oval(g, M.mask, .18, .18, .05, 1.03, .7); block(g, M.boot, .05,.04,.02, 0,1.03,-.125);
+  // торс: плечи шире талии, плечи округлые
+  oval(g, M.uniform, .205, .163, .46, 1.24, .6);
+  for (const s of [-1,1]) ell(g, M.uniform, .08,.07,.08, s*.215,1.4,0);
+  // плитоноска: передняя и задняя плиты, бока и лямки на плечах
+  block(g, M.vest, .3,.34,.06, 0,1.27,-.13); block(g, M.vest, .3,.34,.06, 0,1.27,.13);
+  for (const s of [-1,1]) { block(g, M.vest, .05,.26,.2, s*.155,1.23,0); block(g, M.vest, .075,.03,.22, s*.12,1.44,0); }
+  // подсумки под магазины, рация и карман с аптечкой
+  for (const x of [-.095,0,.095]) { block(g, M.mask, .082,.115,.05, x,1.12,-.175); block(g, M.vest, .086,.02,.054, x,1.18,-.176); }
+  block(g, M.mask, .09,.12,.05, -.1,1.34,-.165); block(g, M.mask, .02,.07,.02, -.13,1.43,-.17);
+  block(g, M.mask, .075,.09,.05, .105,1.34,-.165);
+  if (team === 'CT') {   // патрульный рюкзак с лямками
+    block(g, M.helmet, .27,.3,.1, 0,1.25,.2); block(g, M.mask, .22,.1,.04, 0,1.17,.255); block(g, M.boot, .05,.14,.04, .11,1.42,.18);
+  } else if (team === 'T') {   // рюкзак и скатка сверху
+    block(g, M.mask, .26,.32,.14, 0,1.22,.22);
+    const roll = oval(g, M.uniform, .062,.062,.32, 1.44, 1, 0,.2); roll.rotation.z = Math.PI/2;
   }
 }
-function thighParts(g, M){ limb(g, M.pants, [[0,0,0],[0,-.43,.015]], .098, .072); block(g, M.mask, .1,.13,.06, .06,-.2,0); }
+function headParts(g, M, team){   // начало координат — центр головы, лицо смотрит в -z
+  const masked = team !== 'CT';   // у Т низ лица закрыт платком
+  // шея и воротник
+  oval(g, M.skin, .05,.056,.1, -.14); oval(g, M.uniform, .078,.115,.07, -.185, .85);
+  // череп, скулы, подбородок
+  ell(g, M.skin, .082,.103,.093, 0,.006,0); ell(g, M.skin, .066,.056,.058, 0,-.05,-.046); ell(g, M.skin, .045,.034,.04, 0,-.096,-.058);
+  // волосы: шапка сзади и по бокам, виски
+  ell(g, M.hair, .086,.07,.1, 0,.04,.014);
+  // нос (у закрытого платком — только спинка), глаза с белками и зрачками, брови, уши
+  block(g, M.skin, .02,.05,.03, 0,-.004,-.09);
+  if (!masked) ell(g, M.skin, .016,.014,.016, 0,-.03,-.105);
+  for (const s of [-1,1]) {
+    ell(g, M.eye, .0155,.0095,.008, s*.036,.022,-.086); ell(g, M.boot, .0075,.0075,.005, s*.036,.022,-.0925);
+    block(g, M.hair, .042,.0085,.012, s*.036,.044,-.09);
+    ell(g, M.skin, .014,.03,.02, s*.083,-.005,.012);
+  }
+  if (!masked) { block(g, M.lip, .045,.009,.012, 0,-.064,-.088); block(g, M.skin, .05,.008,.01, 0,-.074,-.086); }
+  if (team === 'CT') {
+    // шлем надет выше бровей и не закрывает глаза; ремешок, планка под ПНВ, рельсы, наушники, очки сдвинуты на лоб
+    ell(g, M.helmet, .112,.078,.126, 0,.082,.012); block(g, M.helmet, .2,.022,.06, 0,.07,-.116);
+    oval(g, M.boot, .113,.113,.02, .066, 1.12);
+    block(g, M.boot, .05,.05,.035, 0,.11,-.12);
+    for (const s of [-1,1]) {
+      block(g, M.boot, .016,.05,.13, s*.108,.052,.01); ell(g, M.boot, .03,.05,.055, s*.112,-.015,.025);
+      block(g, M.lens, .07,.032,.018, s*.042,.094,-.11);
+      block(g, M.boot, .008,.07,.008, s*.088,-.03,-.03);   // подбородочный ремень
+    }
+    block(g, M.boot, .17,.012,.02, 0,.094,-.11);
+  } else {
+    // платок-шапка и платок на лице до переносицы
+    ell(g, M.helmet, .104,.07,.118, 0,.085,.014); oval(g, M.helmet, .106,.108,.028, .056, 1.12);
+    block(g, M.mask, .15,.08,.054, 0,-.056,-.083); ell(g, M.mask, .078,.052,.062, 0,-.08,-.05);
+  }
+}
+function thighParts(g, M){
+  limb(g, M.pants, [[0,0,0],[0,-.43,.015]], .094, .066);
+  block(g, M.mask, .1,.13,.045, 0,-.2,-.088); block(g, M.pants, .104,.022,.05, 0,-.14,-.09);   // карман-карго с клапаном
+}
 function shinParts(g, M){
-  limb(g, M.pants, [[0,0,0],[0,-.38,-.01]], .074, .056); block(g, M.mask, .12,.1,.05, 0,-.015,-.065);
-  block(g, M.boot, .13,.13,.16, 0,-.4,-.005); block(g, M.boot, .125,.08,.12, 0,-.425,-.12);
+  limb(g, M.pants, [[0,0,0],[0,-.37,-.01]], .066, .05);
+  ell(g, M.mask, .062,.07,.045, 0,-.01,-.062);   // наколенник
+  oval(g, M.boot, .056,.062,.17, -.36);          // голенище
+  block(g, M.boot, .118,.085,.17, 0,-.425,-.075); ell(g, M.boot, .059,.045,.06, 0,-.425,-.165);   // стопа и носок
+  block(g, M.mask, .124,.022,.3, 0,-.457,-.075);   // подошва
 }
 // руки с оружием: координаты от точки на уровне плеч
 function botArm(g, M, shoulder, elbow, hand){
-  limb(g, M.uniform, [shoulder, elbow], .078, .058);
-  limb(g, M.uniform, [elbow, hand], .056, .042);
-  ball(g, M.glove, .052, hand[0], hand[1], -hand[2]);
+  limb(g, M.uniform, [shoulder, elbow], .068, .052);
+  limb(g, M.uniform, [elbow, hand], .05, .04);
+  ball(g, M.mask, .05, elbow[0], elbow[1], -elbow[2]);   // налокотник
+  const w = ell(g, M.glove, .05,.044,.062, hand[0], hand[1], -hand[2]);   // кисть в перчатке
 }
 const GUN_SCALE = .72;
 function poseParts(g, M, kind, id){
@@ -3614,7 +3680,217 @@ function poseParts(g, M, kind, id){
   botArm(g, M, R, long ? [.32,-.23,-.01] : [.27,-.15,.18], point(grip[0], .02));
   botArm(g, M, L, long ? [-.19,-.22,.2] : [-.19,-.15,.2], point(grip[1], long ? -.02 : -.045));
 }
-function buildSoldier(team, agent = 'default'){
+
+// ===== БОЙЦЫ ИЗ МОДЕЛЕЙ: CS 1.6 .mdl → player_<ключ>.js (кости, текстуры, анимации). Скелет и кожа считаются без THREE =====
+const PLAYER_TEAM = { CT:['elite_leet','elite_terror','elite_guerilla'], T:['street_leet','street_terror','street_guerilla','street_arctic'] };
+const PLAYER_FIRST = ['elite_leet','street_leet','street_terror','carl','umbrella'];   // грузятся сразу, остальные следом
+const playerData = {};
+const b64bytes = (text, Type) => { const raw = atob(text), u = new Uint8Array(raw.length); for (let i=0;i<raw.length;i++) u[i] = raw.charCodeAt(i); return new Type(u.buffer); };
+function loadPlayer(key){
+  const had = playerData[key]; if (had && (had.ready || !had.failed || Date.now() - had.failed < 15000)) return had;
+  const entry = playerData[key] = { ready:false, failed:0 };
+  const sc = document.createElement('script'); sc.src = `player_${key}.js`;
+  const fail = () => { entry.failed = Date.now(); sc.remove(); };
+  sc.onerror = fail;
+  sc.onload = async () => {
+    try {
+      const d = window.HVH_PLAYERS[key], nb = d.parents.length;
+      const images = await Promise.all(d.textures.map(t => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = t.src; })));
+      const seqs = {};
+      for (const name in d.seqs) { const q = d.seqs[name];
+        seqs[name] = { n:q.n, fps:q.fps, blends:q.blends, loop:q.loop, rot:Float32Array.from(b64bytes(q.rot, Int16Array), v => v/32767), pos:q.pos ? Float32Array.from(b64bytes(q.pos, Int16Array), v => v/64) : new Float32Array(0) }; }
+      const upper = new Uint8Array(nb); for (let i=0;i<nb;i++) upper[i] = i === d.idx.spine || (d.parents[i] >= 0 && upper[d.parents[i]]) ? 1 : 0;   // корпус и руки идут от верхней анимации, таз и ноги — от походки
+      const pbIndex = new Int16Array(nb).fill(-1); d.pos_bones.forEach((b, k) => pbIndex[b] = k);
+      Object.assign(entry, { nb, scale:d.scale, zmin:d.zmin, parents:d.parents, att:d.att, idx:d.idx, posBones:d.pos_bones, pbIndex, upper, posBase:Float32Array.from(d.pos_base), seqs, images, texMeta:d.textures, mats:{},
+        groups:d.groups.map(g => ({ tex:g.tex, pos:Float32Array.from(b64bytes(g.pos, Int16Array), v => v/256), nor:Float32Array.from(b64bytes(g.nor, Int8Array), v => v/127),
+          uv:Float32Array.from(b64bytes(g.uv, Int16Array), v => v/4096), bone:b64bytes(g.bone, Uint8Array), idx:b64bytes(g.idx, Uint16Array) })), ready:true });
+      delete window.HVH_PLAYERS[key];
+    } catch (e) { console.warn('боец не загрузился', e); fail(); }
+  };
+  document.head.appendChild(sc); return entry;
+}
+// какая модель достаётся бойцу: VIP-агент — своя, обычный — одна из моделей команды по номеру бойца
+function mdlPlayerKey(team, agent, seed = ''){
+  const A = AGENTS[agent]; if (A?.mdl) { loadPlayer(A.mdl); return A.mdl; }
+  const list = PLAYER_TEAM[team]; if (!list) return null;
+  const h = [...String(seed)].reduce((a, c) => (a*31 + c.charCodeAt(0)) >>> 0, 7), want = list[h % list.length];
+  loadPlayer(want); if (playerData[want]?.ready) return want;
+  const ready = list.filter(k => playerData[k]?.ready); return ready.length ? ready[h % ready.length] : want;
+}
+const mdlReadyTag = p => { const k = mdlPlayerKey(p.team, agentId(p.look.agent), p.id); return k && playerData[k]?.ready ? 'm' : ''; };
+// поза одной последовательности: кости корпуса (upperSel 1) или таза и ног (0); blend — дробный номер бленда (наклон вверх-вниз)
+function plSample(P, name, blend, time, pos, quat, upperSel){
+  const s = P.seqs[name]; if (!s) return;
+  const n = s.n, nb = P.nb, npb = P.posBones.length;
+  let f = time*s.fps; f = s.loop ? (n > 1 ? ((f % n) + n) % n : 0) : Math.max(0, Math.min(n - 1, f));
+  const a = Math.floor(f), b = s.loop ? (a + 1) % n : Math.min(n - 1, a + 1), u = f - a;
+  const bl = Math.max(0, Math.min(s.blends - 1, blend)), b0 = Math.floor(bl), b1 = Math.min(s.blends - 1, b0 + 1), bu = bl - b0;
+  const w1 = (1-u)*(1-bu), w2 = u*(1-bu), w3 = (1-u)*bu, w4 = u*bu;
+  for (let i=0;i<nb;i++) {
+    if (P.upper[i] !== upperSel) continue;
+    const k = P.pbIndex[i];
+    for (let c=0;c<3;c++) {
+      if (k < 0) { pos[i*3+c] = P.posBase[i*3+c]; continue; }
+      const g = (bi, fi) => s.pos[((bi*n + fi)*npb + k)*3 + c];
+      pos[i*3+c] = (g(b0,a) + (g(b0,b) - g(b0,a))*u)*(1-bu) + (g(b1,a) + (g(b1,b) - g(b1,a))*u)*bu;
+    }
+    const o1 = ((b0*n + a)*nb + i)*4, o2 = ((b0*n + b)*nb + i)*4, o3 = ((b1*n + a)*nb + i)*4, o4 = ((b1*n + b)*nb + i)*4, R = s.rot;
+    let x = 0, y = 0, z = 0, w = 0;
+    for (const [o, wt] of [[o1,w1],[o2,w2],[o3,w3],[o4,w4]]) {
+      if (wt <= 0) continue;
+      const sg = R[o]*R[o1] + R[o+1]*R[o1+1] + R[o+2]*R[o1+2] + R[o+3]*R[o1+3] < 0 ? -wt : wt;
+      x += R[o]*sg; y += R[o+1]*sg; z += R[o+2]*sg; w += R[o+3]*sg;
+    }
+    const l = Math.hypot(x,y,z,w) || 1; quat[i*4] = x/l; quat[i*4+1] = y/l; quat[i*4+2] = z/l; quat[i*4+3] = w/l;
+  }
+}
+// матрицы всех костей (3×4, по порядку: родитель уже посчитан)
+function plBuild(P, pos, quat, B){
+  for (let i=0;i<P.nb;i++) {
+    const x = quat[i*4], y = quat[i*4+1], z = quat[i*4+2], w = quat[i*4+3];
+    const r = [1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w), pos[i*3], 2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w), pos[i*3+1], 2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y), pos[i*3+2]];
+    const o = i*12, par = P.parents[i]*12;
+    if (par < 0) { B.set(r, o); continue; }
+    for (let row=0;row<3;row++) {
+      const u = B[par+row*4], v = B[par+row*4+1], q = B[par+row*4+2];
+      for (let col=0;col<4;col++) B[o+row*4+col] = u*r[col] + v*r[4+col] + q*r[8+col] + (col === 3 ? B[par+row*4+3] : 0);
+    }
+  }
+}
+// вершины по костям: в модели x — вперёд, y — влево, z — вверх; в игре вперёд это −z
+function plSkin(P, parts, B){
+  const S = P.scale;
+  for (const part of parts) {
+    const { pos:src, nor:sn, bone } = part.src, out = part.pos.array, on = part.nor.array;
+    for (let i=0, j=0; i<bone.length; i++, j+=3) {
+      const o = bone[i]*12, x = src[j], y = src[j+1], z = src[j+2], nx = sn[j], ny = sn[j+1], nz = sn[j+2];
+      out[j]   = -S*(B[o+4]*x + B[o+5]*y + B[o+6]*z + B[o+7]);
+      out[j+1] =  S*(B[o+8]*x + B[o+9]*y + B[o+10]*z + B[o+11]);
+      out[j+2] = -S*(B[o]*x + B[o+1]*y + B[o+2]*z + B[o+3]);
+      on[j]   = -(B[o+4]*nx + B[o+5]*ny + B[o+6]*nz); on[j+1] = B[o+8]*nx + B[o+9]*ny + B[o+10]*nz; on[j+2] = -(B[o]*nx + B[o+1]*ny + B[o+2]*nz);
+    }
+    part.pos.needsUpdate = part.nor.needsUpdate = true;
+  }
+}
+function plMaterial(P, i){
+  if (P.mats[i]) return P.mats[i];
+  const tm = P.texMeta[i], tex = new THREE.Texture(P.images[i]); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.needsUpdate = true;
+  return P.mats[i] = tm.add ? new THREE.MeshBasicMaterial({ map:tex, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide })
+    : new THREE.MeshLambertMaterial({ map:tex, side:THREE.DoubleSide, alphaTest:tm.masked ? .5 : 0 });
+}
+// оружие: детали без рук и вспышки, копируются на каждого бойца
+const mdlGuns = {};
+function mdlGunTpl(id, skin = 0){
+  const k = id + ':' + skin; if (mdlGuns[k]) return mdlGuns[k];
+  const m = buildGunModel(WEAPONS[id]), muzzle = m.muzzle.position.clone(); m.group.remove(m.muzzle); mergeParts(m.group); paintGun(m, skin);
+  return mdlGuns[k] = { group:m.group, muzzle };
+}
+const mdlClass = (kind, id) => kind === 'knife' ? 'knife' : kind === 'nade' ? 'grenade' : ({ ak47:'ak47', m4a1:'carbine', m4a4:'carbine', awp:'rifle', scout:'rifle' })[id] || 'onehanded';
+function buildMdlSoldier(team, agent, key, skin = 0){
+  const P = playerData[key], group = new THREE.Group(), body = new THREE.Group(); body.position.y = -P.zmin*P.scale; group.add(body);
+  const parts = P.groups.map(g => {
+    const geo = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(new Float32Array(g.pos.length), 3), nor = new THREE.BufferAttribute(new Float32Array(g.nor.length), 3);
+    geo.setAttribute('position', pos); geo.setAttribute('normal', nor); geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2)); geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+    const mesh = new THREE.Mesh(geo, plMaterial(P, g.tex)); mesh.frustumCulled = false; mesh.castShadow = true; body.add(mesh);
+    return { src:g, pos, nor, mesh };
+  });
+  const holder = new THREE.Group(); holder.matrixAutoUpdate = false; body.add(holder);
+  const M = botMats(team, 'default'), flash = new THREE.Mesh(new THREE.SphereGeometry(.07,8,6), M.flash); flash.visible = false; holder.add(flash);
+  const model = { group, agent:AGENTS[agent]?.mdl ? agent : 'default', head:new THREE.Group(), aim:new THREE.Group(), legs:[{ hip:new THREE.Group(), knee:new THREE.Group() }, { hip:new THREE.Group(), knee:new THREE.Group() }], flash, poses:{},
+    mdl:{ P, key, parts, holder, bones:new Float32Array(P.nb*12), pos:new Float32Array(P.nb*3), quat:new Float32Array(P.nb*4), gt:Math.random()*3, cls:'ak47', gun:null, gunId:'', shotT:9, skin } };
+  mdlSetWeapon(model, 'primary', 'ak47');
+  mdlPose(model, 'ref_aim_ak47', 0, .5, 'idle1', 0);
+  return model;
+}
+function mdlSetWeapon(model, kind, id){
+  const md = model.mdl; md.cls = mdlClass(kind, id); md.kind = kind;
+  if (md.gun) { md.holder.remove(md.gun); md.gun = null; }
+  md.gunId = '';
+  if ((kind === 'primary' || kind === 'pistol') && id && WEAPONS[id]) {
+    const tpl = mdlGunTpl(id, md.skin); md.gun = tpl.group.clone(); md.holder.add(md.gun); md.gunId = id;
+    model.flash.position.copy(tpl.muzzle).add(new THREE.Vector3(0, 0, -.03)); model.flash.userData.gun = id;
+  }
+  md.holder.visible = !!md.gun; model.flash.parent !== md.holder && md.holder.add(model.flash);
+}
+// оружие стоит в правой кисти: ствол вдоль оси x кисти, верх — по z; хват оружия садится в ладонь
+function mdlPlaceGun(md){
+  if (!md.gun) return;
+  const P = md.P, B = md.bones, o = P.idx.rhand*12, S = P.scale, gs = GUN_SCALE, k = gs/S, grip = HANDS[md.gunId]?.[0] || HANDS.ak47[0], gf = grip[1], gy = grip[2];
+  // v0 — положение хвата оружия в осях кисти; Q — перевод осей оружия (x вправо, y вверх, −z вперёд) в оси кисти (x вперёд, y влево, z вверх)
+  const v0 = [P.att[0] - k*gf, P.att[1], P.att[2] - k*gy];
+  const R = [[B[o],B[o+1],B[o+2]],[B[o+4],B[o+5],B[o+6]],[B[o+8],B[o+9],B[o+10]]], t = [B[o+3],B[o+7],B[o+11]];
+  const Rq = [[0,0,0],[0,0,0],[0,0,0]];   // R·Q, Q = k·[[0,0,-1],[-1,0,0],[0,1,0]]
+  for (let r=0;r<3;r++) { Rq[r][0] = -k*R[r][1]; Rq[r][1] = k*R[r][2]; Rq[r][2] = -k*R[r][0]; }
+  const m = [0,0,0].map((_, r) => R[r][0]*v0[0] + R[r][1]*v0[1] + R[r][2]*v0[2] + t[r]);   // положение хвата в модели
+  // перевод модели в игру: x = −S·y, y = S·z, z = −S·x
+  md.holder.matrix.set(-S*Rq[1][0], -S*Rq[1][1], -S*Rq[1][2], -S*m[1],
+                        S*Rq[2][0],  S*Rq[2][1],  S*Rq[2][2],  S*m[2],
+                       -S*Rq[0][0], -S*Rq[0][1], -S*Rq[0][2], -S*m[0], 0,0,0,1);
+  md.holder.matrixWorldNeedsUpdate = true;
+}
+function mdlPose(model, upperName, ut, blend, gaitName, gt){
+  const md = model.mdl, P = md.P;
+  plSample(P, gaitName, 0, gt, md.pos, md.quat, 0);
+  plSample(P, upperName, blend, ut, md.pos, md.quat, 1);
+  plBuild(P, md.pos, md.quat, md.bones); plSkin(P, md.parts, md.bones); mdlPlaceGun(md);
+}
+const seqLen = (P, name) => { const q = P.seqs[name]; return q ? Math.max(.05, (q.n - 1)/q.fps) : 1; };
+const pitchBlend = (P, name, pitch) => { const q = P.seqs[name]; return q ? Math.max(0, Math.min(1, .5 - pitch/(Math.PI/2)))*(q.blends - 1) : 0; };   // 0 — смотрит вверх, последний — вниз
+function mdlBotAnimate(b, speed, dt){
+  const m = b.model, md = m.mdl, P = md.P; b.group.rotation.y = b.yaw;
+  m.flash.visible = b.flashTime > 0;
+  if (!b.group.visible) return;
+  md.acc = (md.acc || 0) + dt;   // дальних бойцов обновляем реже
+  if (b.group.position.distanceToSquared(camera.position) > 900 && (md.skip = ((md.skip || 0) + 1) % 4)) return;
+  dt = md.acc; md.acc = 0;
+  const moving = speed > .3, run = speed > 3.2, cls = md.cls;
+  md.gt += dt*(moving ? Math.max(.6, speed/(run ? 5 : 2.6)) : 1);
+  let up = 'ref_aim_' + cls, ut = 0;
+  if (b.flashTime > 0) md.shotT = 0; else md.shotT += dt;
+  if (b.reload > 0 && P.seqs['ref_reload_' + cls]) {   // настоящая перезарядка: полоса анимации растягивается на время перезарядки бота
+    if (!md.rlLen || b.reload > md.rlPrev + .01) md.rlLen = b.reload; md.rlPrev = b.reload;
+    up = 'ref_reload_' + cls; ut = (1 - b.reload/md.rlLen)*seqLen(P, up);
+  } else if (b.swing > 0 && P.seqs.ref_shoot_knife && cls === 'knife') { md.rlPrev = 0; up = 'ref_shoot_knife'; ut = (1 - b.swing/.3)*seqLen(P, up); }
+  else { md.rlPrev = 0; if (md.shotT < seqLen(P, 'ref_shoot_' + cls) && P.seqs['ref_shoot_' + cls] && Math.abs(b.pitch) < .3 && cls !== 'knife') { up = 'ref_shoot_' + cls; ut = md.shotT; } }
+  mdlPose(m, up, ut, pitchBlend(P, up, b.pitch), moving ? (run ? 'run' : 'walk') : 'idle1', md.gt);
+}
+// убитый боец падает по настоящей анимации смерти
+function mdlDeathStep(b){
+  const m = b.model, md = m.mdl, name = md.death ||= (Math.random() < .5 ? 'death1' : 'death2');
+  m.flash.visible = false; mdlPose(m, name, b.fall, 0, name, b.fall);
+}
+// боец в лобби: настоящая анимация стойки и время от времени перезарядка оружия
+function mdlFighter(look, team, agent, key){
+  const id = WEAPONS[look.gun] || look.gun === 'knife_default' ? look.gun : 'ak47', knife = id === 'knife_default';
+  const model = buildMdlSoldier(team, agent, key, look.skin || 0);
+  mdlSetWeapon(model, knife ? 'knife' : WEAPONS[id].slot === 'pistol' ? 'pistol' : 'primary', knife ? null : id);
+  return { mdl:model, root:model.group, head:model.head, aim:model.aim, upper:model.group, t:Math.random()*20, enter:0, check:3 + Math.random()*4, rl:-1, look:{ yaw:0, pitch:0 }, next:0, lift:0 };
+}
+function mdlFighterStep(f, dt){
+  const m = f.mdl, md = m.mdl, P = md.P; f.t += dt; f.enter = Math.min(1, f.enter + dt*2.2); md.gt += dt;
+  const rl = 'ref_reload_' + md.cls;
+  if (f.rl >= 0) { f.rl += dt; if (f.rl > seqLen(P, rl) + .25) f.rl = -1; }
+  else if ((f.check -= dt) <= 0) { f.check = 6 + Math.random()*6; if (P.seqs[rl] && md.cls !== 'knife') f.rl = 0; }
+  const up = f.rl >= 0 ? rl : 'ref_aim_' + md.cls;
+  mdlPose(m, up, f.rl >= 0 ? Math.min(f.rl, seqLen(P, rl)) : 0, pitchBlend(P, up, 0), 'idle1', md.gt);
+  f.root.position.y = (1 - f.enter)**2*-.5; f.root.scale.setScalar(.85 + .15*(1 - (1 - f.enter)**3));
+}
+// всё грузится сразу при открытии меню: бойцы, все ножи, гранаты, бомба, а модели оружия собираются заранее по одной, чтобы не подвисало
+setTimeout(() => {
+  for (const k of [...PLAYER_FIRST, ...PLAYER_TEAM.CT, ...PLAYER_TEAM.T]) loadPlayer(k);
+  for (const k of MDL_KINDS) loadKnife(k);
+  try { bombLoadModel(); } catch (e) { console.warn(e); }
+  Object.keys(WEAPONS).filter(id => WEAPONS[id].slot === 'primary' || WEAPONS[id].slot === 'pistol').forEach((id, i) => setTimeout(() => {
+    try { getWeaponModel(id); mdlGunTpl(id); } catch (e) { console.warn('оружие не собралось', id, e); }
+  }, 1200 + i*150));
+}, 100);
+
+function buildSoldier(team, agent = 'default', seed = ''){
+  const mk = mdlPlayerKey(team, agent, seed);
+  if (mk && playerData[mk]?.ready) return buildMdlSoldier(team, agent, mk);
+  return buildSoldierProc(team, agent);
+}
+function buildSoldierProc(team, agent = 'default'){
   const A = AGENTS[agent] || AGENTS[agent = 'default'], M = botMats(team, agent), group = new THREE.Group(), key = agent+':'+team;
   group.rotation.order = 'YXZ';
   group.add(baked(key+':torso', g => { torsoParts(g, M, A.torso ? null : team); A.torso?.(g, M);
@@ -3632,6 +3908,7 @@ function buildSoldier(team, agent = 'default'){
 }
 // показать нужную позу (оружие в руках)
 function setBotPose(model, team, kind, id){
+  if (model.mdl) return mdlSetWeapon(model, kind, id);
   const key = `${model.agent}:${team}:${kind}:${id || ''}`;
   if (!model.poses[key]) { model.poses[key] = baked(key, g => poseParts(g, botMats(team, model.agent), kind, id)); model.aim.add(model.poses[key]); }
   for (const k in model.poses) model.poses[k].visible = k === key;
@@ -3688,7 +3965,7 @@ function resetBot(b, spawn){
   botEquip(b, b.guns.primary ? 'primary' : 'pistol'); updateHPBar(b);
 }
 function createBot(rec, spawn){
-  const team = rec.team, model = buildSoldier(team, agentId(rec.look?.agent)), group = model.group;
+  const team = rec.team, model = buildSoldier(team, agentId(rec.look?.agent), rec.id), group = model.group;
   const cvs = document.createElement('canvas'); cvs.width = 256; cvs.height = 64;
   const tex = new THREE.CanvasTexture(cvs);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true }));
@@ -3942,6 +4219,7 @@ function updateBot(b, dt){
 }
 function animateBot(b, speed, dt){
   const m = b.model;
+  if (m.mdl) return mdlBotAnimate(b, speed, dt);
   b.phase += speed*dt*2.6;
   const amp = speed ? Math.min(.75, speed*.17) : 0;
   m.legs.forEach((leg, i) => {
@@ -3960,6 +4238,7 @@ function updateCorpses(dt){
   for (const b of state.bots) {
     if (b.alive || !b.group.visible) continue;
     b.fall += dt;
+    if (b.model.mdl) { mdlDeathStep(b); b.group.position.y = b.floorY; if (b.fall > 2.8) b.group.visible = false; continue; }
     b.group.rotation.x = Math.min(1, b.fall*b.fall*7) * Math.PI/2*.98;
     b.group.position.y = b.floorY + Math.min(.14, b.fall*.5);
     b.model.flash.visible = false;
@@ -4183,7 +4462,7 @@ function startReload(){
   const w = gunState();
   if (bomb.held || dancing() || !state.alive || !w || state.reloading || state.bolt || !w.reserve || w.ammo >= WEAPONS[w.id].mag) return;
   state.inspect = null;
-  state.reloading = true; state.reloadTimer = state.reloadTotal = WEAPONS[w.id].scope ? 2.8 : 1.8;
+  state.reloading = true; state.reloadTimer = state.reloadTotal = WEAPONS[w.id].scope ? 2.8 : RELOAD_ANIM[w.id] ? (WEAPONS[w.id].slot === 'pistol' ? 2.1 : 2.4) : 1.8;
   setScoped(false); updateHUD();
 }
 function finishReload(){
@@ -4396,6 +4675,43 @@ function inspectPose(t, base){
   const a = keys[i-1], b = keys[i], k = smooth((t-a[0])/(b[0]-a[0]));
   return a.map((v,j) => v + (b[j]-v)*k);
 }
+// значения между ключевыми кадрами: [[время, [x,y,z]], ...] со сглаживанием
+function rkey(u, ks){
+  if (u <= ks[0][0]) return ks[0][1].slice();
+  for (let i = 1; i < ks.length; i++) {
+    const [t1, v1] = ks[i], [t0, v0] = ks[i-1];
+    if (u <= t1) { const k = smooth((u - t0)/(t1 - t0 || 1)); return v0.map((a, j) => a + (v1[j] - a)*k); }
+  }
+  return ks[ks.length-1][1].slice();
+}
+function reloadAnim(m, R, u, rot){
+  const ud = m.group.userData, hand = ud.lhand, mag = ud.mag, hold = ud.charge || ud.slide;
+  if (u < 0) {   // не перезаряжаемся: всё на местах
+    if (ud.rl) { hand.position.set(0, 0, 0); if (mag) { mag.position.set(0, 0, 0); mag.visible = true; } if (hold) hold.position.z = 0; ud.rl = false; }
+    return rot;
+  }
+  ud.rl = true;
+  const r = (a, b) => smooth(Math.max(0, Math.min(1, (u - a)/(b - a))));
+  const back = x => { x = Math.max(0, Math.min(1, x)) - 1; return 1 + 2.2*x*x*x + 1.2*x*x; };   // подъём с лёгким перелётом
+  const pulse = (c, w) => { const x = (u - c)/w; return Math.abs(x) < 1 ? Math.cos(x*Math.PI/2)**2 : 0; };   // короткий толчок вокруг момента c
+  const [gx, gy, gz] = R.grab, [vx, vy, vz] = R.out, [dx, dy, dz] = R.drop, [cx, cy, cz] = R.ch, tr = R.travel;
+  const out = [gx+vx, gy+vy, gz+vz], low = [out[0]+dx, out[1]+dy, out[2]+dz];
+  const H = rkey(u, [[0,[0,0,0]], [.12,[0,0,0]], [.24,[gx,gy,gz]], [.34,out], [.42,low], [.50,low], [.64,[gx,gy,gz]], [.68,[gx,gy,gz]],
+                     [.78,[cx,cy,cz]], [.82,[cx,cy,cz]], [.88,[cx,cy,cz+tr]], [.90,[cx,cy,cz+tr]], [.94,[cx,cy,cz]], [1,[0,0,0]]]);
+  hand.position.set(H[0], H[1], H[2]);
+  if (mag) {   // старый магазин падает вниз и пропадает, новый приходит в руке снизу и вставляется
+    let M;
+    if (u < .34) M = rkey(u, [[0,[0,0,0]], [.24,[0,0,0]], [.34,[vx,vy,vz]]]);
+    else if (u < .48) { const t = (u - .34)*(state.reloadTotal || 2); M = [vx, vy - 4.9*t*t, vz + .04*t]; }
+    else M = rkey(u, [[.48,low], [.50,low], [.64,[0,0,0]]]);
+    mag.position.set(M[0], M[1], M[2]); mag.visible = u < .46 || u >= .48;
+  }
+  if (hold) hold.position.z = rkey(u, [[0,[0]], [.8,[0]], [.88,[tr]], [.90,[tr]], [.94,[0]], [1,[0]]])[0];
+  const tilt = back(Math.min(1, u/.16)) - r(.6, .78), rack = r(.7, .78) - r(.92, 1), p = m.group.position;
+  const thump = pulse(.655, .05), slap = pulse(.915, .05), sway = Math.sin(u*Math.PI*2)*tilt;   // толчок при вставке магазина, отдача при передёргивании, плавное покачивание
+  p.x += R.pos[0]*tilt + .008*sway; p.y += R.pos[1]*tilt - .02*thump + .004*sway; p.z += R.pos[2]*tilt + .03*thump - .035*slap;
+  return { x:rot.x + R.rot[0]*tilt - .07*thump - .05*slap, y:rot.y + R.rot[1]*tilt + .02*sway, z:rot.z + R.rot[2]*tilt + R.rack*rack };
+}
 function updateWeapon(dt){
   state.cooldown = Math.max(0, state.cooldown - dt);
   state.swapAnim = Math.max(0, state.swapAnim - dt);
@@ -4403,7 +4719,7 @@ function updateWeapon(dt){
   if (state.reloading) {
     const was = 1 - state.reloadTimer/state.reloadTotal; state.reloadTimer -= dt;
     const now = 1 - state.reloadTimer/state.reloadTotal;
-    for (const [at, name] of [[.1,'magout'], [.55,'magin'], [.82,'rack']]) if (was < at && now >= at) SFX.play(gunState()?.id === 'scout' ? { magout:'scoutout', magin:'scoutclip' }[name] || name : name);
+    for (const [at, name] of (RELOAD_ANIM[gunState()?.id] ? (WEAPONS[gunState().id].scope ? [[.26,'magout'], [.62,'magin']] : [[.26,'magout'], [.62,'magin'], [.84,'rack']]) : [[.1,'magout'], [.55,'magin'], [.82,'rack']])) if (was < at && now >= at) SFX.play(gunState()?.id === 'scout' ? { magout:'scoutout', magin:'scoutclip' }[name] || name : name);
     if (state.reloadTimer <= 0) finishReload();
   }
   if (state.bolt) {
@@ -4431,7 +4747,7 @@ function updateWeapon(dt){
   }
   m.group.position.set(
     m.basePos.x + Math.sin(state.bob)*.008,
-    m.basePos.y + Math.abs(Math.cos(state.bob))*.008 - state.swapAnim - (state.reloading ? .14 : 0),
+    m.basePos.y + Math.abs(Math.cos(state.bob))*.008 - state.swapAnim - (state.reloading && !(m.group.userData.lhand && RELOAD_ANIM[gunState()?.id]) ? .14 : 0),
     m.basePos.z + state.kick*.06);
   m.baseRot ??= { x:m.group.rotation.x, y:m.group.rotation.y, z:m.group.rotation.z };
   let rot = m.baseRot;
@@ -4450,6 +4766,8 @@ function updateWeapon(dt){
     rot = { x:rot.x + .05*tilt, y:rot.y + .07*tilt, z:rot.z + .3*tilt };
   }
   poseBolt(m.group, lift, back, reach);
+  const RA = m.group.userData.lhand && RELOAD_ANIM[gunState()?.id];
+  if (RA) rot = reloadAnim(m, RA, state.reloading ? 1 - state.reloadTimer/state.reloadTotal : -1, rot);
   const drum = m.group.userData.drum, held = drum && gunState();
   if (held) {   // барабан проворачивается после выстрела и крутится при перезарядке
     const turn = (cfg.mag - held.ammo)*Math.PI/3 + (state.reloading ? (1 - state.reloadTimer/state.reloadTotal)*Math.PI*6 : 0);
@@ -5145,7 +5463,7 @@ function toggleDance(kind = 'rock'){
   }
   if (!isAdmin || !state.inGame || !state.alive || state.spec || !player.onGround) return;
   releaseAll(); setScoped(false); state.inspect = null;
-  const model = buildSoldier(state.team, agentId(settings.agent)), held = state.currentSlot === 'grenade' ? 'nade' : state.currentSlot;
+  const model = buildSoldierProc(state.team, agentId(settings.agent)), held = state.currentSlot === 'grenade' ? 'nade' : state.currentSlot;
   setBotPose(model, state.team, held, state.weapons[held]?.id);
   model.group.position.copy(player.pos); model.group.rotation.y = player.yaw; world.add(model.group);
   player.body = model; player.dance = 0; player.danceBack = { yaw:player.yaw, pitch:player.pitch };
@@ -5662,6 +5980,8 @@ function horn(g, mat, x, y, z, rz, len = .13){
 }
 const AGENTS = {
   default:{ name:'Стандартный боец' },
+  carl:{ name:'Карл Джонсон', price:300, desc:'Уличный боец из Лос-Сантоса: майка, джинсы, кроссовки', mdl:'carl' },
+  umbrella:{ name:'Солдат Umbrella', price:350, desc:'Чёрная экипировка, шлем с белым визором и знак корпорации', mdl:'umbrella' },
   phantom:{ name:'Фантом', price:200, desc:'Чёрный костюм, капюшон и неоновый визор',
     colors:{ uniform:0x15171d, pants:0x0f1116, vest:0x232733, helmet:0x0c0d12, mask:0x101218, glove:0x0b0c0f, boot:0x08080a },
     head(g, M){
@@ -5783,8 +6103,9 @@ const agentId = key => AGENTS[key] ? key : 'default';
 // превью агента для магазина и инвентаря: рисуем той же 3D-моделью, что и в лобби
 const agentShots = {};
 function agentPreview(key){
+  const mk = AGENTS[key]?.mdl; if (mk && !playerData[mk]?.ready) { loadPlayer(mk); return Object.assign(document.createElement('canvas'), { width:260, height:320 }); }   // модель ещё грузится — пустая карточка, без запоминания
   if (!agentShots[key]) {
-    const stage = lobbyStage(), f = buildFighter({ agent:key, gun:'ak47', skin:0 }, 'CT');
+    const stage = lobbyStage(), f = buildFighter({ agent:key, gun:'ak47', skin:0 }, 'CT', key);
     f.root.rotation.y = Math.PI + .25;
     const show = new THREE.Scene(); show.background = new THREE.Color(0x1d2938);
     show.add(new THREE.HemisphereLight(0xfff0dd, 0x40414c, 1.9)); const sun = new THREE.DirectionalLight(0xffe6c0, 2); sun.position.set(2,3,3); show.add(sun, f.root);
@@ -5800,8 +6121,9 @@ function agentPreview(key){
 // боец в лобби: ноги, верх корпуса (дышит и покачивается), голова и руки с оружием двигаются отдельно
 const LOBBY_GUNS = ['ak47','m4a4','m4a1','awp','scout','deagle','revolver','usp','glock','knife_default'];
 const lobbyGunName = id => id === 'knife_default' ? 'Нож' : WEAPONS[id].name;
-function lobbyArms(g, M, hands){
+function lobbyArms(g, M, hands, rightOnly){
   [[[.23,.01,0], [.35,-.25,-.02]], [[-.23,.01,0], [-.34,-.25,.07]]].forEach(([shoulder, elbow], i) => {
+    if (rightOnly && i) return;
     limb(g, M.uniform, [shoulder, elbow], .078, .058); limb(g, M.uniform, [elbow, hands[i]], .056, .034);
     if (i && hands.loose) ball(g, M.glove, .05, hands[i][0], hands[i][1], -hands[i][2]);
   });
@@ -5826,16 +6148,78 @@ function lobbyGloveMats(id){
 function lobbyHands(gun, id, glove){
   const mats = lobbyGloveMats(glove), k = 1.3;
   const dress = o => { if (o.isMesh) { const part = Object.keys(mats).find(p => handMats[p] === o.material); if (part) o.material = mats[part]; } o.children.forEach(dress); };
-  return (HANDS[id] || HANDS.ak47).slice(0,2).map(([make, f, y]) => {
-    const hand = new THREE.Group(); make(hand, f, y);
+  const groups = [];
+  const res = (HANDS[id] || HANDS.ak47).slice(0,2).map(([make, f, y]) => {
+    const hand = new THREE.Group(); make(hand, f, y); groups.push(hand);
     const { pivot } = hand.userData.arms[0]; hand.remove(pivot);   // рукав рисуем сами, от плеча
     dress(hand);
     hand.scale.set(k,k,k); hand.position.set(0, y*(1-k), -f*(1-k)); gun.add(hand);
     return pivot.position.clone().multiplyScalar(k).add(hand.position);
   });
+  res.groups = groups; return res;
 }
-function buildFighter(look, team){
-  const agent = agentId(look.agent), model = buildSoldier(team, agent), id = WEAPONS[look.gun] || look.gun === 'knife_default' ? look.gun : 'ak47';
+
+// ----- перезарядка бойца в лобби: левая рука тянется к магазину, выбрасывает его, берёт новый из подсумка, вставляет и передёргивает затвор -----
+const RELOAD_TIME = 2.1;
+function armIK(shoulder, wrist, L1, L2, pole){   // локоть для двух костей длиной L1 и L2
+  const d = wrist.clone().sub(shoulder), dist = Math.max(.05, Math.min(d.length(), L1 + L2 - .004)), dir = d.normalize();
+  const a = (L1*L1 - L2*L2 + dist*dist)/(2*dist), h = Math.sqrt(Math.max(0, L1*L1 - a*a));
+  const pv = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+  return shoulder.clone().add(dir.clone().multiplyScalar(a)).add(pv.multiplyScalar(h));
+}
+function makeReload(gun, id, hand, wrist, holder, M){
+  const [, f1, y1] = HANDS[id][0], [, f2, y2] = HANDS[id][1], pistol = WEAPONS[id].slot === 'pistol';
+  const G = new THREE.Vector3(0, y2, -f2);
+  // настоящий магазин винтовки: детали ниже ствола между рукоятью и цевьём
+  const lo = pistol ? f1 - .05 : Math.min(f1, f2) + .06, hi = pistol ? f1 + .05 : Math.max(f1, f2) - .04, box = new THREE.Box3(), found = [];
+  if (!pistol) for (const m of gun.children.filter(o => o.isMesh)) {
+    m.geometry.computeBoundingBox(); m.updateMatrix();
+    const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrix), cz = -(b.min.z + b.max.z)/2;
+    if (b.max.y < -.03 && b.min.y < -.1 && b.max.y - b.min.y >= .08 && cz >= lo && cz <= hi) { found.push(m); box.union(b); }
+  }
+  const gen = !found.length, C = gen ? new THREE.Vector3(0, y1 - .09, -f1) : box.getCenter(new THREE.Vector3());
+  const magG = new THREE.Group(), inner = new THREE.Group(); magG.position.copy(C); inner.position.copy(C).negate(); magG.add(inner);
+  if (gen) magG.add(new THREE.Mesh(new THREE.BoxGeometry(.034,.1,.056), std(0x1d1e22,.5,.4)));
+  else for (const m of found) inner.add(m);
+  gun.add(magG);
+  const pouch = new THREE.Vector3(-.1,-.15,-.17).applyMatrix4(gun.matrix.clone().invert());   // подсумок на груди
+  const Hc = new THREE.Vector3(.03,.03,-(f1 + .12));   // рукоятка затвора
+  // левая рука: плечо, предплечье, локоть
+  const upper = new THREE.Mesh(new THREE.CylinderGeometry(.056,.07,1,12), M.uniform), fore = new THREE.Mesh(new THREE.CylinderGeometry(.036,.052,1,12), M.uniform);
+  const elbow = new THREE.Mesh(new THREE.SphereGeometry(.058,12,9), M.uniform); holder.add(upper, fore, elbow);
+  return { gun, hand, wrist, rest:hand.position.clone(), magG, gen, G, C, D:C.clone().sub(G), Dp:pouch.sub(G), Dc:Hc.sub(G),
+    shoulder:new THREE.Vector3(-.23,.01,0), pole:new THREE.Vector3(-.55,-1,.35).normalize(), arm:{ upper, fore, elbow }, t:-1 };
+}
+const ZERO3 = new THREE.Vector3();
+function reloadApply(f, u){
+  const R = f.rl, sm = x => { x = Math.max(0, Math.min(1, x)); return x*x*(3 - 2*x); }, mix = (a, b, x) => a.clone().lerp(b, sm(x));
+  const seg = (a, b) => (u - a)/(b - a), V = (x,y,z) => new THREE.Vector3(x,y,z);
+  const KD = R.D, KDown = KD.clone().add(V(0,-.17,0)), KP = R.Dp, KBelow = KD.clone().add(V(0,-.15,0)), KC = R.Dc, KB = KC.clone().add(V(0,0,.09));
+  let H, mag = V(0,0,0), spin = 0, shown = true;
+  if (u < .09) H = mix(ZERO3, KD, seg(0,.09));
+  else if (u < .17) { H = mix(KD, KDown, seg(.09,.17)); mag.copy(H).sub(KD); }
+  else if (u < .30) { const k = seg(.17,.30); H = mix(KDown, KP, k); mag.set(0, -.17 - 1.2*k*k, .05*k); spin = k*2.2; shown = k < 1; }
+  else if (u < .36) { H = KP.clone(); mag.copy(H).sub(KD); }
+  else if (u < .52) { H = mix(KP, KBelow, seg(.36,.52)); mag.copy(H).sub(KD); }
+  else if (u < .62) { H = mix(KBelow, KD, seg(.52,.62)); mag.copy(H).sub(KD); }
+  else if (u < .70) H = KD.clone();
+  else if (u < .80) H = mix(KD, KC, seg(.70,.80));
+  else if (u < .86) H = mix(KC, KB, seg(.80,.86));
+  else if (u < .90) H = KB.clone();
+  else if (u < .94) H = mix(KB, KC, seg(.90,.94));
+  else H = mix(KC, ZERO3, seg(.94,1));
+  R.hand.position.copy(R.rest).add(H);
+  R.magG.position.copy(R.C).add(mag); R.magG.rotation.x = spin;
+  R.magG.visible = R.gen ? ((u >= .09 && u < .30 && shown) || (u >= .30 && u < .70)) : shown;
+  const wrist = R.wrist.clone().add(H).applyMatrix4(R.gun.matrix), elbow = armIK(R.shoulder, wrist, .3, .34, R.pole);
+  placeBone(R.arm.upper, R.shoulder, elbow); placeBone(R.arm.fore, elbow, wrist); R.arm.elbow.position.copy(elbow);
+  const s = Math.sin(Math.PI*u);   // оружие чуть заваливается и поднимается, пока идёт перезарядка
+  f.tilt.x = -.07*s; f.tilt.y = .1*s; f.tilt.z = .24*s;
+}
+function buildFighter(look, team, seed = ''){
+  const mk = mdlPlayerKey(team, agentId(look.agent), seed);
+  if (mk && playerData[mk]?.ready) return mdlFighter(look, team, agentId(look.agent), mk);
+  const agent = agentId(look.agent), model = buildSoldierProc(team, agent), id = WEAPONS[look.gun] || look.gun === 'knife_default' ? look.gun : 'ak47';
   const root = new THREE.Group(), upper = new THREE.Group(), torso = model.group.children[0];
   upper.position.y = .92;
   for (const part of [torso, model.head, model.aim]) { part.position.y -= .92; upper.add(part); }
@@ -5860,19 +6244,26 @@ function buildFighter(look, team){
   gun.rotation.order = 'YXZ'; if (knife) gun.rotation.set(.85, .45, 0); else gun.rotation.set(pistol ? -.22 : -.42, pistol ? 1.05 : 1.3, 0);   // нож клинком вверх и вперёд gun.scale.set(size,size,size); gun.updateMatrix();
   const grip = (HANDS[id] || HANDS.ak47)[0], at = new THREE.Vector3(0, grip[2], -grip[1]).applyMatrix4(gun.matrix);
   gun.position.set(knife ? .12 : pistol ? .05 : .15, knife ? -.08 : pistol ? -.18 : -.25, knife ? -.34 : pistol ? -.36 : -.27).sub(at); gun.updateMatrix();
-  const hands = lobbyHands(gun, id, look.glove).map(v => { v.applyMatrix4(gun.matrix); return [v.x, v.y, -v.z]; });
+  const lh = lobbyHands(gun, id, look.glove), locals = lh.map(v => v.clone());
+  const hands = lh.map(v => { v.applyMatrix4(gun.matrix); return [v.x, v.y, -v.z]; });
   if (hands.length < 2) { hands.push([-.27,-.34,.1]); hands.loose = true; }   // со вторым оружием руки нет: левая висит вдоль тела
   const holder = new THREE.Group(); holder.add(gun);
-  holder.add(baked(`lobby:${agent}:${team}:${id}:${look.knife}:${look.glove}`, g => lobbyArms(g, botMats(team, agent), hands)));
+  const canReload = false;   // перезарядки бойца в лобби нет (убрана по просьбе владельца; код makeReload оставлен)
+  holder.add(baked(`lobby:${agent}:${team}:${id}:${look.knife}:${look.glove}:${canReload ? 'r' : 'a'}`, g => lobbyArms(g, botMats(team, agent), hands, canReload)));
+  const rl = canReload ? makeReload(gun, id, lh.groups[1], locals[1], holder, botMats(team, agent)) : null;
   model.aim.add(holder);
-  return { root, upper, head:model.head, aim:model.aim, headY:model.head.position.y, aimY:model.aim.position.y,
-    t:Math.random()*20, look:{ yaw:0, pitch:0 }, next:0, check:6 + Math.random()*6, lift:0, enter:0 };
+  const f = { root, upper, head:model.head, aim:model.aim, headY:model.head.position.y, aimY:model.aim.position.y, rl, tilt:{ x:0, y:0, z:0 },
+    t:Math.random()*20, look:{ yaw:0, pitch:0 }, next:0, check:(rl ? 2.5 : 6) + Math.random()*5, lift:0, enter:0 };
+  if (rl) reloadApply(f, 0);
+  return f;
 }
 function animateFighter(f, dt){
+  if (f.mdl) return mdlFighterStep(f, dt);
   f.t += dt; f.enter = Math.min(1, f.enter + dt*2.2);
   const t = f.t, k = 1 - Math.exp(-dt*3.2), breath = Math.sin(t*1.8);
   // время от времени осматривает оружие
-  if ((f.check -= dt) <= 0) { f.lift = 2.8; f.check = 9 + Math.random()*8; }
+  if ((f.check -= dt) <= 0) { if (f.rl && Math.random() < .7) f.rl.t = 0; else f.lift = 2.8; f.check = 7 + Math.random()*7; }
+  if (f.rl && f.rl.t >= 0) { f.rl.t += dt; const u = f.rl.t/RELOAD_TIME; if (u >= 1) { f.rl.t = -1; reloadApply(f, 0); f.tilt.x = f.tilt.y = f.tilt.z = 0; } else reloadApply(f, u); }
   f.lift = Math.max(0, f.lift - dt);
   const e = f.lift > 0 ? Math.sin(Math.PI*(1 - f.lift/2.8)) : 0;
   if ((f.next -= dt) <= 0) {   // смотрит по сторонам
@@ -5885,7 +6276,7 @@ function animateFighter(f, dt){
   f.upper.position.y = .92 + breath*.004;
   f.upper.rotation.z = Math.sin(t*.52)*.028; f.upper.rotation.y = Math.sin(t*.33)*.09; f.upper.rotation.x = Math.sin(t*.9)*.008;
   f.aim.position.y = f.aimY + Math.sin(t*1.8 - .6)*.007 + e*.07;
-  f.aim.rotation.set(e*.17 + Math.sin(t*.7)*.015, e*.12, e*-.1);
+  f.aim.rotation.set(e*.17 + Math.sin(t*.7)*.015 + f.tilt.x, e*.12 + f.tilt.y, e*-.1 + f.tilt.z);
   f.root.position.y = (1 - f.enter)**2*-.5; f.root.scale.setScalar(.85 + .15*(1 - (1 - f.enter)**3));
 }
 // улица за спинами бойцов
@@ -5940,10 +6331,10 @@ function syncLobby(stage){
   stage.list = people.slice(0, SLOTS.length);
   const alive = new Set();
   stage.list.forEach((p,i) => {
-    const key = [p.id, p.team, p.look.agent, p.look.gun, p.look.skin, p.look.glove, p.look.knife].join(':'); alive.add(key);
+    const key = [p.id, p.team, p.look.agent, p.look.gun, p.look.skin, p.look.glove, p.look.knife, mdlReadyTag(p)].join(':'); alive.add(key);
     let f = stage.fighters.get(key);
     if (!f) {
-      f = buildFighter(p.look, p.team);
+      f = buildFighter(p.look, p.team, p.id);
       const shade = new THREE.Mesh(new THREE.PlaneGeometry(1.2,.75), stage.shadow); shade.rotation.x = -Math.PI/2;
       f.base = new THREE.Group(); shade.position.y = .012; f.base.add(shade, f.root); stage.scene.add(f.base); stage.fighters.set(key, f);
       animateFighter(f, 0);
@@ -8003,6 +8394,34 @@ const NEWS = [
   { ver:84, items:[
     'Выброшенное оружие лежит на земле настоящей моделью, а не плашкой',
     'Кнопка выброса оружия больше не лежит на кнопке огня',
+  ] },
+  { ver:85, items:[
+    'Новые бойцы: пропорции ближе к человеку, шея и плечи, голова с лицом, плитоноска с подсумками, шлем и очки у КТ, платок и очки у Т, наколенники, ботинки с подошвой, налокотники и перчатки'
+  ] },
+  { ver:86, items:[
+    'Новое лицо бойца: глаза с белками и зрачками, брови, нос, губы, волосы; шлем КТ больше не закрывает глаза',
+    'В лобби боец перезаряжает оружие: достаёт магазин, берёт новый из подсумка, вставляет и передёргивает затвор',
+  ] },
+  { ver:87, items:[
+    'Новая перезарядка от первого лица, как в CS2: оружие поднимается и заваливается, левая рука вынимает магазин, уходит за новым, вставляет его и передёргивает затвор (рукоять у АК и М4, затвор у пистолетов). Перезарядка стала чуть дольше: винтовки 2,4 с, пистолеты 2,1 с',
+  ] },
+  { ver:88, items:[
+    'В лобби боец больше не перезаряжает оружие: он только держит его и иногда осматривает',
+  ] },
+  { ver:89, items:[
+    'Новые бойцы из настоящих моделей: КТ — «Элита», Т — «Уличные», с настоящей ходьбой, бегом, прицеливанием, перезарядкой и падением при смерти',
+    'Два новых VIP-агента: Карл Джонсон и Солдат Umbrella',
+    'В лобби боец перезаряжает оружие настоящей анимацией',
+  ] },
+  { ver:90, items:[
+    'Все модели бойцов загружаются сразу при входе в меню, без ожидания в лобби и в бою',
+  ] },
+  { ver:91, items:[
+    'Все модели грузятся сразу при входе в меню: бойцы, все ножи, гранаты, бомба и оружие',
+  ] },
+  { ver:92, items:[
+    'Перезарядка от первого лица стала живее: оружие поднимается с лёгким перелётом, старый магазин падает вниз, при вставке магазина оружие вздрагивает, при передёргивании затвора есть отдача',
+    'У AWP и скаута теперь тоже настоящая перезарядка: левая рука достаёт магазин и вставляет новый',
   ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
