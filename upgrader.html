@@ -69,6 +69,10 @@ button{font-family:inherit;cursor:pointer}
 .btn-primary:hover{background:#fff;border-color:#fff}
 
 #modes .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1100px}
+.mode-sec{margin-bottom:26px;max-width:1100px}
+.sec-title{display:flex;align-items:center;gap:12px;margin:4px 0 12px;font-size:13px;letter-spacing:5px;color:var(--accent);text-transform:uppercase}
+.sec-title::after{content:'';flex:1;height:1px;background:#2a323c}
+.sec-empty{font-size:12px;color:#8b96a3;line-height:1.6;padding:6px 2px}
 .mode-card{background:linear-gradient(160deg,rgba(30,36,44,.9),rgba(16,20,26,.9));
   border:1px solid #2a323c;border-radius:6px;padding:28px;cursor:pointer;transition:.2s}
 .mode-card:hover{border-color:var(--accent);transform:translateY(-4px)}
@@ -378,8 +382,8 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 #specInfo{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:calc(210*var(--u));padding:0 calc(10*var(--u));
   background:rgba(10,15,22,.75);border-radius:calc(6*var(--u));font-size:calc(15*var(--u));font-weight:800;white-space:nowrap}
 #specInfo small{font-size:calc(11*var(--u));font-weight:600;color:#aab4c0}
-body:not(.editing) #gameHUD.spectating :is(#crosshair,#hitmark,#hpBox,#ammoBox,#joy,#bRun,#bFire,#bFire2,#bAim,#bJump,#bCrouch,#bReload,#bInspect,#bHand,#bDance,#bSigns,#bShop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
-body:not(.editing) #gameHUD.bhop :is([data-lay="radar"],[data-lay="money"],[data-lay="ammo"],[data-lay="feed"],#bFire,#bFire2,#bAim,#bReload,#bShop,#bHand,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
+body:not(.editing) #gameHUD.spectating :is(#crosshair,#hitmark,#hpBox,#ammoBox,#joy,#bRun,#bFire,#bFire2,#bAim,#bJump,#bCrouch,#bReload,#bInspect,#bHand,#bDrop,#bDance,#bSigns,#bShop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
+body:not(.editing) #gameHUD.bhop :is([data-lay="radar"],[data-lay="money"],[data-lay="ammo"],[data-lay="feed"],#bFire,#bFire2,#bAim,#bReload,#bShop,#bHand,#bDrop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
 body #gameHUD.bhop #hud-top-cs2 :is(.team-score){display:none}
 body #gameHUD.bhop #hud-top-cs2 .timer-box{min-width:130px}
 @media (max-height:560px){
@@ -394,6 +398,41 @@ body #gameHUD.bhop #hud-top-cs2 .timer-box{min-width:130px}
 #caseReel>i{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--accent)}
 .loot-card{box-sizing:border-box;width:130px;flex:none;padding:6px;text-align:center;background:#151b23;border-bottom:5px solid}
 .loot-card canvas{width:100%;display:block}.loot-card span{display:block;font-size:10px;line-height:1.25;min-height:26px}
+#caseStage{position:fixed;left:0;top:0;right:0;bottom:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:inherit;
+  background:radial-gradient(ellipse at 50% 38%,rgba(52,60,74,.88),rgba(8,10,14,.96) 78%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .25s}
+#caseStage[hidden]{display:none}#caseStage.in{opacity:1}#caseStage.out{opacity:0}
+#caseStage .cs-art{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(88vw,720px);opacity:.16;filter:blur(7px);pointer-events:none}
+#caseStage .cs-art canvas{width:100%;display:block}
+#caseStage .cs-top{position:relative;text-align:center;margin-bottom:3.2vmin}
+#caseStage .cs-top b{display:block;font-size:clamp(18px,3.4vmin,28px);letter-spacing:.04em}
+#caseStage .cs-sub{display:block;margin-top:5px;font-size:clamp(12px,2.2vmin,16px);color:#d8dee7}
+#caseStage .cs-top small{display:block;margin-top:4px;font-size:clamp(10px,1.7vmin,12px);color:#8b96a3}
+#caseStage .cs-reel{position:relative;width:100%;overflow:hidden;padding:2.4vmin 0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(20,26,34,.35) 18%,rgba(20,26,34,.35) 82%,rgba(0,0,0,.55));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);transition:opacity .5s,transform .5s}
+#caseStage .cs-reel::before,#caseStage .cs-reel::after{content:"";position:absolute;top:0;bottom:0;width:18%;z-index:2;pointer-events:none}
+#caseStage .cs-reel::before{left:0;background:linear-gradient(90deg,rgba(6,8,11,.92),transparent)}#caseStage .cs-reel::after{right:0;background:linear-gradient(270deg,rgba(6,8,11,.92),transparent)}
+#caseStage .cs-strip{display:flex;gap:8px;width:max-content;will-change:transform}
+#caseStage .loot-card{width:clamp(112px,23vmin,170px);border-bottom-width:6px;background:linear-gradient(180deg,#1b222c,#12171e);box-shadow:inset 0 -28px 26px -22px var(--c,#555)}
+#caseStage .loot-card span{font-size:clamp(9px,1.7vmin,12px)}
+#caseStage .cs-line{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;z-index:3;background:#ffd23f;box-shadow:0 0 14px 3px rgba(255,210,63,.7)}
+#caseStage .cs-mark{position:absolute;left:50%;margin-left:-9px;z-index:3;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent}
+#caseStage .cs-mark.up{top:0;border-top:11px solid #ffd23f}#caseStage .cs-mark.down{bottom:0;border-bottom:11px solid #ffd23f}
+#caseStage .cs-reel.done .loot-card:not(.prize){opacity:.28;transition:opacity .6s}
+#caseStage .cs-reel.done .loot-card.prize{transform:scale(1.07);transition:transform .5s;box-shadow:0 0 26px 2px var(--c),inset 0 -28px 26px -22px var(--c)}
+#caseStage .cs-win{position:absolute;left:50%;top:50%;transform:translate(-50%,-48%) scale(.82);opacity:0;z-index:6;width:min(92vw,560px);padding:3.2vmin 3vmin 3vmin;text-align:center;
+  background:linear-gradient(180deg,rgba(26,32,42,.97),rgba(11,14,19,.98));border:1px solid rgba(255,255,255,.12);border-bottom:6px solid var(--c);border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 48px -6px var(--c);transition:transform .45s cubic-bezier(.2,.9,.25,1.15),opacity .35s}
+#caseStage .cs-win[hidden]{display:none}#caseStage .cs-win.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#caseStage .cs-glow{position:absolute;left:50%;top:38%;width:140%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(circle,var(--c) 0,transparent 62%);opacity:.34;animation:csPulse 2.4s ease-in-out infinite}
+@keyframes csPulse{0%,100%{opacity:.22;transform:translate(-50%,-50%) scale(.9)}50%{opacity:.42;transform:translate(-50%,-50%) scale(1.06)}}
+#caseStage .cs-pic canvas{width:min(78vw,430px);max-height:34vh;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+#caseStage .cs-name{display:block;margin-top:1.4vmin;font-size:clamp(17px,3.6vmin,26px)}
+#caseStage .cs-tier{display:block;margin-top:4px;font-size:clamp(12px,2.2vmin,16px);letter-spacing:.06em;text-transform:uppercase}
+#caseStage .cs-note{margin:1.4vmin 0 0;font-size:clamp(10px,1.9vmin,13px);color:#9aa6b4}
+#caseStage .cs-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:rgba(0,0,0,.5);border-top:1px solid rgba(255,255,255,.08);z-index:7}
+#caseStage .cs-key{font-size:clamp(10px,1.9vmin,13px);color:#aeb8c5}
+#caseStage .cs-btns{display:flex;gap:8px}
+#caseStage .cs-btns button{font:inherit;font-size:clamp(11px,2vmin,14px);font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:9px 16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:3px;cursor:pointer}
+#caseStage .cs-btns button:disabled{opacity:.35;cursor:default}#caseStage .cs-btns button[hidden]{display:none}
+#caseStage .cs-more{border-color:#ffd23f;color:#ffd23f}
 #caseWin{margin-top:10px;min-height:20px}#inventory summary{cursor:pointer;color:#8b96a3;margin-top:6px}
 #caseOdds{max-width:420px;font-size:13px}#caseOdds div{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #222a33}
 .slot canvas.art{width:92%;height:auto;margin-bottom:14px}.slot.locked{opacity:.55;cursor:default}.slot.locked canvas{filter:grayscale(.7)}
@@ -598,7 +637,7 @@ body:not(.uppage) #caseList{display:flex;gap:10px 28px;flex-wrap:wrap}body:not(.
 body.uppage .gift-row{display:none}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;max-width:86vw;background:#17202b;border:1px solid var(--accent);border-radius:10px;padding:12px 18px;font-size:13px;text-align:center;line-height:1.5;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.6)}#toast[hidden]{display:none}
 #bDance[hidden],#bSigns[hidden]{display:none!important}#bDance.on,#bSigns.on{background:rgba(255,170,40,.45)}
-body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim,#bReload,#bInspect,#bHand,#bShop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
+body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim,#bReload,#bInspect,#bHand,#bDrop,#bShop,#bLast,#wheel,#bPrev,.slotbtn,.nbtn){display:none}
 #gemshop.overlay{z-index:30}
 .buy-gems[hidden]{display:none!important}
 #gemshop>*:not(.ov-head){max-width:520px;margin-left:auto;margin-right:auto}
@@ -630,9 +669,23 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
 #bombFill{display:block;height:100%;width:0;background:#ffd24a}
 #bBomb{display:none;pointer-events:auto;position:absolute;right:26%;bottom:44%;z-index:7;padding:14px 18px;border-radius:14px;border:2px solid #ffd24a;background:rgba(0,0,0,.6);color:#ffd24a;font:700 16px system-ui;touch-action:none}
 #bBomb.show{display:block}
+#keyBinds{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;width:100%}
+#keyBinds .kb{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+#keyBinds .kb button{min-width:78px;padding:4px 10px;border-radius:8px;border:1px solid #4a5560;background:#2b333c;color:#fff;font:600 13px system-ui;cursor:pointer}
+#keyBinds .kb button.wait{border-color:#ffd24a;color:#ffd24a}
+#keyBinds .kreset{grid-column:1/-1;justify-self:start}
+@media (pointer:coarse){#keyRow{display:none!important}}
 #bombFlash{position:fixed;inset:0;background:#fff3c8;opacity:0;pointer-events:none;z-index:50;transition:opacity .7s}
 #bombFlash.show{opacity:.9;transition:none}
 #gameHUD.spectating #bombUi,#gameHUD.spectating #bBomb{display:none}
+#bPick{display:none;pointer-events:auto;position:absolute;right:26%;bottom:58%;z-index:7;padding:12px 16px;border-radius:14px;border:2px solid #7fd4ff;background:rgba(0,0,0,.6);color:#7fd4ff;font:700 15px system-ui;touch-action:none}
+#bPick.show{display:block}
+#gameHUD.desktop #bPick{display:none!important}
+#dropHint{display:none;position:absolute;left:50%;bottom:26%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.5);color:#fff;padding:4px 12px;border-radius:12px;font:600 14px system-ui;pointer-events:none;white-space:nowrap}
+#dropHint.show{display:block}
+#gameHUD:not(.desktop) #dropHint{display:none!important}
+#gameHUD.spectating :is(#bPick,#dropHint){display:none!important}
+body:not(.editing) #bDrop.off{display:none}
 #newsList .nv{list-style:none;font-weight:700;color:var(--accent);margin:8px 0 2px}
 .snow-card{border-color:#8fd3ff!important;background:linear-gradient(135deg,rgba(80,150,220,.35),rgba(255,255,255,.08))!important}
 </style>
@@ -662,15 +715,21 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
 <div id="modes" class="overlay">
   <div class="ov-head"><h2>Режим <span>игры</span></h2><button class="btn" data-close>Назад</button></div>
   <div class="map-pick"><span>Карта</span><div class="aspect-group" data-set="map"><button data-v="arena">Арена</button><button data-v="mirage">Mirage</button><button data-v="dust2">Dust2 2x2</button><button data-v="inferno">Inferno 2x2</button><button data-v="awp">AWP 2x2</button></div></div>
-  <div class="grid">
-    <div class="mode-card snow-card" id="snowCard" data-mode="snow"><h3>❄ Снежки</h3><p>Новогодняя акция! 5 на 5 на снежной Dust2: у всех только снежки, три попадания — и ты выбываешь. Режим временный.</p><div class="tag">Акция • 5v5 • до 5 побед</div></div>
-    <div class="mode-card" data-mode="bhop"><h3>Бхоп</h3><p>Только прыжки: без ботов и урона. Скорость набирается стрейфами: в воздухе жми вбок и плавно поворачивай камеру туда же, как в CS.</p><div class="tag">прыжки • можно с другом</div></div>
-    <div class="mode-card" data-mode="classic"><h3>Классический</h3><p>5 на 5. До 8 раундов, победа — 5 раундов. Магазины бесконечные.</p><div class="tag">5v5 • до 5 побед</div></div>
+  <div class="mode-sec"><h3 class="sec-title">Ранговый</h3><div class="grid">
     <div class="mode-card" data-mode="comp"><h3>Соревновательный</h3><p>5 на 5. Закуп за деньги, награды за килл, звания. Победа — 9 раундов.</p><div class="tag">5v5 • ранги</div></div>
     <div class="mode-card" data-mode="wingman"><h3>Напарники</h3><p>2 на 2 на Dust2 2x2 или Inferno 2x2. Закуп за деньги, звания. Победа — 9 раундов.</p><div class="tag">2v2 • ранги</div></div>
+  </div><div id="rankSlot"></div></div>
+  <div class="mode-sec"><h3 class="sec-title">Тренировка</h3><div class="grid">
+    <div class="mode-card" data-mode="train"><h3>Тренировка</h3><p>Разминка против слабых ботов: все против всех, без раундов, после гибели возрождаешься через пару секунд. Магазины бесконечные, оружие можно менять в любой момент. Любая карта.</p><div class="tag">без раундов • слабые боты • ∞ патроны</div></div>
+    <div class="mode-card" data-mode="bhop"><h3>Бхоп</h3><p>Только прыжки: без ботов и урона. Скорость набирается стрейфами: в воздухе жми вбок и плавно поворачивай камеру туда же, как в CS.</p><div class="tag">прыжки • можно с другом</div></div>
+  </div></div>
+  <div class="mode-sec"><h3 class="sec-title">Классические</h3><div class="grid">
+    <div class="mode-card" data-mode="classic"><h3>Классический</h3><p>5 на 5. До 8 раундов, победа — 5 раундов. Магазины бесконечные.</p><div class="tag">5v5 • до 5 побед</div></div>
     <div class="mode-card" data-mode="duel"><h3>Дуэли</h3><p>2 на 2 на карте AWP 2x2: у всех AWP и пистолет. Победа — 8 раундов.</p><div class="tag">2v2 • AWP</div></div>
-  </div>
-  <div id="rankSlot"></div>
+  </div></div>
+  <div class="mode-sec" id="tempSec"><h3 class="sec-title">Временные</h3><div class="grid">
+    <div class="mode-card snow-card" id="snowCard" data-mode="snow"><h3>❄ Снежки</h3><p>Новогодняя акция! 5 на 5 на снежной Dust2: у всех только снежки, три попадания — и ты выбываешь. Режим временный.</p><div class="tag">Акция • 5v5 • до 5 побед</div></div>
+  </div><p class="sec-empty" id="tempEmpty" hidden>Сейчас временных режимов нет. Они появляются по праздникам и акциям — загляни позже.</p></div>
 </div>
 
 <div id="inventory" class="overlay">
@@ -815,13 +874,15 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
     <div class="row" data-tab="gfx"><label>Руки по умолчанию</label><button class="btn" id="btnVmReset">Сбросить</button></div>
     <div class="row" data-tab="gfx"><label>Формат экрана (растянутый)</label><div class="aspect-group" data-set="aspect"><button data-v="full">Весь</button><button data-v="16:9">16:9</button><button data-v="4:3">4:3</button></div></div>
     <div class="row" data-tab="gfx"><label>Качество графики</label><div class="aspect-group" data-set="quality"><button data-v="low">Низкое</button><button data-v="medium">Среднее</button><button data-v="high">Высокое</button></div><small class="hint">Низкое — больше FPS. Сглаживание меняется после перезапуска игры</small></div>
+    <div class="row" data-tab="ctl"><label>Прыжок как в бхопе</label><div class="aspect-group" data-set="autoHop"><button data-v="on">Вкл</button><button data-v="off">Выкл</button></div><small class="hint">Держишь прыжок — прыгаешь снова сам; в воздухе вбок + поворот камеры разгоняют</small></div>
+    <div class="row" data-tab="ctl" id="keyRow" style="flex-wrap:wrap"><label>Клавиши (ПК)</label><div id="keyBinds"></div></div>
     <div class="row" data-tab="ctl"><label>Присед</label><div class="aspect-group" data-set="crouchMode"><button data-v="toggle">Нажать</button><button data-v="hold">Зажать</button></div></div>
     <div class="row" data-tab="ctl"><label>Сенсорные кнопки</label><div class="aspect-group" data-set="touch"><button data-v="auto">Авто</button><button data-v="on">Вкл</button><button data-v="off">Выкл</button></div></div>
     <div class="row" data-tab="ctl"><label>Левая кнопка огня</label><div class="aspect-group" data-set="leftFire"><button data-v="on">Вкл</button><button data-v="off">Выкл</button></div></div>
     <div class="row" data-tab="gfx"><label>Искры в лобби</label><div class="aspect-group" data-set="sparks"><button data-v="on">Вкл</button><button data-v="off">Выкл</button></div><small class="hint">Если лобби тормозит — выключи</small></div>
     <div class="row" data-tab="ctl"><label>Смена оружия</label><div class="aspect-group" data-set="switcher"><button data-v="wheel">Колесо</button><button data-v="buttons">Кнопки</button></div></div>
     <div class="row" data-tab="ctl"><label>Расположение кнопок</label><button class="btn btn-primary" data-edit>Изменить</button></div>
-    <div class="row" data-tab="ctl"><small style="color:#6b7480">ПК: WASD — ходьба, мышь — огонь/прицел, R — перезарядка, F — осмотр, J — смена руки, E — играть за бота, 1–4 — оружие, Q — прошлое оружие, B — магазин, Tab — таблица, Ctrl/C — присед, колесо — смена оружия, Esc — пауза. После смерти: клик или ← → — другой тиммейт, пробел — вид</small></div>
+    <div class="row" data-tab="ctl"><small style="color:#6b7480">ПК: WASD — ходьба, мышь — огонь/прицел, R — перезарядка, F — осмотр, J — смена руки, E — играть за бота, 1–4 — оружие, Q — прошлое оружие, B — магазин, Tab — таблица, Ctrl/C — присед, колесо — смена оружия, G — выбросить оружие, E — поднять, Esc — пауза. Клавиши можно поменять в списке выше. После смерти: клик или ← → — другой тиммейт, пробел — вид</small></div>
   </div>
 </div>
 
@@ -859,13 +920,14 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
 
   <div class="ctl touchonly" id="joy" data-lay="joy"><div id="knob"></div></div>
   <button class="ctl rect touchonly" id="bRun" data-lay="run" aria-label="Автобег"></button>
-  <div id="bombUi"><div id="bombTxt"></div><div id="bombBar"><i id="bombFill"></i></div></div><button id="bBomb" type="button"></button><div id="bombFlash"></div>
+  <div id="bombUi"><div id="bombTxt"></div><div id="bombBar"><i id="bombFill"></i></div></div><button id="bBomb" type="button"></button><div id="bombFlash"></div><div id="dropHint"></div><button id="bPick" type="button"></button>
   <button class="ctl touchonly" id="bFire" data-lay="fire" aria-label="Огонь"></button>
   <button class="ctl touchonly" id="bFire2" data-lay="fire2" aria-label="Огонь слева"></button>
   <button class="ctl touchonly" id="bAim" data-lay="aim" aria-label="Прицел"></button>
   <button class="ctl touchonly" id="bJump" data-lay="jump" aria-label="Прыжок"></button>
   <button class="ctl touchonly" id="bCrouch" data-lay="crouch" aria-label="Присед"></button>
   <button class="ctl touchonly" id="bReload" data-lay="reload" aria-label="Перезарядка"></button>
+  <button class="ctl touchonly" id="bDrop" data-lay="drop" aria-label="Выбросить оружие"></button>
   <button class="ctl touchonly" id="bInspect" data-lay="inspect" aria-label="Осмотр оружия"></button>
   <button class="ctl touchonly" id="bHand" data-lay="hand" aria-label="Смена руки"></button>
   <button class="ctl" id="bDance" data-lay="dance" aria-label="Танец" hidden></button>
@@ -999,7 +1061,7 @@ const store = {
 };
 const settings = Object.assign(
   { sensitivity:3, scopeSens:3, fov:75, crosshair:20, difficulty:1, volume:70, aspect:'full', touch:'auto', leftFire:'on', skin:0, knife:'default', hand:'right', handBtn:'on', sparks:'on', switcher:'wheel', vmFov:60, vmX:0, vmY:0, vmZ:0,
-    nick:'Игрок', voice:'on', soundMode:'html', map:'arena',
+    nick:'Игрок', voice:'on', soundMode:'html', map:'arena', autoHop:'on', binds:{},
     // на телефоне присед по нажатию, на компьютере — пока держишь клавишу
     crouchMode:matchMedia('(pointer: coarse)').matches ? 'toggle' : 'hold',
     quality:matchMedia('(pointer: coarse)').matches ? 'medium' : 'high' },
@@ -2149,11 +2211,13 @@ const bipod = (f, y) => [-1,1].flatMap(s => [C('m', [s*.022,y,f], [s*.05,y-.03,f
 
 // кольца-рёбра вдоль цевья
 const ribs = (m, f0, f1, y, r, step) => Array.from({ length:Math.floor((f1-f0)/step) }, (_,i) => barrel(m, f0+i*step, f0+i*step+step*.5, y, r));
+// подвижные детали для перезарядки: g — имя группы (mag — магазин, charge — рукоять затвора, slide — затвор пистолета)
+const grp = (g, p) => ({ ...p, g, pivot:0 });
 function m4(silenced){
   const common = [
     P('s', .066, [[-.17,0],[-.17,.05],[.19,.05],[.19,-.004],[.17,0]]),
     P('s', .071, [[-.17,-.03],[-.17,.002],[.172,.002],[.172,-.012],[.095,-.022],[.088,-.07],[-.012,-.065],[-.03,-.037],[-.12,-.037]]),
-    box2('d', .073, -.002, .082, .012, .032), C('m', [.03,.026,-.112], [.052,.026,-.126], .012),
+    box2('d', .073, -.002, .082, .012, .032), grp('charge', C('m', [.03,.026,-.112], [.052,.026,-.126], .012)),
     C('m', [.033,-.024,.012], [.043,-.024,.012], .008), C('m', [-.038,-.016,-.1], [.038,-.016,-.1], .005), C('m', [-.038,-.01,.14], [.038,-.01,.14], .005),
     box2('d', .048, -.192, -.166, .032, .047), barrel('d', .188, .212, .012, .044),
     P('d', .046, [[-.12,-.034],[-.052,-.038],[-.07,-.09,-.088,-.172],[-.148,-.16],[-.132,-.09,-.12,-.034]]),
@@ -2168,9 +2232,9 @@ function m4(silenced){
     P('m', .008, [[.47,-.004],[.502,-.004],[.508,-.042],[.472,-.042]], [[[.479,-.014],[.494,-.014],[.498,-.033],[.481,-.033]]]),
     barrel('m', .65, .668, .01, .019), barrel('s', .665, .96, .01, .03), barrel('d', .668, .684, .01, .0318),
     barrel('d', .942, .96, .01, .0318), barrel('d', .958, .964, .01, .011),
-    P('m', .045, [[-.002,-.062],[.08,-.062],[.086,-.13,.116,-.205],[.048,-.218],[.012,-.14,-.002,-.062]]),
-    P('d', .048, [[.022,-.075],[.03,-.075],[.036,-.13,.062,-.205],[.054,-.206],[.028,-.13,.022,-.075]]),
-    P('d', .048, [[.05,-.072],[.058,-.072],[.064,-.13,.09,-.2],[.082,-.202],[.056,-.13,.05,-.072]]),
+    grp('mag', P('m', .045, [[-.002,-.062],[.08,-.062],[.086,-.13,.116,-.205],[.048,-.218],[.012,-.14,-.002,-.062]])),
+    grp('mag', P('d', .048, [[.022,-.075],[.03,-.075],[.036,-.13,.062,-.205],[.054,-.206],[.028,-.13,.022,-.075]])),
+    grp('mag', P('d', .048, [[.05,-.072],[.058,-.072],[.064,-.13,.09,-.2],[.082,-.202],[.056,-.13,.05,-.072]])),
     barrel('m', -.34, -.165, .022, .019),
     P('s', .054, [[-.26,.046],[-.45,.05],[-.47,.032],[-.476,-.1],[-.45,-.106],[-.424,-.062],[-.372,-.052],[-.356,-.076],[-.33,-.07],[-.324,-.028],[-.26,-.01]]),
     P('d', .058, [[-.462,.05],[-.488,.036],[-.494,-.103],[-.472,-.108]])
@@ -2182,9 +2246,9 @@ function m4(silenced){
     barrel('m', .465, .725, .012, .0125), barrel('d', .5, .575, .012, .019),
     P('d', .016, [[.5,0],[.5,.125],[.514,.132],[.524,.126],[.578,.018],[.578,0]], [[[.511,.03],[.511,.086],[.547,.03]]]),
     barrel('d', .72, .805, .012, .022, .019), barrel('m', .736, .744, .012, .0232), barrel('m', .762, .77, .012, .0222),
-    P('d', .045, [[-.002,-.062],[.082,-.062],[.09,-.15,.13,-.246],[.11,-.262],[.052,-.252],[.014,-.16,-.002,-.062]]),
-    P('m', .048, [[.022,-.075],[.029,-.075],[.036,-.16,.072,-.24],[.065,-.24],[.029,-.16,.022,-.075]]),
-    P('m', .048, [[.052,-.072],[.059,-.072],[.066,-.15,.102,-.236],[.095,-.237],[.059,-.15,.052,-.072]]),
+    grp('mag', P('d', .045, [[-.002,-.062],[.082,-.062],[.09,-.15,.13,-.246],[.11,-.262],[.052,-.252],[.014,-.16,-.002,-.062]])),
+    grp('mag', P('m', .048, [[.022,-.075],[.029,-.075],[.036,-.16,.072,-.24],[.065,-.24],[.029,-.16,.022,-.075]])),
+    grp('mag', P('m', .048, [[.052,-.072],[.059,-.072],[.066,-.15,.102,-.236],[.095,-.237],[.059,-.15,.052,-.072]])),
     barrel('m', -.31, -.165, .022, .022),
     P('s', .058, [[-.22,.05],[-.27,.056],[-.455,.062],[-.478,.045],[-.495,-.11],[-.462,-.128],[-.4,-.082],[-.31,-.022],[-.22,-.01]],
       [[[-.31,.004],[-.42,.006],[-.43,-.056],[-.39,-.05]]]),
@@ -2194,6 +2258,21 @@ function m4(silenced){
 function ring(f, y, r, spike = -1, long = r){
   return Array.from({ length:18 }, (_,i) => { const a = i/18*Math.PI*2, d = i === spike ? long : r; return [f + Math.cos(a)*d, y + Math.sin(a)*d]; });
 }
+// Перезарядка от первого лица (как в новых перезарядках CS2): оружие поднимается и заваливается, левая рука достаёт магазин,
+// уходит за новым, вставляет его, потом передёргивает затвор. Все числа — в координатах модели (x вправо, y вверх, z назад, f = -z).
+//   grab — куда уходит левая рука за магазином, out — на сколько вынимается магазин, drop — рука уходит вниз за новым,
+//   ch — где она берётся за рукоять/затвор, travel — как далеко оттягивает, pos/rot — подъём и наклон оружия, rack — крен при затворе
+const RELOAD_ANIM = {
+  ak47:  { grab:[0,-.092,.185], out:[0,-.146,-.087], drop:[0,-.16,.05], ch:[.025,.068,.225], travel:.085, pos:[-.10,.03,.05], rot:[.95,.08,-.3], rack:.2 },
+  m4a4:  { grab:[0,-.111,.265], out:[0,-.165,-.043], drop:[0,-.16,.05], ch:[.045,.085,.44],  travel:.08,  pos:[-.10,.03,.05], rot:[.95,.08,-.3], rack:.2 },
+  m4a1:  { grab:[0,-.115,.255], out:[0,-.165,-.043], drop:[0,-.16,.05], ch:[.045,.081,.43],  travel:.08,  pos:[-.10,.03,.05], rot:[.95,.08,-.3], rack:.2 },
+  glock: { grab:[0,-.095,.02],  out:[0,-.166,.032],  drop:[0,-.14,.04], ch:[0,.145,.045],    travel:.07,  pos:[-.06,.02,.03], rot:[.6,.05,-.25],  rack:.15 },
+  usp:   { grab:[0,-.08,.017],  out:[0,-.166,.032],  drop:[0,-.14,.04], ch:[0,.145,.037],    travel:.07,  pos:[-.06,.02,.03], rot:[.6,.05,-.25],  rack:.15 },
+  deagle:{ grab:[0,-.075,.015], out:[0,-.166,.032],  drop:[0,-.14,.04], ch:[0,.155,.045],    travel:.07,  pos:[-.06,.02,.03], rot:[.6,.05,-.25],  rack:.15 },
+  // снайперки: левая рука достаёт магазин снизу, вставляет новый; затвор не трогает
+  awp:   { grab:[0,-.075,.18],  out:[0,-.13,0],      drop:[0,-.16,.05], ch:[0,-.03,.05],     travel:0,    pos:[-.08,.02,.04], rot:[.7,.06,-.25],   rack:0 },
+  scout: { grab:[0,-.065,.14],  out:[0,-.12,0],      drop:[0,-.16,.05], ch:[0,-.03,.05],     travel:0,    pos:[-.08,.02,.04], rot:[.7,.06,-.25],   rack:0 }
+};
 const MODELS = {
   m4a4: { muzzle:[.012,.81], parts:m4(false) },
   m4a1: { muzzle:[.01,.97], parts:m4(true) },
@@ -2205,7 +2284,7 @@ const MODELS = {
     box2('d', .0655, -.165, .2, .019, .023),
     ...[[-.14,-.006],[-.085,-.016],[-.04,-.016],[.16,.004],[.188,-.022]].map(([f,y]) => C('m', [-.035,y,f], [.035,y,f], .0055)),
     P('m', .069, [[-.128,.01],[.012,-.002],[.026,-.016],[.006,-.016],[-.002,-.01],[-.13,.002]]),
-    C('m', [.03,.014,.066], [.072,.014,.05], .007),
+    grp('charge', C('m', [.03,.014,.066], [.072,.014,.05], .007)),
     // колодка прицела
     P('d', .052, [[.114,.022],[.114,.062],[.134,.07],[.204,.062],[.208,.022]]),
     P('m', .022, [[.104,.07],[.104,.084],[.122,.084],[.192,.07],[.192,.064],[.12,.07]]),
@@ -2225,10 +2304,10 @@ const MODELS = {
     box2('m', .007, .636, .643, .07, .095),
     P('d', .03, [[.664,-.008],[.664,.024],[.72,.024],[.702,-.008]]),
     // изогнутый магазин с рёбрами
-    P('s', .042, [[.028,-.044],[.116,-.044],[.128,-.15,.25,-.258],[.202,-.308],[.098,-.236,.052,-.15],[.028,-.098,.028,-.044]]),
-    P('d', .0445, [[.058,-.058],[.064,-.058],[.078,-.176,.212,-.28],[.207,-.285],[.07,-.18,.058,-.058]]),
-    P('d', .0445, [[.088,-.055],[.094,-.055],[.106,-.158,.23,-.263],[.225,-.268],[.099,-.162,.088,-.055]]),
-    P('d', .048, [[.2,-.31],[.25,-.258],[.261,-.267],[.21,-.321]]),
+    grp('mag', P('s', .042, [[.028,-.044],[.116,-.044],[.128,-.15,.25,-.258],[.202,-.308],[.098,-.236,.052,-.15],[.028,-.098,.028,-.044]])),
+    grp('mag', P('d', .0445, [[.058,-.058],[.064,-.058],[.078,-.176,.212,-.28],[.207,-.285],[.07,-.18,.058,-.058]])),
+    grp('mag', P('d', .0445, [[.088,-.055],[.094,-.055],[.106,-.158,.23,-.263],[.225,-.268],[.099,-.162,.088,-.055]])),
+    grp('mag', P('d', .048, [[.2,-.31],[.25,-.258],[.261,-.267],[.21,-.321]])),
     // рукоять, скоба и приклад
     P('v', .046, [[-.12,-.036],[-.058,-.036],[-.08,-.07,-.082,-.098],[-.092,-.14,-.108,-.17],[-.158,-.152],[-.138,-.09,-.12,-.036]]),
     guard(-.062, -.035), trigger(-.058, -.037),
@@ -2242,7 +2321,7 @@ const MODELS = {
     P('d', .06, [[-.24,.045],[-.26,.068],[-.41,.068],[-.43,.045]]),
     barrel('m', -.15, .22, .042, .023), barrel('s', .22, .46, .032, .027, .022), barrel('m', .45, .95, .032, .019, .016),
     barrel('d', .93, 1.03, .032, .026), box2('m', .056, .955, .972, .02, .044),
-    box2('d', .048, .015, .105, -.125, -.05), guard(-.075, -.056), trigger(-.07, -.058),
+    grp('mag', box2('d', .048, .015, .105, -.125, -.05)), guard(-.075, -.056), trigger(-.07, -.058),
      
     ...scope(.03, .135, .043), ...bipod(.32, -.032)] },
   scout: { boltAxis:0.03, knob:[.086,-.01,.103], bolt:[C('m', [.02,.03,-.08], [.08,-.005,-.1], .007), C('d', [.074,-.002,-.098], [.094,-.014,-.105], .014)], muzzle:[.025,.91], parts:[
@@ -2252,14 +2331,15 @@ const MODELS = {
     box2('d', .056, -.48, -.448, -.125, .05),
     barrel('m', .3, .85, .025, .015, .012), barrel('d', .83, .91, .025, .019),
     ...[.12,.17,.22,.27].map(f => box2('d', .068, f, f+.03, -.012, .008)),
-    box2('d', .042, .01, .08, -.105, -.04), guard(-.072, -.044), trigger(-.068, -.046),
+    grp('mag', box2('d', .042, .01, .08, -.105, -.04)), guard(-.072, -.044), trigger(-.068, -.046),
      
     ...scope(.02, .105, .033), ...bipod(.31, -.024)] },
   glock: { muzzle:[.032,.188], parts:[
-    P('s', .052, [[-.118,.006],[-.118,.054],[-.108,.062],[.17,.062],[.178,.05],[.178,.006]]),
-    ...[0,1,2,3,4,5,6].map(i => box2('d', .055, -.108+i*.01, -.104+i*.01, .012, .056)),
-    box2('m', .0535, .02, .072, .045, .06),
-    P('d', .012, [[.146,.06],[.151,.077],[.163,.077],[.169,.06]]), P('d', .032, [[-.108,.06],[-.106,.079],[-.082,.079],[-.074,.06]]),
+    grp('slide', P('s', .052, [[-.118,.006],[-.118,.054],[-.108,.062],[.17,.062],[.178,.05],[.178,.006]])),
+    ...[0,1,2,3,4,5,6].map(i => grp('slide', box2('d', .055, -.108+i*.01, -.104+i*.01, .012, .056))),
+    grp('slide', box2('m', .0535, .02, .072, .045, .06)),
+    grp('slide', P('d', .012, [[.146,.06],[.151,.077],[.163,.077],[.169,.06]])), grp('slide', P('d', .032, [[-.108,.06],[-.106,.079],[-.082,.079],[-.074,.06]])),
+    grp('mag', P('d', .042, [[-.082,-.04],[-.036,-.04],[-.066,-.187],[-.112,-.187]])),
     P('t', .048, [[-.128,.006],[.17,.006],[.172,-.014],[.157,-.028],[.084,-.03],[.08,-.075],[.066,-.084],[.002,-.081],[-.012,-.095],[-.022,-.11,-.019,-.128],
         [-.033,-.138,-.032,-.152],[-.052,-.19],[-.126,-.172],[-.106,-.118,-.097,-.075],[-.091,-.022,-.128,-.008]],
       [[[-.004,-.031],[.068,-.031],[.065,-.067],[.054,-.071],[.006,-.069],[-.011,-.049]]]),
@@ -2268,11 +2348,12 @@ const MODELS = {
     P('d', .054, [[-.048,-.187],[-.128,-.17],[-.136,-.19],[-.052,-.218],[-.028,-.204],[-.034,-.19]]),
     barrel('m', .176, .183, .032, .012), barrel('d', .182, .185, .032, .006), trigger(-.008, -.031)] },
   usp: { muzzle:[.032,.462], parts:[
-    P('s', .052, [[-.11,.006],[-.11,.052],[-.098,.06],[.15,.06],[.17,.042],[.17,.006]]),
-    ...[0,1,2,3,4].map(i => box2('d', .055, -.098+i*.012, -.093+i*.012, .014, .052)),
-    box2('d', .0535, .012, .072, .037, .058),
-    P('d', .012, [[.134,.058],[.144,.076],[.156,.076],[.163,.056]]), P('d', .03, [[-.1,.058],[-.096,.079],[-.074,.079],[-.064,.058]]),
-    P('m', .012, [[-.108,.018],[-.13,.052],[-.117,.06],[-.1,.04]]),
+    grp('slide', P('s', .052, [[-.11,.006],[-.11,.052],[-.098,.06],[.15,.06],[.17,.042],[.17,.006]])),
+    ...[0,1,2,3,4].map(i => grp('slide', box2('d', .055, -.098+i*.012, -.093+i*.012, .014, .052))),
+    grp('slide', box2('d', .0535, .012, .072, .037, .058)),
+    grp('slide', P('d', .012, [[.134,.058],[.144,.076],[.156,.076],[.163,.056]])), grp('slide', P('d', .03, [[-.1,.058],[-.096,.079],[-.074,.079],[-.064,.058]])),
+    grp('slide', P('m', .012, [[-.108,.018],[-.13,.052],[-.117,.06],[-.1,.04]])),
+    grp('mag', P('d', .042, [[-.082,-.04],[-.036,-.04],[-.062,-.18],[-.108,-.18]])),
     P('d', .048, [[-.138,.006],[.166,.006],[.166,-.016],[.152,-.03],[.092,-.03],[.089,-.078],[.075,-.087],[.004,-.084],[-.018,-.09],[-.04,-.178],[-.044,-.188],[-.12,-.185],[-.095,-.09],[-.1,-.026],[-.12,-.006]],
       [[[-.004,-.032],[.076,-.032],[.073,-.07],[.064,-.074],[.007,-.072],[-.01,-.05]]]),
     ...[.108,.124,.14].map(f => box2('m', .0495, f, f+.005, -.027, -.012)),
@@ -2289,11 +2370,12 @@ const MODELS = {
     P('s', .034, [[.092,.014],[.274,.014],[.268,-.008], ...[0,1,2,3,4,5].flatMap(i => [[.25-i*.026,-.008],[.246-i*.026,.002],[.238-i*.026,.002],[.234-i*.026,-.008]]),[.092,-.008]]),
     P('d', .014, [[.232,.086],[.248,.11],[.263,.11],[.272,.08]]),
     // затвор с косыми насечками
-    P('d', .062, [[-.14,.012],[-.14,.06],[-.116,.087],[0,.087],[.014,.012]]),
-    ...[0,1,2,3,4,5].map(i => { const f = -.116+i*.016; return P('m', .0645, [[f,.02],[f+.005,.02],[f+.019,.076],[f+.014,.076]]); }),
-    C('m', [.028,.056,-.1], [.039,.056,-.1], .012), box2('m', .067, -.1, -.072, .052, .06),
-    P('d', .032, [[-.122,.083],[-.117,.104],[-.092,.104],[-.084,.086]]),
-    P('m', .014, [[-.134,.028],[-.168,.064],[-.156,.082],[-.128,.056]]),
+    grp('slide', P('d', .062, [[-.14,.012],[-.14,.06],[-.116,.087],[0,.087],[.014,.012]])),
+    ...[0,1,2,3,4,5].map(i => { const f = -.116+i*.016; return grp('slide', P('m', .0645, [[f,.02],[f+.005,.02],[f+.019,.076],[f+.014,.076]])); }),
+    grp('slide', C('m', [.028,.056,-.1], [.039,.056,-.1], .012)), grp('slide', box2('m', .067, -.1, -.072, .052, .06)),
+    grp('slide', P('d', .032, [[-.122,.083],[-.117,.104],[-.092,.104],[-.084,.086]])),
+    grp('slide', P('m', .014, [[-.134,.028],[-.168,.064],[-.156,.082],[-.128,.056]])),
+    grp('mag', P('d', .05, [[-.095,-.04],[-.04,-.04],[-.062,-.2],[-.118,-.2]])),
     P('d', .052, [[-.166,0],[-.14,.012],[.1,.012],[.099,-.016],[.091,-.026],[.091,-.074],[.075,-.087],[.006,-.083],[-.022,-.092],[-.044,-.196],[-.05,-.207],[-.136,-.205],[-.132,-.19],[-.102,-.095],[-.106,-.026],[-.138,-.012]],
       [[[-.002,-.03],[.077,-.03],[.075,-.07],[.065,-.075],[.009,-.073],[-.009,-.05]]]),
     P('d', .059, [[-.09,-.032],[-.03,-.048],[-.052,-.182],[-.12,-.182],[-.092,-.09]]),
@@ -2582,6 +2664,10 @@ const HANDS = {
 };
 function addHands(group, id){
   for (const [make,f,y] of HANDS[id] || []) {
+    if (make === foreHand || make === supportHand) {   // левая рука отдельно: достаёт магазин и передёргивает затвор (у AWP и скаута затвор работает правая)
+      const hand = new THREE.Group(); make(hand, f, y); group.add(hand);
+      (group.userData.arms ||= []).push(...hand.userData.arms); group.userData.lhand = hand; continue;
+    }
     if (make !== gripHand || !group.userData.bolt) { make(group, f, y); continue; }
     const hand = new THREE.Group(); make(hand, f, y); group.add(hand);   // правая рука отдельно: она передёргивает затвор
     (group.userData.arms ||= []).push(...hand.userData.arms);
@@ -3366,6 +3452,9 @@ function poseMdlKnife(m, name, time, shift){
   }
 }
 const mdlTime = (m, name) => { const q = m.mdl.data.seqs[name]; return (q.n - 1)/q.fps; };
+// в осмотре обычных ножей КТ/Т первые ~3.4 секунды нож стоит неподвижно — это и было «отставание»; начинаем сразу с движения
+const INSPECT_LEAD = { ctknife:3.3, tknife:3.3 };
+const inspectLead = m => INSPECT_LEAD[m?.mdl?.kind] || 0;
 // положение рук на экране: угол обзора из настроек и покачивание при ходьбе
 function placeMdlKnife(m, bx, by){
   const k = Math.tan(wCam.fov*Math.PI/360) / Math.tan(((m.mdl.fov || MDL_FOV) + wCam.fov - 60)*Math.PI/360);
@@ -3373,15 +3462,19 @@ function placeMdlKnife(m, bx, by){
   if (m.mdl.glove !== settings.glove) paintMdlHands(m);
 }
 function mdlClip(m, name, time, speed = 1){
-  const clicks = m.mdl.data.seqs[name].clicks, was = m.mdl.heard;
-  if (was?.name === name && was.time < time) { if (clicks.some(c => c/speed > was.time && c/speed <= time)) SFX.play('flick'); }
+  const clicks = m?.mdl?.data?.seqs?.[name]?.clicks;
+  const was = m.mdl.heard;
+  if (was?.name === name && was.time < time && Array.isArray(clicks)) {
+    if (clicks.some(c => c/speed > was.time && c/speed <= time)) SFX.play('flick');
+  }
   m.mdl.heard = { name, time };
   poseMdlKnife(m, name, time*speed);
 }
+
 function animateMdlKnife(m){
   const calm = state.inspect != null || state.slash != null ? .3 : 1;
   placeMdlKnife(m, Math.sin(state.bob)*.004*calm, Math.abs(Math.cos(state.bob))*.005*calm);
-  if (state.inspect != null) mdlClip(m, 'inspect', state.inspect);
+  if (state.inspect != null) mdlClip(m, 'inspect', state.inspect + inspectLead(m));
   else if (state.slash != null) { const name = 'slash' + state.slashSide; mdlClip(m, name, slashShape(Math.min(1, state.slash/MDL_SLASH))*mdlTime(m, name)); }
   else if (state.equipTime < mdlTime(m, 'draw')) mdlClip(m, 'draw', state.equipTime);
   else mdlClip(m, 'idle', 0);
@@ -3390,8 +3483,9 @@ function animateMdlKnife(m){
 // взмах: удар показываем как есть, участок, где рука целиком за краем экрана, проматываем, дальше — возврат
 const slashShape = p => p < .35 ? p/.35*.25 : p < .45 ? .25 + (p - .35)*3 : .55 + (p - .45)/.55*.45;
 const knifeSlashTime = () => state.currentWeaponModel?.mdl ? MDL_SLASH : .55;
-const knifeInspectTime = () => state.currentWeaponModel?.mdl ? mdlTime(state.currentWeaponModel, 'inspect') : proceduralInspectTime();
+const knifeInspectTime = () => state.currentWeaponModel?.mdl ? mdlTime(state.currentWeaponModel, 'inspect') - inspectLead(state.currentWeaponModel) : proceduralInspectTime();
 loadKnife(settings.knife);
+loadKnife('ctknife'); loadKnife('tknife');   // обычные ножи КТ и Т грузим сразу в меню, а не в начале раунда: иначе первые секунды в руке рисованный нож и анимация отстаёт
 loadKnife('m9');   // из этой модели берутся запасные руки для гранат
 for (const k of MDL_KINDS) if (isNadeFile(k)) loadKnife(k);
 
@@ -3480,7 +3574,8 @@ function botMats(team, agent = 'default'){
     const m = {};
     for (const [k,c] of Object.entries({ ...BOT_COLORS[team], ...(AGENTS[agent].colors || {}) })) if (k !== 'glove' && k !== 'boot') m[k] = std(c,.85,.05);
     Object.assign(m, { skin:std(0xc58d6c,.75,0), boot:std(AGENTS[agent].colors?.boot ?? 0x121212,.7,.1), glove:std(AGENTS[agent].colors?.glove ?? 0x202226,.75,.05), lens:std(0x35546e,.15,.4),
-      gun:baseMats(), flash:new THREE.MeshBasicMaterial({ color:0xffd24a }), nade:std(0x3f5a2f,.6,.1) });
+      gun:baseMats(), flash:new THREE.MeshBasicMaterial({ color:0xffd24a }), nade:std(0x3f5a2f,.6,.1),
+      eye:std(0xf1efe8,.5,0), hair:std(0x2b1f17,.9,0), lip:std(0x9c5b50,.7,0) });
     m.gun.s = std(0x30333a,.5,.35);
     botMatCache[key] = m;
   }
@@ -3530,45 +3625,86 @@ function baked(key, build){
 }
 function block(g, mat, w,h,d, x,y,z){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); g.add(m); return m; }
 function oval(g, mat, rTop, rBottom, h, y, depth = 1, x = 0, z = 0){
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h, 12), mat);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h, 16), mat);
   m.position.set(x,y,z); m.scale.set(1,1,depth); g.add(m); return m;
 }
 function ball(g, mat, r, x,y,z){ const m = new THREE.Mesh(new THREE.SphereGeometry(r,12,9), mat); m.position.set(x,y,z); g.add(m); return m; }
 
 // высоты: ступни 0, таз .92, плечи 1.38, голова 1.66. Лицом бот смотрит в -z.
+// эллипсоид с полуосями rx, ry, rz — из них собраны голова, плечи, колени
+function ell(g, mat, rx, ry, rz, x,y,z){ const m = new THREE.Mesh(new THREE.SphereGeometry(1,16,12), mat); m.scale.set(rx,ry,rz); m.position.set(x,y,z); g.add(m); return m; }
 function torsoParts(g, M, team){
-  oval(g, M.pants, .19, .17, .16, .95, .68);
-  oval(g, M.uniform, .22, .18, .46, 1.22, .62);
-  ball(g, M.uniform, .1, -.2,1.39,0); ball(g, M.uniform, .1, .2,1.39,0);
-  block(g, M.vest, .34,.32,.31, 0,1.24,0);
-  block(g, M.boot, .4,.055,.3, 0,1.04,0);
-  for (const x of [-.11,0,.11]) block(g, M.mask, .085,.11,.06, x,1.13,-.175);
-  block(g, M.mask, .09,.13,.06, -.1,1.33,-.17);
-  if (team === 'CT') { block(g, M.helmet, .3,.28,.1, 0,1.25,.2); block(g, M.boot, .05,.14,.04, .11,1.42,.18); }
-  else if (team === 'T') { block(g, M.mask, .26,.34,.15, 0,1.22,.22); block(g, M.uniform, .2,.1,.07, 0,1.1,.3); }
-}
-function headParts(g, M, team){   // начало координат — центр головы
-  oval(g, M.skin, .055, .06, .07, -.11); oval(g, M.uniform, .085, .12, .1, -.185, .85);
-  ball(g, M.mask, .125, 0,0,0);
-  block(g, M.skin, .15,.05,.05, 0,.012,-.105);
-  if (team === 'CT') {
-    ball(g, M.helmet, .14, 0,.045,.012); block(g, M.helmet, .27,.03,.28, 0,.055,.008);
-    block(g, M.lens, .17,.045,.03, 0,.095,-.128); block(g, M.boot, .045,.09,.07, -.14,-.005,.01); block(g, M.boot, .045,.09,.07, .14,-.005,.01);
-  } else {
-    oval(g, M.helmet, .095, .132, .09, .085); block(g, M.helmet, .04,.13,.03, .06,.03,.128);
-    block(g, M.boot, .05,.016,.012, -.035,.016,-.132); block(g, M.boot, .05,.016,.012, .035,.016,-.132);
+  // таз, ремень и пряжка
+  oval(g, M.pants, .175, .165, .17, .96, .66);
+  oval(g, M.mask, .18, .18, .05, 1.03, .7); block(g, M.boot, .05,.04,.02, 0,1.03,-.125);
+  // торс: плечи шире талии, плечи округлые
+  oval(g, M.uniform, .205, .163, .46, 1.24, .6);
+  for (const s of [-1,1]) ell(g, M.uniform, .08,.07,.08, s*.215,1.4,0);
+  // плитоноска: передняя и задняя плиты, бока и лямки на плечах
+  block(g, M.vest, .3,.34,.06, 0,1.27,-.13); block(g, M.vest, .3,.34,.06, 0,1.27,.13);
+  for (const s of [-1,1]) { block(g, M.vest, .05,.26,.2, s*.155,1.23,0); block(g, M.vest, .075,.03,.22, s*.12,1.44,0); }
+  // подсумки под магазины, рация и карман с аптечкой
+  for (const x of [-.095,0,.095]) { block(g, M.mask, .082,.115,.05, x,1.12,-.175); block(g, M.vest, .086,.02,.054, x,1.18,-.176); }
+  block(g, M.mask, .09,.12,.05, -.1,1.34,-.165); block(g, M.mask, .02,.07,.02, -.13,1.43,-.17);
+  block(g, M.mask, .075,.09,.05, .105,1.34,-.165);
+  if (team === 'CT') {   // патрульный рюкзак с лямками
+    block(g, M.helmet, .27,.3,.1, 0,1.25,.2); block(g, M.mask, .22,.1,.04, 0,1.17,.255); block(g, M.boot, .05,.14,.04, .11,1.42,.18);
+  } else if (team === 'T') {   // рюкзак и скатка сверху
+    block(g, M.mask, .26,.32,.14, 0,1.22,.22);
+    const roll = oval(g, M.uniform, .062,.062,.32, 1.44, 1, 0,.2); roll.rotation.z = Math.PI/2;
   }
 }
-function thighParts(g, M){ limb(g, M.pants, [[0,0,0],[0,-.43,.015]], .098, .072); block(g, M.mask, .1,.13,.06, .06,-.2,0); }
+function headParts(g, M, team){   // начало координат — центр головы, лицо смотрит в -z
+  const masked = team !== 'CT';   // у Т низ лица закрыт платком
+  // шея и воротник
+  oval(g, M.skin, .052,.058,.1, -.14); oval(g, M.uniform, .078,.115,.07, -.185, .85);
+  // череп; нижняя часть лица и подбородок сидят глубже лба (профиль человека, а не морды)
+  ell(g, M.skin, .083,.102,.092, 0,.008,0); ell(g, M.skin, .064,.06,.07, 0,-.05,-.012); ell(g, M.skin, .038,.03,.04, 0,-.098,-.04);
+  ell(g, M.hair, .086,.07,.1, 0,.04,.014);
+  // надбровные дуги, нос (спинка и небольшой кончик), глаза чуть утоплены, брови, уши
+  ell(g, M.skin, .066,.011,.018, 0,.036,-.086);
+  block(g, M.skin, .016,.045,.02, 0,-.004,-.092);
+  if (!masked) ell(g, M.skin, .011,.011,.012, 0,-.028,-.097);
+  for (const s of [-1,1]) {
+    ell(g, M.eye, .0125,.0075,.006, s*.035,.022,-.087); ell(g, M.boot, .006,.006,.0045, s*.035,.022,-.0905);
+    block(g, M.hair, .04,.007,.01, s*.035,.04,-.088);
+    ell(g, M.skin, .013,.03,.02, s*.083,-.005,.012);
+  }
+  if (!masked) { block(g, M.lip, .04,.007,.008, 0,-.062,-.082); block(g, M.skin, .044,.006,.008, 0,-.071,-.08); }
+  if (team === 'CT') {
+    // шлем выше бровей, ремешок, планка под ПНВ, рельсы, небольшие наушники, очки сдвинуты на лоб
+    ell(g, M.helmet, .112,.078,.126, 0,.082,.012); block(g, M.helmet, .2,.022,.06, 0,.07,-.116);
+    oval(g, M.boot, .113,.113,.02, .066, 1.12);
+    block(g, M.boot, .05,.05,.035, 0,.11,-.12);
+    for (const s of [-1,1]) {
+      block(g, M.boot, .016,.05,.13, s*.108,.052,.01); ell(g, M.boot, .02,.034,.04, s*.112,-.012,.028);
+      block(g, M.lens, .07,.032,.018, s*.042,.094,-.11);
+      block(g, M.boot, .006,.07,.006, s*.085,-.03,-.03);   // подбородочный ремень
+    }
+    block(g, M.boot, .17,.012,.02, 0,.094,-.11);
+  } else {
+    // платок-шапка и платок на лице до переносицы
+    ell(g, M.helmet, .104,.07,.118, 0,.085,.014); oval(g, M.helmet, .106,.108,.028, .056, 1.12);
+    block(g, M.mask, .15,.08,.054, 0,-.056,-.083); ell(g, M.mask, .078,.052,.062, 0,-.08,-.05);
+  }
+}
+function thighParts(g, M){
+  limb(g, M.pants, [[0,0,0],[0,-.43,.015]], .094, .066);
+  block(g, M.mask, .1,.13,.045, 0,-.2,-.088); block(g, M.pants, .104,.022,.05, 0,-.14,-.09);   // карман-карго с клапаном
+}
 function shinParts(g, M){
-  limb(g, M.pants, [[0,0,0],[0,-.38,-.01]], .074, .056); block(g, M.mask, .12,.1,.05, 0,-.015,-.065);
-  block(g, M.boot, .13,.13,.16, 0,-.4,-.005); block(g, M.boot, .125,.08,.12, 0,-.425,-.12);
+  limb(g, M.pants, [[0,0,0],[0,-.37,-.01]], .066, .05);
+  ell(g, M.mask, .062,.07,.045, 0,-.01,-.062);   // наколенник
+  oval(g, M.boot, .056,.062,.17, -.36);          // голенище
+  block(g, M.boot, .118,.085,.17, 0,-.425,-.075); ell(g, M.boot, .059,.045,.06, 0,-.425,-.165);   // стопа и носок
+  block(g, M.mask, .124,.022,.3, 0,-.457,-.075);   // подошва
 }
 // руки с оружием: координаты от точки на уровне плеч
 function botArm(g, M, shoulder, elbow, hand){
-  limb(g, M.uniform, [shoulder, elbow], .078, .058);
-  limb(g, M.uniform, [elbow, hand], .056, .042);
-  ball(g, M.glove, .052, hand[0], hand[1], -hand[2]);
+  limb(g, M.uniform, [shoulder, elbow], .068, .052);
+  limb(g, M.uniform, [elbow, hand], .05, .04);
+  ball(g, M.mask, .05, elbow[0], elbow[1], -elbow[2]);   // налокотник
+  const w = ell(g, M.glove, .05,.044,.062, hand[0], hand[1], -hand[2]);   // кисть в перчатке
 }
 const GUN_SCALE = .72;
 function poseParts(g, M, kind, id){
@@ -3589,7 +3725,219 @@ function poseParts(g, M, kind, id){
   botArm(g, M, R, long ? [.32,-.23,-.01] : [.27,-.15,.18], point(grip[0], .02));
   botArm(g, M, L, long ? [-.19,-.22,.2] : [-.19,-.15,.2], point(grip[1], long ? -.02 : -.045));
 }
-function buildSoldier(team, agent = 'default'){
+
+// ===== БОЙЦЫ ИЗ МОДЕЛЕЙ: CS 1.6 .mdl → player_<ключ>.js (кости, текстуры, анимации). Скелет и кожа считаются без THREE =====
+const USE_MDL_PLAYERS = false;   // бойцы из .mdl-моделей выключены по просьбе владельца; true — вернёт их (нужны файлы player_*.js)
+const PLAYER_TEAM = { CT:['elite_leet','elite_terror','elite_guerilla'], T:['street_leet','street_terror','street_guerilla','street_arctic'] };
+const PLAYER_FIRST = ['elite_leet','street_leet','street_terror','carl','umbrella'];   // грузятся сразу, остальные следом
+const playerData = {};
+const b64bytes = (text, Type) => { const raw = atob(text), u = new Uint8Array(raw.length); for (let i=0;i<raw.length;i++) u[i] = raw.charCodeAt(i); return new Type(u.buffer); };
+function loadPlayer(key){
+  const had = playerData[key]; if (had && (had.ready || !had.failed || Date.now() - had.failed < 15000)) return had;
+  const entry = playerData[key] = { ready:false, failed:0 };
+  const sc = document.createElement('script'); sc.src = `player_${key}.js`;
+  const fail = () => { entry.failed = Date.now(); sc.remove(); };
+  sc.onerror = fail;
+  sc.onload = async () => {
+    try {
+      const d = window.HVH_PLAYERS[key], nb = d.parents.length;
+      const images = await Promise.all(d.textures.map(t => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = t.src; })));
+      const seqs = {};
+      for (const name in d.seqs) { const q = d.seqs[name];
+        seqs[name] = { n:q.n, fps:q.fps, blends:q.blends, loop:q.loop, rot:Float32Array.from(b64bytes(q.rot, Int16Array), v => v/32767), pos:q.pos ? Float32Array.from(b64bytes(q.pos, Int16Array), v => v/64) : new Float32Array(0) }; }
+      const upper = new Uint8Array(nb); for (let i=0;i<nb;i++) upper[i] = i === d.idx.spine || (d.parents[i] >= 0 && upper[d.parents[i]]) ? 1 : 0;   // корпус и руки идут от верхней анимации, таз и ноги — от походки
+      const pbIndex = new Int16Array(nb).fill(-1); d.pos_bones.forEach((b, k) => pbIndex[b] = k);
+      Object.assign(entry, { nb, scale:d.scale, zmin:d.zmin, parents:d.parents, att:d.att, idx:d.idx, posBones:d.pos_bones, pbIndex, upper, posBase:Float32Array.from(d.pos_base), seqs, images, texMeta:d.textures, mats:{},
+        groups:d.groups.map(g => ({ tex:g.tex, pos:Float32Array.from(b64bytes(g.pos, Int16Array), v => v/256), nor:Float32Array.from(b64bytes(g.nor, Int8Array), v => v/127),
+          uv:Float32Array.from(b64bytes(g.uv, Int16Array), v => v/4096), bone:b64bytes(g.bone, Uint8Array), idx:b64bytes(g.idx, Uint16Array) })), ready:true });
+      delete window.HVH_PLAYERS[key];
+    } catch (e) { console.warn('боец не загрузился', e); fail(); }
+  };
+  document.head.appendChild(sc); return entry;
+}
+// какая модель достаётся бойцу: VIP-агент — своя, обычный — одна из моделей команды по номеру бойца
+function mdlPlayerKey(team, agent, seed = ''){
+  if (!USE_MDL_PLAYERS) return null;
+  const A = AGENTS[agent]; if (A?.mdl) { loadPlayer(A.mdl); return A.mdl; }
+  const list = PLAYER_TEAM[team]; if (!list) return null;
+  const h = [...String(seed)].reduce((a, c) => (a*31 + c.charCodeAt(0)) >>> 0, 7), want = list[h % list.length];
+  loadPlayer(want); if (playerData[want]?.ready) return want;
+  const ready = list.filter(k => playerData[k]?.ready); return ready.length ? ready[h % ready.length] : want;
+}
+const mdlReadyTag = p => { const k = mdlPlayerKey(p.team, agentId(p.look.agent), p.id); return k && playerData[k]?.ready ? 'm' : ''; };
+// поза одной последовательности: кости корпуса (upperSel 1) или таза и ног (0); blend — дробный номер бленда (наклон вверх-вниз)
+function plSample(P, name, blend, time, pos, quat, upperSel){
+  const s = P.seqs[name]; if (!s) return;
+  const n = s.n, nb = P.nb, npb = P.posBones.length;
+  let f = time*s.fps; f = s.loop ? (n > 1 ? ((f % n) + n) % n : 0) : Math.max(0, Math.min(n - 1, f));
+  const a = Math.floor(f), b = s.loop ? (a + 1) % n : Math.min(n - 1, a + 1), u = f - a;
+  const bl = Math.max(0, Math.min(s.blends - 1, blend)), b0 = Math.floor(bl), b1 = Math.min(s.blends - 1, b0 + 1), bu = bl - b0;
+  const w1 = (1-u)*(1-bu), w2 = u*(1-bu), w3 = (1-u)*bu, w4 = u*bu;
+  for (let i=0;i<nb;i++) {
+    if (P.upper[i] !== upperSel) continue;
+    const k = P.pbIndex[i];
+    for (let c=0;c<3;c++) {
+      if (k < 0) { pos[i*3+c] = P.posBase[i*3+c]; continue; }
+      const g = (bi, fi) => s.pos[((bi*n + fi)*npb + k)*3 + c];
+      pos[i*3+c] = (g(b0,a) + (g(b0,b) - g(b0,a))*u)*(1-bu) + (g(b1,a) + (g(b1,b) - g(b1,a))*u)*bu;
+    }
+    const o1 = ((b0*n + a)*nb + i)*4, o2 = ((b0*n + b)*nb + i)*4, o3 = ((b1*n + a)*nb + i)*4, o4 = ((b1*n + b)*nb + i)*4, R = s.rot;
+    let x = 0, y = 0, z = 0, w = 0;
+    for (const [o, wt] of [[o1,w1],[o2,w2],[o3,w3],[o4,w4]]) {
+      if (wt <= 0) continue;
+      const sg = R[o]*R[o1] + R[o+1]*R[o1+1] + R[o+2]*R[o1+2] + R[o+3]*R[o1+3] < 0 ? -wt : wt;
+      x += R[o]*sg; y += R[o+1]*sg; z += R[o+2]*sg; w += R[o+3]*sg;
+    }
+    const l = Math.hypot(x,y,z,w) || 1; quat[i*4] = x/l; quat[i*4+1] = y/l; quat[i*4+2] = z/l; quat[i*4+3] = w/l;
+  }
+}
+// матрицы всех костей (3×4, по порядку: родитель уже посчитан)
+function plBuild(P, pos, quat, B){
+  for (let i=0;i<P.nb;i++) {
+    const x = quat[i*4], y = quat[i*4+1], z = quat[i*4+2], w = quat[i*4+3];
+    const r = [1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w), pos[i*3], 2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w), pos[i*3+1], 2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y), pos[i*3+2]];
+    const o = i*12, par = P.parents[i]*12;
+    if (par < 0) { B.set(r, o); continue; }
+    for (let row=0;row<3;row++) {
+      const u = B[par+row*4], v = B[par+row*4+1], q = B[par+row*4+2];
+      for (let col=0;col<4;col++) B[o+row*4+col] = u*r[col] + v*r[4+col] + q*r[8+col] + (col === 3 ? B[par+row*4+3] : 0);
+    }
+  }
+}
+// вершины по костям: в модели x — вперёд, y — влево, z — вверх; в игре вперёд это −z
+function plSkin(P, parts, B){
+  const S = P.scale;
+  for (const part of parts) {
+    const { pos:src, nor:sn, bone } = part.src, out = part.pos.array, on = part.nor.array;
+    for (let i=0, j=0; i<bone.length; i++, j+=3) {
+      const o = bone[i]*12, x = src[j], y = src[j+1], z = src[j+2], nx = sn[j], ny = sn[j+1], nz = sn[j+2];
+      out[j]   = -S*(B[o+4]*x + B[o+5]*y + B[o+6]*z + B[o+7]);
+      out[j+1] =  S*(B[o+8]*x + B[o+9]*y + B[o+10]*z + B[o+11]);
+      out[j+2] = -S*(B[o]*x + B[o+1]*y + B[o+2]*z + B[o+3]);
+      on[j]   = -(B[o+4]*nx + B[o+5]*ny + B[o+6]*nz); on[j+1] = B[o+8]*nx + B[o+9]*ny + B[o+10]*nz; on[j+2] = -(B[o]*nx + B[o+1]*ny + B[o+2]*nz);
+    }
+    part.pos.needsUpdate = part.nor.needsUpdate = true;
+  }
+}
+function plMaterial(P, i){
+  if (P.mats[i]) return P.mats[i];
+  const tm = P.texMeta[i], tex = new THREE.Texture(P.images[i]); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.needsUpdate = true;
+  return P.mats[i] = tm.add ? new THREE.MeshBasicMaterial({ map:tex, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide })
+    : new THREE.MeshLambertMaterial({ map:tex, side:THREE.DoubleSide, alphaTest:tm.masked ? .5 : 0 });
+}
+// оружие: детали без рук и вспышки, копируются на каждого бойца
+const mdlGuns = {};
+function mdlGunTpl(id, skin = 0){
+  const k = id + ':' + skin; if (mdlGuns[k]) return mdlGuns[k];
+  const m = buildGunModel(WEAPONS[id]), muzzle = m.muzzle.position.clone(); m.group.remove(m.muzzle); mergeParts(m.group); paintGun(m, skin);
+  return mdlGuns[k] = { group:m.group, muzzle };
+}
+const mdlClass = (kind, id) => kind === 'knife' ? 'knife' : kind === 'nade' ? 'grenade' : ({ ak47:'ak47', m4a1:'carbine', m4a4:'carbine', awp:'rifle', scout:'rifle' })[id] || 'onehanded';
+function buildMdlSoldier(team, agent, key, skin = 0){
+  const P = playerData[key], group = new THREE.Group(), body = new THREE.Group(); body.position.y = -P.zmin*P.scale; group.add(body);
+  const parts = P.groups.map(g => {
+    const geo = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(new Float32Array(g.pos.length), 3), nor = new THREE.BufferAttribute(new Float32Array(g.nor.length), 3);
+    geo.setAttribute('position', pos); geo.setAttribute('normal', nor); geo.setAttribute('uv', new THREE.BufferAttribute(g.uv, 2)); geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+    const mesh = new THREE.Mesh(geo, plMaterial(P, g.tex)); mesh.frustumCulled = false; mesh.castShadow = true; body.add(mesh);
+    return { src:g, pos, nor, mesh };
+  });
+  const holder = new THREE.Group(); holder.matrixAutoUpdate = false; body.add(holder);
+  const M = botMats(team, 'default'), flash = new THREE.Mesh(new THREE.SphereGeometry(.07,8,6), M.flash); flash.visible = false; holder.add(flash);
+  const model = { group, agent:AGENTS[agent]?.mdl ? agent : 'default', head:new THREE.Group(), aim:new THREE.Group(), legs:[{ hip:new THREE.Group(), knee:new THREE.Group() }, { hip:new THREE.Group(), knee:new THREE.Group() }], flash, poses:{},
+    mdl:{ P, key, parts, holder, bones:new Float32Array(P.nb*12), pos:new Float32Array(P.nb*3), quat:new Float32Array(P.nb*4), gt:Math.random()*3, cls:'ak47', gun:null, gunId:'', shotT:9, skin } };
+  mdlSetWeapon(model, 'primary', 'ak47');
+  mdlPose(model, 'ref_aim_ak47', 0, .5, 'idle1', 0);
+  return model;
+}
+function mdlSetWeapon(model, kind, id){
+  const md = model.mdl; md.cls = mdlClass(kind, id); md.kind = kind;
+  if (md.gun) { md.holder.remove(md.gun); md.gun = null; }
+  md.gunId = '';
+  if ((kind === 'primary' || kind === 'pistol') && id && WEAPONS[id]) {
+    const tpl = mdlGunTpl(id, md.skin); md.gun = tpl.group.clone(); md.holder.add(md.gun); md.gunId = id;
+    model.flash.position.copy(tpl.muzzle).add(new THREE.Vector3(0, 0, -.03)); model.flash.userData.gun = id;
+  }
+  md.holder.visible = !!md.gun; model.flash.parent !== md.holder && md.holder.add(model.flash);
+}
+// оружие стоит в правой кисти: ствол вдоль оси x кисти, верх — по z; хват оружия садится в ладонь
+function mdlPlaceGun(md){
+  if (!md.gun) return;
+  const P = md.P, B = md.bones, o = P.idx.rhand*12, S = P.scale, gs = GUN_SCALE, k = gs/S, grip = HANDS[md.gunId]?.[0] || HANDS.ak47[0], gf = grip[1], gy = grip[2];
+  // v0 — положение хвата оружия в осях кисти; Q — перевод осей оружия (x вправо, y вверх, −z вперёд) в оси кисти (x вперёд, y влево, z вверх)
+  const v0 = [P.att[0] - k*gf, P.att[1], P.att[2] - k*gy];
+  const R = [[B[o],B[o+1],B[o+2]],[B[o+4],B[o+5],B[o+6]],[B[o+8],B[o+9],B[o+10]]], t = [B[o+3],B[o+7],B[o+11]];
+  const Rq = [[0,0,0],[0,0,0],[0,0,0]];   // R·Q, Q = k·[[0,0,-1],[-1,0,0],[0,1,0]]
+  for (let r=0;r<3;r++) { Rq[r][0] = -k*R[r][1]; Rq[r][1] = k*R[r][2]; Rq[r][2] = -k*R[r][0]; }
+  const m = [0,0,0].map((_, r) => R[r][0]*v0[0] + R[r][1]*v0[1] + R[r][2]*v0[2] + t[r]);   // положение хвата в модели
+  // перевод модели в игру: x = −S·y, y = S·z, z = −S·x
+  md.holder.matrix.set(-S*Rq[1][0], -S*Rq[1][1], -S*Rq[1][2], -S*m[1],
+                        S*Rq[2][0],  S*Rq[2][1],  S*Rq[2][2],  S*m[2],
+                       -S*Rq[0][0], -S*Rq[0][1], -S*Rq[0][2], -S*m[0], 0,0,0,1);
+  md.holder.matrixWorldNeedsUpdate = true;
+}
+function mdlPose(model, upperName, ut, blend, gaitName, gt){
+  const md = model.mdl, P = md.P;
+  plSample(P, gaitName, 0, gt, md.pos, md.quat, 0);
+  plSample(P, upperName, blend, ut, md.pos, md.quat, 1);
+  plBuild(P, md.pos, md.quat, md.bones); plSkin(P, md.parts, md.bones); mdlPlaceGun(md);
+}
+const seqLen = (P, name) => { const q = P.seqs[name]; return q ? Math.max(.05, (q.n - 1)/q.fps) : 1; };
+const pitchBlend = (P, name, pitch) => { const q = P.seqs[name]; return q ? Math.max(0, Math.min(1, .5 - pitch/(Math.PI/2)))*(q.blends - 1) : 0; };   // 0 — смотрит вверх, последний — вниз
+function mdlBotAnimate(b, speed, dt){
+  const m = b.model, md = m.mdl, P = md.P; b.group.rotation.y = b.yaw;
+  m.flash.visible = b.flashTime > 0;
+  if (!b.group.visible) return;
+  md.acc = (md.acc || 0) + dt;   // дальних бойцов обновляем реже
+  if (b.group.position.distanceToSquared(camera.position) > 900 && (md.skip = ((md.skip || 0) + 1) % 4)) return;
+  dt = md.acc; md.acc = 0;
+  const moving = speed > .3, run = speed > 3.2, cls = md.cls;
+  md.gt += dt*(moving ? Math.max(.6, speed/(run ? 5 : 2.6)) : 1);
+  let up = 'ref_aim_' + cls, ut = 0;
+  if (b.flashTime > 0) md.shotT = 0; else md.shotT += dt;
+  if (b.reload > 0 && P.seqs['ref_reload_' + cls]) {   // настоящая перезарядка: полоса анимации растягивается на время перезарядки бота
+    if (!md.rlLen || b.reload > md.rlPrev + .01) md.rlLen = b.reload; md.rlPrev = b.reload;
+    up = 'ref_reload_' + cls; ut = (1 - b.reload/md.rlLen)*seqLen(P, up);
+  } else if (b.swing > 0 && P.seqs.ref_shoot_knife && cls === 'knife') { md.rlPrev = 0; up = 'ref_shoot_knife'; ut = (1 - b.swing/.3)*seqLen(P, up); }
+  else { md.rlPrev = 0; if (md.shotT < seqLen(P, 'ref_shoot_' + cls) && P.seqs['ref_shoot_' + cls] && Math.abs(b.pitch) < .3 && cls !== 'knife') { up = 'ref_shoot_' + cls; ut = md.shotT; } }
+  mdlPose(m, up, ut, pitchBlend(P, up, b.pitch), moving ? (run ? 'run' : 'walk') : 'idle1', md.gt);
+}
+// убитый боец падает по настоящей анимации смерти
+function mdlDeathStep(b){
+  const m = b.model, md = m.mdl, name = md.death ||= (Math.random() < .5 ? 'death1' : 'death2');
+  m.flash.visible = false; mdlPose(m, name, b.fall, 0, name, b.fall);
+}
+// боец в лобби: настоящая анимация стойки и время от времени перезарядка оружия
+function mdlFighter(look, team, agent, key){
+  const id = WEAPONS[look.gun] || look.gun === 'knife_default' ? look.gun : 'ak47', knife = id === 'knife_default';
+  const model = buildMdlSoldier(team, agent, key, look.skin || 0);
+  mdlSetWeapon(model, knife ? 'knife' : WEAPONS[id].slot === 'pistol' ? 'pistol' : 'primary', knife ? null : id);
+  return { mdl:model, root:model.group, head:model.head, aim:model.aim, upper:model.group, t:Math.random()*20, enter:0, check:3 + Math.random()*4, rl:-1, look:{ yaw:0, pitch:0 }, next:0, lift:0 };
+}
+function mdlFighterStep(f, dt){
+  const m = f.mdl, md = m.mdl, P = md.P; f.t += dt; f.enter = Math.min(1, f.enter + dt*2.2); md.gt += dt;
+  const rl = 'ref_reload_' + md.cls;
+  if (f.rl >= 0) { f.rl += dt; if (f.rl > seqLen(P, rl) + .25) f.rl = -1; }
+  else if ((f.check -= dt) <= 0) { f.check = 6 + Math.random()*6; if (P.seqs[rl] && md.cls !== 'knife') f.rl = 0; }
+  const up = f.rl >= 0 ? rl : 'ref_aim_' + md.cls;
+  mdlPose(m, up, f.rl >= 0 ? Math.min(f.rl, seqLen(P, rl)) : 0, pitchBlend(P, up, 0), 'idle1', md.gt);
+  f.root.position.y = (1 - f.enter)**2*-.5; f.root.scale.setScalar(.85 + .15*(1 - (1 - f.enter)**3));
+}
+// всё грузится сразу при открытии меню: бойцы, все ножи, гранаты, бомба, а модели оружия собираются заранее по одной, чтобы не подвисало
+setTimeout(() => {
+  if (USE_MDL_PLAYERS) for (const k of [...PLAYER_FIRST, ...PLAYER_TEAM.CT, ...PLAYER_TEAM.T]) loadPlayer(k);
+  for (const k of MDL_KINDS) loadKnife(k);
+  try { bombLoadModel(); } catch (e) { console.warn(e); }
+  Object.keys(WEAPONS).filter(id => WEAPONS[id].slot === 'primary' || WEAPONS[id].slot === 'pistol').forEach((id, i) => setTimeout(() => {
+    try { getWeaponModel(id); mdlGunTpl(id); } catch (e) { console.warn('оружие не собралось', id, e); }
+  }, 1200 + i*150));
+}, 100);
+
+function buildSoldier(team, agent = 'default', seed = ''){
+  const mk = mdlPlayerKey(team, agent, seed);
+  if (mk && playerData[mk]?.ready) return buildMdlSoldier(team, agent, mk);
+  return buildSoldierProc(team, agent);
+}
+function buildSoldierProc(team, agent = 'default'){
   const A = AGENTS[agent] || AGENTS[agent = 'default'], M = botMats(team, agent), group = new THREE.Group(), key = agent+':'+team;
   group.rotation.order = 'YXZ';
   group.add(baked(key+':torso', g => { torsoParts(g, M, A.torso ? null : team); A.torso?.(g, M);
@@ -3607,6 +3955,7 @@ function buildSoldier(team, agent = 'default'){
 }
 // показать нужную позу (оружие в руках)
 function setBotPose(model, team, kind, id){
+  if (model.mdl) return mdlSetWeapon(model, kind, id);
   const key = `${model.agent}:${team}:${kind}:${id || ''}`;
   if (!model.poses[key]) { model.poses[key] = baked(key, g => poseParts(g, botMats(team, model.agent), kind, id)); model.aim.add(model.poses[key]); }
   for (const k in model.poses) model.poses[k].visible = k === key;
@@ -3625,7 +3974,7 @@ const SKILL = {
   turn:[3.5,5.5,8.5,13],   // скорость поворота, рад/с
   nade:[.2,.4,.65,.9]      // охота кидать гранаты
 };
-const skill = k => SKILL[k][settings.difficulty] ?? SKILL[k][1];
+const skill = k => SKILL[k][state.mode === 'train' ? Math.max(0, (settings.difficulty ?? 1) - 1) : settings.difficulty] ?? SKILL[k][1];
 const KNIFE_RANGE = 2.1;
 const pick = list => list[Math.floor(Math.random()*list.length)];
 const angleDiff = (a, b) => Math.atan2(Math.sin(a-b), Math.cos(a-b));
@@ -3663,7 +4012,7 @@ function resetBot(b, spawn){
   botEquip(b, b.guns.primary ? 'primary' : 'pistol'); updateHPBar(b);
 }
 function createBot(rec, spawn){
-  const team = rec.team, model = buildSoldier(team, agentId(rec.look?.agent)), group = model.group;
+  const team = rec.team, model = buildSoldier(team, agentId(rec.look?.agent), rec.id), group = model.group;
   const cvs = document.createElement('canvas'); cvs.width = 256; cvs.height = 64;
   const tex = new THREE.CanvasTexture(cvs);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true }));
@@ -3677,7 +4026,7 @@ function createBot(rec, spawn){
 function updateHPBar(b){
   const r = Math.max(0, b.health/100), c = b.ctx;
   c.clearRect(0,0,256,64);
-  if (state.mode !== 'dm' && b.team === state.team) {
+  if (!isDM() && b.team === state.team) {
     c.font = 'bold 28px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(b.name, 128, 24);
     c.fillStyle = b.team === 'CT' ? '#8cc4ff' : '#ffd27a'; c.fillText(b.name, 128, 24);
@@ -3693,7 +4042,7 @@ function clearBots(){
 const playerActor = { isPlayer:true, get id(){ return net.id; }, get name(){ return playerNick(); } };
 const isAlive = a => a.isPlayer ? state.alive : a.alive;
 const teamOf = a => a.isPlayer ? state.team : a.team;
-const isEnemy = (a,b) => a !== b && (state.mode === 'dm' || teamOf(a) !== teamOf(b));
+const isEnemy = (a,b) => a !== b && (isDM() || teamOf(a) !== teamOf(b));
 const posOf = a => a.isPlayer ? player.pos : a.group.position;
 function eyeOf(a){ const p = posOf(a); return new THREE.Vector3(p.x, p.y + (a.isPlayer ? player.eye : 1.66), p.z); }
 
@@ -3734,7 +4083,7 @@ function botThink(b){
     const spot = best ? posOf(best) : b.memory > 1.5 ? b.lastSeen : null;
     if (spot) {
       const d = p.distanceTo(spot);
-      const allyNear = state.mode !== 'dm' && [playerActor, ...state.bots]
+      const allyNear = !isDM() && [playerActor, ...state.bots]
         .some(a => a !== b && isAlive(a) && !isEnemy(b,a) && posOf(a).distanceTo(spot) < 7);
       if (d > 9 && d < 26 && !allyNear && Math.random() < skill('nade') * (best ? .06 : .22)) {
         b.windup = .6; b.nadePoint = onFloor(spot); botEquip(b, 'nade');
@@ -3761,7 +4110,9 @@ function botAttack(b, t, dist, aligned){
     hurt(t, 55, b, { weapon:'knife', head:false });
     return;
   }
-  const gun = b.guns[b.weapon], cfg = WEAPONS[gun.id];
+  const gun = b.guns[b.weapon];
+  if (!gun) { if (b.weapon !== 'nade') botEquip(b, b.guns.primary ? 'primary' : 'pistol'); return; }   // в руках не оружие (граната) — стрелять нечем
+  const cfg = WEAPONS[gun.id];
   if (gun.ammo <= 0 || !botSees(eyeOf(b), eyeOf(t))) return;
   gun.ammo--; b.flashTime = .05; b.spotted = 1.5; noise(b);
   if (net.match) net.send({ t:'shot', id:b.id, w:gun.id });
@@ -3915,6 +4266,7 @@ function updateBot(b, dt){
 }
 function animateBot(b, speed, dt){
   const m = b.model;
+  if (m.mdl) return mdlBotAnimate(b, speed, dt);
   b.phase += speed*dt*2.6;
   const amp = speed ? Math.min(.75, speed*.17) : 0;
   m.legs.forEach((leg, i) => {
@@ -3933,6 +4285,7 @@ function updateCorpses(dt){
   for (const b of state.bots) {
     if (b.alive || !b.group.visible) continue;
     b.fall += dt;
+    if (b.model.mdl) { mdlDeathStep(b); b.group.position.y = b.floorY; if (b.fall > 2.8) b.group.visible = false; continue; }
     b.group.rotation.x = Math.min(1, b.fall*b.fall*7) * Math.PI/2*.98;
     b.group.position.y = b.floorY + Math.min(.14, b.fall*.5);
     b.model.flash.visible = false;
@@ -3969,25 +4322,26 @@ function hurt(target, amount, from, info){
   if (target.isPlayer) damagePlayer(amount, from, info); else damageBot(target, amount, from, info);
 }
 function damagePlayer(amount, from, info){
-  if (isBhop() || dancing() || !state.inGame || !state.alive || (!state.roundActive && state.mode !== 'dm')) return;
+  if (isBhop() || dancing() || !state.inGame || !state.alive || (!state.roundActive && !isDM())) return;
   const armored = state.armor > 0, armor = { armor:state.armor };
   amount = throughArmor(armor, amount, info); state.armor = armor.armor;
   state.playerHP -= amount;
   SFX.play(info?.head && armored ? 'headshot' : state.playerHP <= 0 ? 'death' : armored ? 'kevlar' : 'hurt');
   const v = $('damageVig'); v.classList.add('show'); setTimeout(() => v.classList.remove('show'), 120);
   if (state.playerHP <= 0) {
-    state.playerHP = 0; state.alive = false; state.playerDeaths++;
+    state.playerHP = 0; state.alive = false; state.playerDeaths++; state.kit = false;
+    dropOnDeath();
     if (net.match) net.send({ t:'die', victim:net.id, by:from.id, info });
     if (from !== playerActor) { from.rec.kills++; reward(from, killReward(info.weapon)); }
     showKill(from, playerActor, info);
     state.fireHeld = false; setScoped(false);
     showBigMsg('ВЫ УБИТЫ', 1.5);
-    if (state.mode === 'dm') later(2.5, respawnPlayer); else { later(1.6, startSpectate); checkRoundEnd(); }
+    if (isDM()) later(2.5, respawnPlayer); else { later(1.6, startSpectate); checkRoundEnd(); }
   }
   updateHUD();
 }
 function damageBot(b, amount, from, info){
-  if (isBhop() || !b.alive || (!state.roundActive && state.mode !== 'dm')) return;
+  if (isBhop() || !b.alive || (!state.roundActive && !isDM())) return;
   b.health -= throughArmor(b, amount, info); updateHPBar(b);
   if (from.isPlayer) showHit(b.health <= 0);
   // получил урон — разворачивается на обидчика
@@ -4003,7 +4357,7 @@ function killBot(b, from, info){
   showKill(from, b, info);
   if (from.isPlayer) { state.playerKills++; SFX.play('kill'); addStat(info.weapon); } else if (from !== b) from.rec.kills++;
   if (isEnemy(from, b)) reward(from, killReward(info.weapon));
-  if (state.mode === 'dm') later(2.5, () => { resetBot(b, safeSpawn(b)); b.sprite.visible = true; });
+  if (isDM()) later(2.5, () => { resetBot(b, safeSpawn(b)); b.sprite.visible = true; });
   else checkRoundEnd();
   updateHUD();
 }
@@ -4025,7 +4379,7 @@ function safeSpawn(who){
 }
 const aliveCount = team => (state.alive && state.team === team ? 1 : 0) + state.bots.filter(b => b.alive && b.team === team).length;
 function checkRoundEnd(){
-  if (!state.roundActive || state.mode === 'dm' || isBhop() || (net.match && !net.host)) return;
+  if (!state.roundActive || isDM() || isBhop() || (net.match && !net.host)) return;
   if (bombCheck()) return;
   if (!aliveCount('T')) endRound('CT'); else if (!aliveCount('CT')) endRound('T');
 }
@@ -4054,7 +4408,7 @@ function endRound(winner){
 function resetPlayer(spawn, kit){
   stopDance();
   player.pos.copy(spawn); player.vy = 0; player.onGround = true; player.jumped = false; player.ducked = false; player.eye = 1.7; setCrouch(false);
-  player.yaw = spawnYaw(spawn); player.pitch = 0;
+  player.yaw = spawnYaw(spawn); player.pitch = 0; player.hop = newHop();
   state.playerHP = 100; state.armor = 100; state.alive = true;
   // в обычных режимах выдаётся по одной каждой, в соревновательном — что куплено
   state.nades = kit ? { ...kit.nade } : { he:1, flash:1, smoke:1, molotov:1, decoy:1 };
@@ -4090,13 +4444,13 @@ function finishMatch(){
 function startRound(){
   const kit = isSnow() ? { primary:null, pistol:LOADOUTS[state.team].default.pistol, nade:{ snow:999 } } : state.mode === 'duel' ? { primary:'awp', pistol:LOADOUTS[state.team].default.pistol, nade:0 } : isEco() ? playerKit() : null;
   if (isEco() && state.round > 1) saveBotKits();
-  bombClear(); stopSpectate(); clearBots(); clearGrenades(); bsp?.reset(); setSleeves(state.team); useTeamLoadout(state.team); applySkinToAll(); loadKnife(teamKnife());
+  bombClear(); clearDrops(); stopSpectate(); clearBots(); clearGrenades(); bsp?.reset(); setSleeves(state.team); useTeamLoadout(state.team); applySkinToAll(); loadKnife(teamKnife());
   if (isBhop()) startBhop();
-  else if (state.mode === 'dm') {
+  else if (isDM()) {
     const spots = bsp ? [...bsp.spawns.DM].sort(() => Math.random() - .5) : SPAWNS.DM;
     resetPlayer(spots[0]);
     state.roster.forEach((rec,i) => state.bots.push(createBot(rec, spots[i+1])));
-    state.roundTimer = 0; showBigMsg('DEATHMATCH', 1.5);
+    state.roundTimer = 0; showBigMsg(state.mode === 'train' ? 'ТРЕНИРОВКА' : 'DEATHMATCH', 1.5);
   } else {
     if (net.match) {   // места на старте раздал хост
       resetPlayer(spawnAt(state.team, net.slot), kit);
@@ -4119,7 +4473,7 @@ function startRound(){
 const createWeaponState = id => ({ id, ammo:WEAPONS[id].mag, reserve:WEAPONS[id].reserve });
 const GRENADE = { name:'Граната', fireRate:300, auto:false };
 const currentCfg = () => state.currentSlot === 'knife' ? WEAPONS.knife
-  : state.currentSlot === 'grenade' ? GRENADE : WEAPONS[state.weapons[state.currentSlot].id];
+  : state.currentSlot === 'grenade' ? GRENADE : state.weapons[state.currentSlot] ? WEAPONS[state.weapons[state.currentSlot].id] : WEAPONS.knife;
 const gunState = () => state.weapons[state.currentSlot] || null;
 
 function modelForSlot(){
@@ -4146,7 +4500,7 @@ function switchToSlot(slot){
   if (slot === 'bomb') return bombEquip();
   if (bomb.held) bombUnequip();
   if (isSnow() && slot !== 'grenade') return;
-  if (dancing() || (isBhop() && slot !== 'knife') || !state.alive || slot === state.currentSlot || (slot === 'grenade' && !nadeTotal()) || (slot === 'primary' && !state.weapons.primary)) return;
+  if (dancing() || (isBhop() && slot !== 'knife') || !state.alive || slot === state.currentSlot || (slot === 'grenade' && !nadeTotal()) || (slot === 'primary' && !state.weapons.primary) || (slot === 'pistol' && !state.weapons.pistol)) return;
   state.lastSlot = state.currentSlot; state.currentSlot = slot;
   if (slot === 'grenade') pickNade();
   equipCurrentWeapon();
@@ -4155,14 +4509,14 @@ function startReload(){
   const w = gunState();
   if (bomb.held || dancing() || !state.alive || !w || state.reloading || state.bolt || !w.reserve || w.ammo >= WEAPONS[w.id].mag) return;
   state.inspect = null;
-  state.reloading = true; state.reloadTimer = state.reloadTotal = WEAPONS[w.id].scope ? 2.8 : 1.8;
+  state.reloading = true; state.reloadTimer = state.reloadTotal = WEAPONS[w.id].scope ? 2.8 : RELOAD_ANIM[w.id] ? (WEAPONS[w.id].slot === 'pistol' ? 2.1 : 2.4) : 1.8;
   setScoped(false); updateHUD();
 }
 function finishReload(){
   const w = gunState(); state.reloading = false;
   if (!w) return;
   const n = Math.min(WEAPONS[w.id].mag - w.ammo, w.reserve);
-  w.ammo += n; w.reserve = state.mode === 'classic' ? WEAPONS[w.id].reserve : w.reserve - n; updateHUD();   // в классическом бою магазины бесконечные
+  w.ammo += n; w.reserve = infMags() ? WEAPONS[w.id].reserve : w.reserve - n; updateHUD();   // в классическом бою магазины бесконечные
 }
 const ZOOM_FOV = [0, 30, 12];   // без прицела, первое и второе приближение
 function setScoped(level){
@@ -4264,10 +4618,18 @@ function updatePlayer(dt){
   const speed = player.speed * (crouching ? .45 : 1) * (state.scoped ? .55 : 1) * (state.currentSlot === 'knife' ? 1.15 : 1);
   let dx = (-Math.sin(player.yaw)*f + Math.cos(player.yaw)*s) * speed * dt;
   let dz = (-Math.cos(player.yaw)*f - Math.sin(player.yaw)*s) * speed * dt;
-  const hopping = isBhop() && !!bsp?.bhop;
+  let hopping = isBhop() && !!bsp?.bhop;
   if (hopping) {   // держишь прыжок — прыгаешь сразу, как коснулся земли
     player.moving = len > .15; if (state.jumpHeld || keys.Space) jump();
     [dx, dz] = bhopStep(dx, dz, len > .15, dt);
+  } else if (!isBhop() && settings.autoHop !== 'off' && player.hop && !bomb.pAct) {
+    // в остальных режимах так же: держишь прыжок — прыгаешь снова сам, а в воздухе скорость набирается стрейфом.
+    // Пока стоишь или идёшь по земле без прыжка, движение обычное
+    const held = state.jumpHeld || keys.Space;
+    if (held) jump();
+    hopping = (held || !player.onGround) && dt > 0;
+    if (hopping) [dx, dz] = bhopStep(dx, dz, len > .15, dt);
+    else if (dt > 0) player.hop.v = [dx/dt, dz/dt];   // запоминаем скорость на земле: с неё начнётся прыжок
   }
   const p = player.pos, wasGround = player.onGround, fall = player.vy;
   player.moving = len > .15;
@@ -4360,6 +4722,43 @@ function inspectPose(t, base){
   const a = keys[i-1], b = keys[i], k = smooth((t-a[0])/(b[0]-a[0]));
   return a.map((v,j) => v + (b[j]-v)*k);
 }
+// значения между ключевыми кадрами: [[время, [x,y,z]], ...] со сглаживанием
+function rkey(u, ks){
+  if (u <= ks[0][0]) return ks[0][1].slice();
+  for (let i = 1; i < ks.length; i++) {
+    const [t1, v1] = ks[i], [t0, v0] = ks[i-1];
+    if (u <= t1) { const k = smooth((u - t0)/(t1 - t0 || 1)); return v0.map((a, j) => a + (v1[j] - a)*k); }
+  }
+  return ks[ks.length-1][1].slice();
+}
+function reloadAnim(m, R, u, rot){
+  const ud = m.group.userData, hand = ud.lhand, mag = ud.mag, hold = ud.charge || ud.slide;
+  if (u < 0) {   // не перезаряжаемся: всё на местах
+    if (ud.rl) { hand.position.set(0, 0, 0); if (mag) { mag.position.set(0, 0, 0); mag.visible = true; } if (hold) hold.position.z = 0; ud.rl = false; }
+    return rot;
+  }
+  ud.rl = true;
+  const r = (a, b) => smooth(Math.max(0, Math.min(1, (u - a)/(b - a))));
+  const back = x => { x = Math.max(0, Math.min(1, x)) - 1; return 1 + 2.2*x*x*x + 1.2*x*x; };   // подъём с лёгким перелётом
+  const pulse = (c, w) => { const x = (u - c)/w; return Math.abs(x) < 1 ? Math.cos(x*Math.PI/2)**2 : 0; };   // короткий толчок вокруг момента c
+  const [gx, gy, gz] = R.grab, [vx, vy, vz] = R.out, [dx, dy, dz] = R.drop, [cx, cy, cz] = R.ch, tr = R.travel;
+  const out = [gx+vx, gy+vy, gz+vz], low = [out[0]+dx, out[1]+dy, out[2]+dz];
+  const H = rkey(u, [[0,[0,0,0]], [.12,[0,0,0]], [.24,[gx,gy,gz]], [.34,out], [.42,low], [.50,low], [.64,[gx,gy,gz]], [.68,[gx,gy,gz]],
+                     [.78,[cx,cy,cz]], [.82,[cx,cy,cz]], [.88,[cx,cy,cz+tr]], [.90,[cx,cy,cz+tr]], [.94,[cx,cy,cz]], [1,[0,0,0]]]);
+  hand.position.set(H[0], H[1], H[2]);
+  if (mag) {   // старый магазин падает вниз и пропадает, новый приходит в руке снизу и вставляется
+    let M;
+    if (u < .34) M = rkey(u, [[0,[0,0,0]], [.24,[0,0,0]], [.34,[vx,vy,vz]]]);
+    else if (u < .48) { const t = (u - .34)*(state.reloadTotal || 2); M = [vx, vy - 4.9*t*t, vz + .04*t]; }
+    else M = rkey(u, [[.48,low], [.50,low], [.64,[0,0,0]]]);
+    mag.position.set(M[0], M[1], M[2]); mag.visible = u < .46 || u >= .48;
+  }
+  if (hold) hold.position.z = rkey(u, [[0,[0]], [.8,[0]], [.88,[tr]], [.90,[tr]], [.94,[0]], [1,[0]]])[0];
+  const tilt = back(Math.min(1, u/.16)) - r(.6, .78), rack = r(.7, .78) - r(.92, 1), p = m.group.position;
+  const thump = pulse(.655, .05), slap = pulse(.915, .05), sway = Math.sin(u*Math.PI*2)*tilt;   // толчок при вставке магазина, отдача при передёргивании, плавное покачивание
+  p.x += R.pos[0]*tilt + .008*sway; p.y += R.pos[1]*tilt - .02*thump + .004*sway; p.z += R.pos[2]*tilt + .03*thump - .035*slap;
+  return { x:rot.x + R.rot[0]*tilt - .07*thump - .05*slap, y:rot.y + R.rot[1]*tilt + .02*sway, z:rot.z + R.rot[2]*tilt + R.rack*rack };
+}
 function updateWeapon(dt){
   state.cooldown = Math.max(0, state.cooldown - dt);
   state.swapAnim = Math.max(0, state.swapAnim - dt);
@@ -4367,7 +4766,7 @@ function updateWeapon(dt){
   if (state.reloading) {
     const was = 1 - state.reloadTimer/state.reloadTotal; state.reloadTimer -= dt;
     const now = 1 - state.reloadTimer/state.reloadTotal;
-    for (const [at, name] of [[.1,'magout'], [.55,'magin'], [.82,'rack']]) if (was < at && now >= at) SFX.play(gunState()?.id === 'scout' ? { magout:'scoutout', magin:'scoutclip' }[name] || name : name);
+    for (const [at, name] of (RELOAD_ANIM[gunState()?.id] ? (WEAPONS[gunState().id].scope ? [[.26,'magout'], [.62,'magin']] : [[.26,'magout'], [.62,'magin'], [.84,'rack']]) : [[.1,'magout'], [.55,'magin'], [.82,'rack']])) if (was < at && now >= at) SFX.play(gunState()?.id === 'scout' ? { magout:'scoutout', magin:'scoutclip' }[name] || name : name);
     if (state.reloadTimer <= 0) finishReload();
   }
   if (state.bolt) {
@@ -4395,7 +4794,7 @@ function updateWeapon(dt){
   }
   m.group.position.set(
     m.basePos.x + Math.sin(state.bob)*.008,
-    m.basePos.y + Math.abs(Math.cos(state.bob))*.008 - state.swapAnim - (state.reloading ? .14 : 0),
+    m.basePos.y + Math.abs(Math.cos(state.bob))*.008 - state.swapAnim - (state.reloading && !(m.group.userData.lhand && RELOAD_ANIM[gunState()?.id]) ? .14 : 0),
     m.basePos.z + state.kick*.06);
   m.baseRot ??= { x:m.group.rotation.x, y:m.group.rotation.y, z:m.group.rotation.z };
   let rot = m.baseRot;
@@ -4414,6 +4813,8 @@ function updateWeapon(dt){
     rot = { x:rot.x + .05*tilt, y:rot.y + .07*tilt, z:rot.z + .3*tilt };
   }
   poseBolt(m.group, lift, back, reach);
+  const RA = m.group.userData.lhand && RELOAD_ANIM[gunState()?.id];
+  if (RA) rot = reloadAnim(m, RA, state.reloading ? 1 - state.reloadTimer/state.reloadTotal : -1, rot);
   const drum = m.group.userData.drum, held = drum && gunState();
   if (held) {   // барабан проворачивается после выстрела и крутится при перезарядке
     const turn = (cfg.mag - held.ammo)*Math.PI/3 + (state.reloading ? (1 - state.reloadTimer/state.reloadTotal)*Math.PI*6 : 0);
@@ -4972,7 +5373,7 @@ function bhopStep(dx, dz, moving, dt){
     const cap = Math.min(wish, 30/UNIT), add = cap - (v[0]*ux + v[1]*uz);   // потолок 30 ед/с по направлению желания, как в Source
     if (add > 0) { const a = Math.min(add, 12*wish*dt); v[0] += ux*a; v[1] += uz*a; }
   }
-  const sp = Math.hypot(v[0], v[1]), top = 22; if (sp > top) { v[0] *= top/sp; v[1] *= top/sp; }
+  const sp = Math.hypot(v[0], v[1]), top = isBhop() ? 22 : player.speed*1.8; if (sp > top) { v[0] *= top/sp; v[1] *= top/sp; }
   hop.want = Math.hypot(v[0], v[1])*dt;
   return [v[0]*dt, v[1]*dt];
 }
@@ -4980,6 +5381,7 @@ function bhopAfter(dt){
   const hop = player.hop, p = player.pos, gx = p.x - hop.at.x, gz = p.z - hop.at.z, gone = Math.hypot(gx, gz);
   if (hop.want > .01 && gone < hop.want*.9 && hop.v) { hop.v[0] = gx/dt; hop.v[1] = gz/dt; }   // стена гасит скорость
   hop.want = 0; hop.speed += (gone/dt*UNIT - hop.speed)*Math.min(1, dt*8);
+  if (!bsp?.bhop) return;   // дальше — телепорты и блоки, они только на бхоп-карте
   const wide = 16/UNIT, tall = 72/UNIT;
   const zone = bsp.bhop.zones.find(z => p.x+wide > z.min.x && p.x-wide < z.max.x && p.z+wide > z.min.z && p.z-wide < z.max.z && p.y < z.max.y+.03 && p.y+tall > z.min.y);
   if (zone) return bhopWarp(zone.to);
@@ -5108,7 +5510,7 @@ function toggleDance(kind = 'rock'){
   }
   if (!isAdmin || !state.inGame || !state.alive || state.spec || !player.onGround) return;
   releaseAll(); setScoped(false); state.inspect = null;
-  const model = buildSoldier(state.team, agentId(settings.agent)), held = state.currentSlot === 'grenade' ? 'nade' : state.currentSlot;
+  const model = buildSoldierProc(state.team, agentId(settings.agent)), held = state.currentSlot === 'grenade' ? 'nade' : state.currentSlot;
   setBotPose(model, state.team, held, state.weapons[held]?.id);
   model.group.position.copy(player.pos); model.group.rotation.y = player.yaw; world.add(model.group);
   player.body = model; player.dance = 0; player.danceBack = { yaw:player.yaw, pitch:player.pitch };
@@ -5143,7 +5545,9 @@ function danceCamera(){
   camera.rotation.set(player.pitch, player.yaw, 0);
 }
 // ===== БОМБА C4 (классика, не в сети): террористы ставят, спецназ разминирует =====
-const BOMB = { fuse:40, plant:3.2, defuse:10, radius:22 };
+const BOMB = { fuse:40, plant:3.2, defuse:10, defuseKit:5, radius:22 };
+// набор сапёра: с ним разминируют за 5 секунд, без него за 10; у ботов набор есть примерно у половины
+const defuseTime = who => (who === playerActor ? state.kit : who && (who.kit ??= Math.random() < .5)) ? BOMB.defuseKit : BOMB.defuse;
 const bomb = { held:false, phase:'off', carrier:null, pos:null, sites:[], site:null, pAct:null, defuser:null, dprog:0, dFrame:0, chaser:null, beep:0, mesh:null, led:null, hint:null };
 let bombRig = null, bombView = null, bombHeld = false, bombFrame = 0, bombData = null, bombTried = false;
 const bombOn = () => ['classic', 'comp', 'wingman'].includes(state.mode) && !net.match;
@@ -5404,7 +5808,7 @@ function bombTimeout(){
 // правила окончания раунда; true — обработано бомбой
 // ---- камера на бомбу: когда бомбу поставили, а ты уже убит, или когда не осталось живых напарников ----
 function bombCamStart(){
-  if (!state.inGame || state.alive || state.mode === 'dm' || !bomb.pos || net.match) return;
+  if (!state.inGame || state.alive || isDM() || !bomb.pos || net.match) return;
   if (!state.spec) { state.spec = { target:null, view:'eyes', wait:null, model:null, label:'' }; $('gameHUD').classList.add('spectating'); releaseAll(); }
   const s = state.spec; hideSpecModel();
   if (s.target?.alive) s.target.group.visible = true;
@@ -5433,7 +5837,7 @@ function bombStep(dt){
     const q = posOf(bomb.carrier).clone(); bomb.pos = q; bomb.phase = 'dropped'; bomb.carrier = null; bomb.chaser = null; bombShow(q);
   }
   if (bomb.phase === 'dropped') {
-    for (const a of [playerActor, ...state.bots]) if (isAlive(a) && teamOf(a) === 'T' && bombNear(posOf(a), bomb.pos, 1.3)) {
+    for (const a of [playerActor, ...state.bots]) if (isAlive(a) && teamOf(a) === 'T' && !(a.isPlayer && performance.now() < (bomb.noPick || 0)) && bombNear(posOf(a), bomb.pos, 1.3)) {
       bomb.carrier = a; bomb.phase = 'carried'; bomb.mesh.visible = false;
       if (a.isPlayer) showBigMsg('ТЫ ПОДОБРАЛ БОМБУ', 1.5);
       break;
@@ -5448,7 +5852,7 @@ function bombStep(dt){
       if (bomb.led) { bomb.led.visible = true; setTimeout(() => { if (bomb.led) bomb.led.visible = false; }, 90); }
     }
     if (bomb.defuser && (!bomb.defuser.alive || bombFrame - bomb.dFrame > 4)) { bomb.defuser = null; bomb.dprog = 0; }
-    if (bomb.defuser) { bomb.dprog += dt; if (bomb.dprog >= BOMB.defuse) bombDefused(); }
+    if (bomb.defuser) { bomb.dprog += dt; if (bomb.dprog >= defuseTime(bomb.defuser)) bombDefused(); }
   }
   bombUi();
 }
@@ -5459,13 +5863,15 @@ function bombPlayer(dt){
     else if (bomb.phase === 'planted' && state.team === 'CT' && bombNear(P, bomb.pos, 1.8)) kind = 'defuse';
   }
   bomb.hint = kind;
-  if (kind && (keys.KeyE || bombHeld || (bomb.held && state.fireHeld)) && playing()) {
+  // закладка — только с бомбой в руках и кнопкой огня (достань её слотом бомбы); разминирование — кнопкой «Разминировать» / E
+  const press = kind === 'plant' ? bomb.held && state.fireHeld : keys.KeyE || bombHeld;
+  if (kind && press && playing()) {
     const a = bomb.pAct;
     if (!a || a.kind !== kind || Math.hypot(P.x-a.x, P.z-a.z) > .4) bomb.pAct = { kind, p:0, x:P.x, z:P.z };
     else {
       a.p += dt;
       if (kind === 'plant' && a.p >= BOMB.plant) bombPlant(P.clone(), playerActor);
-      else if (kind === 'defuse' && a.p >= BOMB.defuse) bombDefused();
+      else if (kind === 'defuse' && a.p >= defuseTime(playerActor)) bombDefused();
     }
   } else bomb.pAct = null;
 }
@@ -5533,8 +5939,9 @@ function bombUi(){
     if (bomb.phase === 'carried') txt = bomb.carrier === playerActor ? `У тебя бомба • точка ${bomb.site.n}` : t === 'T' ? 'Бомба у напарника' : '';
     else if (bomb.phase === 'dropped') txt = t === 'T' ? 'Бомба упала — подбери!' : 'Бомба упала';
     else if (bomb.phase === 'planted') txt = t === 'CT' ? `Бомба на точке ${bomb.site.n} — разминируй!` : `Охраняй бомбу • точка ${bomb.site.n}`;
-    if (bomb.hint === 'plant') btn = 'Поставить'; else if (bomb.hint === 'defuse') btn = 'Разминировать';
-    if (bomb.pAct) bar = bomb.pAct.p / (bomb.pAct.kind === 'plant' ? BOMB.plant : BOMB.defuse);
+    if (bomb.hint === 'plant') txt = bomb.held ? `Зажми огонь — ставишь бомбу • точка ${bomb.site.n}` : `Точка ${bomb.site.n}: достань бомбу и зажми огонь`;
+    else if (bomb.hint === 'defuse') btn = 'Разминировать';
+    if (bomb.pAct) bar = bomb.pAct.p / (bomb.pAct.kind === 'plant' ? BOMB.plant : defuseTime(playerActor));
     else if (bomb.defuser && state.team === 'T') bar = 0;
   }
   const key = txt + '|' + btn + '|' + Math.round(bar*50);
@@ -5551,6 +5958,8 @@ function bombUi(){
 const SNOW_UNTIL = Date.UTC(2027, 0, 20);   // акция идёт до 20 января; потом карточка режима пропадает
 const snowOpen = () => Date.now() < SNOW_UNTIL;
 const isSnow = () => state.mode === 'snow';
+const isDM = () => state.mode === 'dm' || state.mode === 'train';   // без раундов: смерть — возрождение через пару секунд
+const infMags = () => state.mode === 'classic' || state.mode === 'train';   // магазины бесконечные
 const SNOW_DMG = { body:34, head:68 };
 const nadeCnt = k => k === 'snow' ? '∞' : (state.nades[k] || 0);
 const SNOW_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="28" viewBox="0 0 40 28"><circle cx="20" cy="14" r="11" fill="#eaf6ff" stroke="#fff" stroke-width="1.5"/><circle cx="16" cy="11" r="3" fill="#fff"/></svg>');
@@ -5741,8 +6150,9 @@ const agentId = key => AGENTS[key] ? key : 'default';
 // превью агента для магазина и инвентаря: рисуем той же 3D-моделью, что и в лобби
 const agentShots = {};
 function agentPreview(key){
+  const mk = AGENTS[key]?.mdl; if (mk && !playerData[mk]?.ready) { loadPlayer(mk); return Object.assign(document.createElement('canvas'), { width:260, height:320 }); }   // модель ещё грузится — пустая карточка, без запоминания
   if (!agentShots[key]) {
-    const stage = lobbyStage(), f = buildFighter({ agent:key, gun:'ak47', skin:0 }, 'CT');
+    const stage = lobbyStage(), f = buildFighter({ agent:key, gun:'ak47', skin:0 }, 'CT', key);
     f.root.rotation.y = Math.PI + .25;
     const show = new THREE.Scene(); show.background = new THREE.Color(0x1d2938);
     show.add(new THREE.HemisphereLight(0xfff0dd, 0x40414c, 1.9)); const sun = new THREE.DirectionalLight(0xffe6c0, 2); sun.position.set(2,3,3); show.add(sun, f.root);
@@ -5758,8 +6168,9 @@ function agentPreview(key){
 // боец в лобби: ноги, верх корпуса (дышит и покачивается), голова и руки с оружием двигаются отдельно
 const LOBBY_GUNS = ['ak47','m4a4','m4a1','awp','scout','deagle','revolver','usp','glock','knife_default'];
 const lobbyGunName = id => id === 'knife_default' ? 'Нож' : WEAPONS[id].name;
-function lobbyArms(g, M, hands){
+function lobbyArms(g, M, hands, rightOnly){
   [[[.23,.01,0], [.35,-.25,-.02]], [[-.23,.01,0], [-.34,-.25,.07]]].forEach(([shoulder, elbow], i) => {
+    if (rightOnly && i) return;
     limb(g, M.uniform, [shoulder, elbow], .078, .058); limb(g, M.uniform, [elbow, hands[i]], .056, .034);
     if (i && hands.loose) ball(g, M.glove, .05, hands[i][0], hands[i][1], -hands[i][2]);
   });
@@ -5784,16 +6195,78 @@ function lobbyGloveMats(id){
 function lobbyHands(gun, id, glove){
   const mats = lobbyGloveMats(glove), k = 1.3;
   const dress = o => { if (o.isMesh) { const part = Object.keys(mats).find(p => handMats[p] === o.material); if (part) o.material = mats[part]; } o.children.forEach(dress); };
-  return (HANDS[id] || HANDS.ak47).slice(0,2).map(([make, f, y]) => {
-    const hand = new THREE.Group(); make(hand, f, y);
+  const groups = [];
+  const res = (HANDS[id] || HANDS.ak47).slice(0,2).map(([make, f, y]) => {
+    const hand = new THREE.Group(); make(hand, f, y); groups.push(hand);
     const { pivot } = hand.userData.arms[0]; hand.remove(pivot);   // рукав рисуем сами, от плеча
     dress(hand);
     hand.scale.set(k,k,k); hand.position.set(0, y*(1-k), -f*(1-k)); gun.add(hand);
     return pivot.position.clone().multiplyScalar(k).add(hand.position);
   });
+  res.groups = groups; return res;
 }
-function buildFighter(look, team){
-  const agent = agentId(look.agent), model = buildSoldier(team, agent), id = WEAPONS[look.gun] || look.gun === 'knife_default' ? look.gun : 'ak47';
+
+// ----- перезарядка бойца в лобби: левая рука тянется к магазину, выбрасывает его, берёт новый из подсумка, вставляет и передёргивает затвор -----
+const RELOAD_TIME = 2.1;
+function armIK(shoulder, wrist, L1, L2, pole){   // локоть для двух костей длиной L1 и L2
+  const d = wrist.clone().sub(shoulder), dist = Math.max(.05, Math.min(d.length(), L1 + L2 - .004)), dir = d.normalize();
+  const a = (L1*L1 - L2*L2 + dist*dist)/(2*dist), h = Math.sqrt(Math.max(0, L1*L1 - a*a));
+  const pv = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+  return shoulder.clone().add(dir.clone().multiplyScalar(a)).add(pv.multiplyScalar(h));
+}
+function makeReload(gun, id, hand, wrist, holder, M){
+  const [, f1, y1] = HANDS[id][0], [, f2, y2] = HANDS[id][1], pistol = WEAPONS[id].slot === 'pistol';
+  const G = new THREE.Vector3(0, y2, -f2);
+  // настоящий магазин винтовки: детали ниже ствола между рукоятью и цевьём
+  const lo = pistol ? f1 - .05 : Math.min(f1, f2) + .06, hi = pistol ? f1 + .05 : Math.max(f1, f2) - .04, box = new THREE.Box3(), found = [];
+  if (!pistol) for (const m of gun.children.filter(o => o.isMesh)) {
+    m.geometry.computeBoundingBox(); m.updateMatrix();
+    const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrix), cz = -(b.min.z + b.max.z)/2;
+    if (b.max.y < -.03 && b.min.y < -.1 && b.max.y - b.min.y >= .08 && cz >= lo && cz <= hi) { found.push(m); box.union(b); }
+  }
+  const gen = !found.length, C = gen ? new THREE.Vector3(0, y1 - .09, -f1) : box.getCenter(new THREE.Vector3());
+  const magG = new THREE.Group(), inner = new THREE.Group(); magG.position.copy(C); inner.position.copy(C).negate(); magG.add(inner);
+  if (gen) magG.add(new THREE.Mesh(new THREE.BoxGeometry(.034,.1,.056), std(0x1d1e22,.5,.4)));
+  else for (const m of found) inner.add(m);
+  gun.add(magG);
+  const pouch = new THREE.Vector3(-.1,-.15,-.17).applyMatrix4(gun.matrix.clone().invert());   // подсумок на груди
+  const Hc = new THREE.Vector3(.03,.03,-(f1 + .12));   // рукоятка затвора
+  // левая рука: плечо, предплечье, локоть
+  const upper = new THREE.Mesh(new THREE.CylinderGeometry(.056,.07,1,12), M.uniform), fore = new THREE.Mesh(new THREE.CylinderGeometry(.036,.052,1,12), M.uniform);
+  const elbow = new THREE.Mesh(new THREE.SphereGeometry(.058,12,9), M.uniform); holder.add(upper, fore, elbow);
+  return { gun, hand, wrist, rest:hand.position.clone(), magG, gen, G, C, D:C.clone().sub(G), Dp:pouch.sub(G), Dc:Hc.sub(G),
+    shoulder:new THREE.Vector3(-.23,.01,0), pole:new THREE.Vector3(-.55,-1,.35).normalize(), arm:{ upper, fore, elbow }, t:-1 };
+}
+const ZERO3 = new THREE.Vector3();
+function reloadApply(f, u){
+  const R = f.rl, sm = x => { x = Math.max(0, Math.min(1, x)); return x*x*(3 - 2*x); }, mix = (a, b, x) => a.clone().lerp(b, sm(x));
+  const seg = (a, b) => (u - a)/(b - a), V = (x,y,z) => new THREE.Vector3(x,y,z);
+  const KD = R.D, KDown = KD.clone().add(V(0,-.17,0)), KP = R.Dp, KBelow = KD.clone().add(V(0,-.15,0)), KC = R.Dc, KB = KC.clone().add(V(0,0,.09));
+  let H, mag = V(0,0,0), spin = 0, shown = true;
+  if (u < .09) H = mix(ZERO3, KD, seg(0,.09));
+  else if (u < .17) { H = mix(KD, KDown, seg(.09,.17)); mag.copy(H).sub(KD); }
+  else if (u < .30) { const k = seg(.17,.30); H = mix(KDown, KP, k); mag.set(0, -.17 - 1.2*k*k, .05*k); spin = k*2.2; shown = k < 1; }
+  else if (u < .36) { H = KP.clone(); mag.copy(H).sub(KD); }
+  else if (u < .52) { H = mix(KP, KBelow, seg(.36,.52)); mag.copy(H).sub(KD); }
+  else if (u < .62) { H = mix(KBelow, KD, seg(.52,.62)); mag.copy(H).sub(KD); }
+  else if (u < .70) H = KD.clone();
+  else if (u < .80) H = mix(KD, KC, seg(.70,.80));
+  else if (u < .86) H = mix(KC, KB, seg(.80,.86));
+  else if (u < .90) H = KB.clone();
+  else if (u < .94) H = mix(KB, KC, seg(.90,.94));
+  else H = mix(KC, ZERO3, seg(.94,1));
+  R.hand.position.copy(R.rest).add(H);
+  R.magG.position.copy(R.C).add(mag); R.magG.rotation.x = spin;
+  R.magG.visible = R.gen ? ((u >= .09 && u < .30 && shown) || (u >= .30 && u < .70)) : shown;
+  const wrist = R.wrist.clone().add(H).applyMatrix4(R.gun.matrix), elbow = armIK(R.shoulder, wrist, .3, .34, R.pole);
+  placeBone(R.arm.upper, R.shoulder, elbow); placeBone(R.arm.fore, elbow, wrist); R.arm.elbow.position.copy(elbow);
+  const s = Math.sin(Math.PI*u);   // оружие чуть заваливается и поднимается, пока идёт перезарядка
+  f.tilt.x = -.07*s; f.tilt.y = .1*s; f.tilt.z = .24*s;
+}
+function buildFighter(look, team, seed = ''){
+  const mk = mdlPlayerKey(team, agentId(look.agent), seed);
+  if (mk && playerData[mk]?.ready) return mdlFighter(look, team, agentId(look.agent), mk);
+  const agent = agentId(look.agent), model = buildSoldierProc(team, agent), id = WEAPONS[look.gun] || look.gun === 'knife_default' ? look.gun : 'ak47';
   const root = new THREE.Group(), upper = new THREE.Group(), torso = model.group.children[0];
   upper.position.y = .92;
   for (const part of [torso, model.head, model.aim]) { part.position.y -= .92; upper.add(part); }
@@ -5818,19 +6291,26 @@ function buildFighter(look, team){
   gun.rotation.order = 'YXZ'; if (knife) gun.rotation.set(.85, .45, 0); else gun.rotation.set(pistol ? -.22 : -.42, pistol ? 1.05 : 1.3, 0);   // нож клинком вверх и вперёд gun.scale.set(size,size,size); gun.updateMatrix();
   const grip = (HANDS[id] || HANDS.ak47)[0], at = new THREE.Vector3(0, grip[2], -grip[1]).applyMatrix4(gun.matrix);
   gun.position.set(knife ? .12 : pistol ? .05 : .15, knife ? -.08 : pistol ? -.18 : -.25, knife ? -.34 : pistol ? -.36 : -.27).sub(at); gun.updateMatrix();
-  const hands = lobbyHands(gun, id, look.glove).map(v => { v.applyMatrix4(gun.matrix); return [v.x, v.y, -v.z]; });
+  const lh = lobbyHands(gun, id, look.glove), locals = lh.map(v => v.clone());
+  const hands = lh.map(v => { v.applyMatrix4(gun.matrix); return [v.x, v.y, -v.z]; });
   if (hands.length < 2) { hands.push([-.27,-.34,.1]); hands.loose = true; }   // со вторым оружием руки нет: левая висит вдоль тела
   const holder = new THREE.Group(); holder.add(gun);
-  holder.add(baked(`lobby:${agent}:${team}:${id}:${look.knife}:${look.glove}`, g => lobbyArms(g, botMats(team, agent), hands)));
+  const canReload = false;   // перезарядки бойца в лобби нет (убрана по просьбе владельца; код makeReload оставлен)
+  holder.add(baked(`lobby:${agent}:${team}:${id}:${look.knife}:${look.glove}:${canReload ? 'r' : 'a'}`, g => lobbyArms(g, botMats(team, agent), hands, canReload)));
+  const rl = canReload ? makeReload(gun, id, lh.groups[1], locals[1], holder, botMats(team, agent)) : null;
   model.aim.add(holder);
-  return { root, upper, head:model.head, aim:model.aim, headY:model.head.position.y, aimY:model.aim.position.y,
-    t:Math.random()*20, look:{ yaw:0, pitch:0 }, next:0, check:6 + Math.random()*6, lift:0, enter:0 };
+  const f = { root, upper, head:model.head, aim:model.aim, headY:model.head.position.y, aimY:model.aim.position.y, rl, tilt:{ x:0, y:0, z:0 },
+    t:Math.random()*20, look:{ yaw:0, pitch:0 }, next:0, check:(rl ? 2.5 : 6) + Math.random()*5, lift:0, enter:0 };
+  if (rl) reloadApply(f, 0);
+  return f;
 }
 function animateFighter(f, dt){
+  if (f.mdl) return mdlFighterStep(f, dt);
   f.t += dt; f.enter = Math.min(1, f.enter + dt*2.2);
   const t = f.t, k = 1 - Math.exp(-dt*3.2), breath = Math.sin(t*1.8);
   // время от времени осматривает оружие
-  if ((f.check -= dt) <= 0) { f.lift = 2.8; f.check = 9 + Math.random()*8; }
+  if ((f.check -= dt) <= 0) { if (f.rl && Math.random() < .7) f.rl.t = 0; else f.lift = 2.8; f.check = 7 + Math.random()*7; }
+  if (f.rl && f.rl.t >= 0) { f.rl.t += dt; const u = f.rl.t/RELOAD_TIME; if (u >= 1) { f.rl.t = -1; reloadApply(f, 0); f.tilt.x = f.tilt.y = f.tilt.z = 0; } else reloadApply(f, u); }
   f.lift = Math.max(0, f.lift - dt);
   const e = f.lift > 0 ? Math.sin(Math.PI*(1 - f.lift/2.8)) : 0;
   if ((f.next -= dt) <= 0) {   // смотрит по сторонам
@@ -5843,7 +6323,7 @@ function animateFighter(f, dt){
   f.upper.position.y = .92 + breath*.004;
   f.upper.rotation.z = Math.sin(t*.52)*.028; f.upper.rotation.y = Math.sin(t*.33)*.09; f.upper.rotation.x = Math.sin(t*.9)*.008;
   f.aim.position.y = f.aimY + Math.sin(t*1.8 - .6)*.007 + e*.07;
-  f.aim.rotation.set(e*.17 + Math.sin(t*.7)*.015, e*.12, e*-.1);
+  f.aim.rotation.set(e*.17 + Math.sin(t*.7)*.015 + f.tilt.x, e*.12 + f.tilt.y, e*-.1 + f.tilt.z);
   f.root.position.y = (1 - f.enter)**2*-.5; f.root.scale.setScalar(.85 + .15*(1 - (1 - f.enter)**3));
 }
 // улица за спинами бойцов
@@ -5898,10 +6378,10 @@ function syncLobby(stage){
   stage.list = people.slice(0, SLOTS.length);
   const alive = new Set();
   stage.list.forEach((p,i) => {
-    const key = [p.id, p.team, p.look.agent, p.look.gun, p.look.skin, p.look.glove, p.look.knife].join(':'); alive.add(key);
+    const key = [p.id, p.team, p.look.agent, p.look.gun, p.look.skin, p.look.glove, p.look.knife, mdlReadyTag(p)].join(':'); alive.add(key);
     let f = stage.fighters.get(key);
     if (!f) {
-      f = buildFighter(p.look, p.team);
+      f = buildFighter(p.look, p.team, p.id);
       const shade = new THREE.Mesh(new THREE.PlaneGeometry(1.2,.75), stage.shadow); shade.rotation.x = -Math.PI/2;
       f.base = new THREE.Group(); shade.position.y = .012; f.base.add(shade, f.root); stage.scene.add(f.base); stage.fighters.set(key, f);
       animateFighter(f, 0);
@@ -5988,7 +6468,7 @@ const BOT_NICKS = ['Shadow','Бобр','Frost','Пельмень','zxc_Nikita','
 function newRoster(){
   if (isBhop()) return [];   // на бхопе ботов нет
   const names = [...BOT_NICKS].sort(() => Math.random() - .5), mine = rankIndex(rankData().rating);
-  const teams = state.mode === 'dm' ? Array.from({ length:9 }, (_,i) => i%2 ? 'CT' : 'T')
+  const teams = isDM() ? Array.from({ length:state.mode === 'train' ? 5 : 9 }, (_,i) => i%2 ? 'CT' : 'T')
     : [...Array(modeInfo().size-1).fill(state.team), ...Array(modeInfo().size).fill(state.enemyTeam)];
   return teams.map((team,i) => ({ team, name:names[i], kills:0, deaths:0, money:ECO.start, primary:null, pistol:null, nade:0,
     rank:Math.max(0, Math.min(RANKS.length-1, mine + Math.floor(Math.random()*4) - 1)) }));
@@ -5996,10 +6476,10 @@ function newRoster(){
 
 // ===== ДЕНЬГИ И ЗАКУП (только соревновательный) =====
 const ECO = { start:800, max:16000, win:3250, loss:1900, buyTime:20 };
-const PRICES = { m4a4:2900, m4a1:2900, ak47:2700, scout:1700, awp:4750, deagle:700, revolver:600, usp:200, glock:200, he:300, flash:200, smoke:300, molotov:400, decoy:50 };
+const PRICES = { kit:400, m4a4:2900, m4a1:2900, ak47:2700, scout:1700, awp:4750, deagle:700, revolver:600, usp:200, glock:200, he:300, flash:200, smoke:300, molotov:400, decoy:50 };
 const killReward = weapon => weapon === 'awp' ? 100 : 300;
 // size — игроков в команде, win/max — раунды, maps — на каких картах идёт режим (остальные — на любой)
-const MODE_INFO = { dm:{ size:5 }, classic:{ size:5, win:5, max:8 }, comp:{ size:5, win:9, max:16, eco:true },
+const MODE_INFO = { dm:{ size:5 }, train:{ size:5 }, classic:{ size:5, win:5, max:8 }, comp:{ size:5, win:9, max:16, eco:true },
   wingman:{ size:2, win:9, max:16, eco:true, maps:['dust2','inferno'] }, duel:{ size:2, win:8, max:15, maps:['awp'] },
   bhop:{ size:8, maps:['bhop'] }, snow:{ size:5, win:5, max:8, maps:['snow'] } };
 const modeInfo = () => MODE_INFO[state.mode] || MODE_INFO.classic;
@@ -6020,7 +6500,7 @@ const BUY_RADIUS = 13;   // покупать можно только возле 
 const inBuyZone = () => !state.buyOrigin || (Math.hypot(player.pos.x - state.buyOrigin.x, player.pos.z - state.buyOrigin.z) < BUY_RADIUS && Math.abs(player.pos.y - state.buyOrigin.y) < 3.5);
 // что остаётся у игрока на новый раунд: выжил — всё своё, погиб — только бесплатный пистолет
 function playerKit(){
-  if (state.round > 1 && state.alive) return { primary:state.weapons.primary?.id || null, pistol:state.weapons.pistol.id, nade:{ ...state.nades } };
+  if (state.round > 1 && state.alive) return { primary:state.weapons.primary?.id || null, pistol:state.weapons.pistol?.id || LOADOUTS[state.team].default.pistol, nade:{ ...state.nades } };
   return { primary:null, pistol:LOADOUTS[state.team].default.pistol, nade:0 };
 }
 function saveBotKits(){
@@ -6043,7 +6523,15 @@ function botBuy(r){
   if (!r.nade && Math.random() < .5) { const kind = botNadeKind(); if (pay(kind)) r.nade = kind; }
 }
 const nadeFull = id => (state.nades[id] || 0) >= NADES[id].max;
+function buyKit(){
+  if (!canBuyNow()) return 'time';
+  if (!inBuyZone()) return 'zone';
+  if (state.team !== 'CT' || state.kit) return 'owned';
+  if (state.money < PRICES.kit) return 'money';
+  state.money -= PRICES.kit; state.kit = true; SFX.play('buy'); updateHUD(); return 'ok';
+}
 function buy(id){
+  if (id === 'kit') return buyKit();
   const nade = NADES[id], slot = nade ? 'grenade' : WEAPONS[id].slot;
   if (!canBuyNow()) return 'time';
   if (!inBuyZone()) return 'zone';
@@ -6075,6 +6563,15 @@ function openBuyMenu(){
       row.appendChild(b);
     }
     body.appendChild(row);
+  }
+  if (state.team === 'CT') {
+    body.insertAdjacentHTML('beforeend', '<h3>Снаряжение</h3>');
+    const row = document.createElement('div'); row.className = 'items';
+    const b = document.createElement('button');
+    b.className = 'btn buy' + (state.kit ? ' active' : !open || state.money < PRICES.kit ? ' off' : '');
+    b.innerHTML = `<b>Набор сапёра</b><span>${state.kit ? 'куплено' : '$' + PRICES.kit}</span><small>разминирование 5 с вместо 10</small>`;
+    b.onclick = () => { if (buyKit() === 'ok') openBuyMenu(); else if (!state.kit) SFX.play('deny'); };
+    row.appendChild(b); body.appendChild(row);
   }
   body.insertAdjacentHTML('beforeend', `<p class="buy-note">Победа в раунде +$${ECO.win}, поражение +$${ECO.loss}, нож за килл $300. Максимум $${ECO.max}. Выжил — оружие остаётся.</p>`);
   openPanel('shop');
@@ -6124,7 +6621,7 @@ function renderProfile(){
 // ===== СЛЕЖКА ЗА ТИММЕЙТАМИ ПОСЛЕ СМЕРТИ =====
 const mates = () => state.bots.filter(b => b.alive && b.team === state.team);
 function startSpectate(){
-  if (!state.inGame || state.alive || state.mode === 'dm' || state.spec) return;
+  if (!state.inGame || state.alive || isDM() || state.spec) return;
   const list = mates(); if (!list.length) return;
   state.spec = { target:null, view:'eyes', wait:null, model:null, label:'' };
   $('gameHUD').classList.add('spectating'); releaseAll();
@@ -6201,7 +6698,7 @@ function updateSpectator(dt){
     if (!m.knife && !m.nade) updateArms(m.group);
   }
   const gun = b.guns[b.weapon];
-  const what = b.weapon === 'knife' ? 'Нож' : b.weapon === 'nade' ? NADES[b.nadeKind || 'he'].name : `${WEAPONS[gun.id].name} ${gun.ammo}/${gun.reserve}`;
+  const what = b.weapon === 'knife' ? 'Нож' : b.weapon === 'nade' ? NADES[b.nadeKind || 'he'].name : (gun ? `${WEAPONS[gun.id].name} ${gun.ammo}/${gun.reserve}` : '');
   const label = b.alive ? `${nameTag(b)}<small>❤ ${Math.ceil(b.health)} • 🛡 ${Math.ceil(b.armor)} • ${what}</small>` : `${nameTag(b)}<small>убит</small>`;
   if (label !== s.label) { s.label = label; $('specInfo').innerHTML = label; $('specView').textContent = s.view === 'eyes' ? 'Вид сзади' : 'От лица'; }
 }
@@ -6560,6 +7057,70 @@ function buyCase(id){
   if (!pay(c.cur, c.price)) return;
   loot[c.field]++; saveLoot(); SFX.play('ui'); $('caseWin').textContent = `${c.name} куплен. Открой сейчас или позже в инвентаре`; renderInventory();
 }
+// ===== ОТКРЫТИЕ КЕЙСА, как в CS: рулетка на весь экран с жёлтой линией, затем карточка выпавшего предмета =====
+let caseStageEl = null;
+function caseStage(){
+  if (caseStageEl) return caseStageEl;
+  const el = document.createElement('div'); el.id = 'caseStage'; el.hidden = true;
+  el.innerHTML = '<div class="cs-art"><canvas width="240" height="160"></canvas></div>'
+    + '<div class="cs-top"><b>Открыть контейнер</b><span class="cs-sub"></span><small>Контейнер можно открыть только один раз</small></div>'
+    + '<div class="cs-reel"><div class="cs-strip"></div><i class="cs-line"></i><u class="cs-mark up"></u><u class="cs-mark down"></u></div>'
+    + '<div class="cs-win" hidden><div class="cs-glow"></div><div class="cs-rar"></div><div class="cs-pic"></div><b class="cs-name"></b><span class="cs-tier"></span><p class="cs-note"></p></div>'
+    + '<div class="cs-bar"><span class="cs-key"></span><span class="cs-btns"><button class="cs-skip" type="button">Пропустить</button><button class="cs-more" type="button" hidden></button><button class="cs-close" type="button" disabled>Закрыть</button></span></div>';
+  document.body.appendChild(el); return caseStageEl = el;
+}
+function runCaseStage(id, c, won){
+  const el = caseStage(), $$ = q => el.querySelector(q), strip = $$('.cs-strip'), reel = $$('.cs-reel'), win = $$('.cs-win');
+  const closeBtn = $$('.cs-close'), skipBtn = $$('.cs-skip'), moreBtn = $$('.cs-more');
+  const art = $$('.cs-art canvas'); art.getContext('2d').clearRect(0, 0, 240, 160); drawCaseArt(art, id);
+  $$('.cs-sub').textContent = `Открыть Кейс «${c.name}»`;
+  $$('.cs-key').textContent = `Кейс «${c.name}» • осталось: ${loot[c.field]}`;
+  win.hidden = true; win.classList.remove('show'); reel.classList.remove('done'); strip.textContent = '';
+  closeBtn.disabled = true; skipBtn.hidden = false; moreBtn.hidden = true;
+  const WIN = 44, TOTAL = 52;
+  for (let i=0;i<TOTAL;i++) {   // соседи на ленте — по тем же шансам, что и у кейса
+    const it = i === WIN ? won : rollCase(id, Math.random, true), card = lootCard(it);
+    card.style.setProperty('--c', lootColor(it)); if (i === WIN) card.classList.add('prize'); strip.appendChild(card);
+  }
+  el.hidden = false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
+  strip.style.transform = 'translate3d(0,0,0)';
+  const cardW = strip.children[0].offsetWidth, STEP = strip.children[1].offsetLeft - strip.children[0].offsetLeft, centerX = reel.clientWidth/2;
+  const target = WIN*STEP + cardW/2 + (Math.random() - .5)*cardW*.8 - centerX;   // не всегда ровно по центру, как в CS
+  const DUR = 7200, t0 = performance.now() + 450;   // небольшая пауза перед стартом
+  let skip = false, done = false, lastIdx = -1, lastTick = 0;
+  skipBtn.onclick = () => { skip = true; };
+  const finish = () => {
+    if (done) return; done = true;
+    strip.style.transform = `translate3d(${-target}px,0,0)`; reel.classList.add('done'); skipBtn.hidden = true;
+    const tier = tierOf(won), col = lootColor(won); SFX.play(tier >= 3 ? 'upwin' : 'rankup');
+    $$('.cs-pic').textContent = ''; $$('.cs-pic').appendChild(lootCanvas(won));
+    $$('.cs-name').textContent = lootName(won); $$('.cs-name').style.color = col;
+    $$('.cs-tier').textContent = TIER_NAMES[tier] + (won.st ? ' • StatTrak™' : ''); $$('.cs-tier').style.color = col;
+    $$('.cs-note').textContent = `Из кейса «${c.name}» • уже в инвентаре`;
+    win.style.setProperty('--c', col); win.dataset.tier = tier;
+    setTimeout(() => { win.hidden = false; void win.offsetWidth; win.classList.add('show'); }, 900);
+    setTimeout(() => {
+      caseSpinning = false; closeBtn.disabled = false;
+      const left = LOOT.filter(it => c.tiers[tierOf(it)] && !loot.owned.includes(itemId(it))).length;
+      if (loot[c.field] > 0 && left) { moreBtn.hidden = false; moreBtn.textContent = `Открыть ещё (${loot[c.field]})`; }
+      $('caseWin').innerHTML = `Выпало: <b style="color:${col}">${lootName(won)}</b> — уже в инвентаре`;
+      renderCases(); renderInventory();
+    }, 1500);
+  };
+  const frame = now => {
+    if (done) return;
+    let t = skip ? 1 : Math.max(0, Math.min(1, (now - t0)/DUR));
+    const x = target*(1 - Math.pow(1 - t, 4));
+    strip.style.transform = `translate3d(${-x}px,0,0)`;
+    const idx = Math.floor((x + centerX)/STEP);   // какая карточка под линией
+    if (idx !== lastIdx) { lastIdx = idx; if (now - lastTick > 55 && t < 1) { lastTick = now; SFX.play('ui'); } }
+    if (t < 1) requestAnimationFrame(frame); else finish();
+  };
+  requestAnimationFrame(frame);
+  const close = () => { if (!done || closeBtn.disabled) return; el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 260); };
+  closeBtn.onclick = () => { SFX.play('ui'); close(); };
+  moreBtn.onclick = () => { SFX.play('ui'); el.hidden = true; openCase(id); };
+}
 function openCase(id){
   const c = CASES[id];
   if (caseSpinning || !loot[c.field]) return;
@@ -6568,18 +7129,7 @@ function openCase(id){
   // предмет засчитывается сразу, чтобы не пропал, если закрыть окно во время прокрутки
   loot[c.field]--; loot.owned.push(itemId(won)); saveLoot();
   caseSpinning = true; renderCases(); $('caseWin').textContent = '';
-  const reel = $('caseReel'), strip = $('caseStrip'), WIN = 32, STEP = 138;
-  reel.hidden = false; strip.textContent = '';
-  for (let i=0;i<WIN+6;i++) strip.appendChild(lootCard(i === WIN ? won : rollCase(id, Math.random, true)));   // соседи на ленте — по тем же шансам
-  strip.style.transition = 'none'; strip.style.transform = 'translateX(0)'; strip.offsetWidth;
-  reel.scrollIntoView({ block:'nearest' });
-  strip.style.transition = 'transform 5s cubic-bezier(.12,.7,.12,1)';
-  strip.style.transform = `translateX(${reel.clientWidth/2 - (WIN*STEP + 65) + (Math.random()-.5)*90}px)`;
-  setTimeout(() => {
-    caseSpinning = false; SFX.play(tierOf(won) >= 3 ? 'upwin' : 'rankup');
-    $('caseWin').innerHTML = `Выпало: <b style="color:${lootColor(won)}">${lootName(won)}</b> — уже в инвентаре`;
-    renderInventory();
-  }, 5200);
+  runCaseStage(id, c, won);
 }
 for (const [id, c] of Object.entries(CASES)) {
   $('caseList').insertAdjacentHTML('beforeend', `<div class="case-box" id="case_${id}"><canvas width="240" height="160"></canvas><div><b></b><p>${c.note}</p><div class="case-btns"><button class="btn btn-primary" data-buy-case="${id}"></button><button class="btn" data-open-case="${id}"></button></div></div></div>`);
@@ -6827,7 +7377,7 @@ const wheel = { open:false, from:null, pick:null, timer:0, html:'' };
 function wheelItems(){
   const w = state.weapons, items = [];
   if (w.primary) items.push({ slot:'primary', angle:90, icon:weaponIcon(w.primary.id), text:`${w.primary.ammo}/${w.primary.reserve}` });
-  items.push({ slot:'pistol', angle:0, icon:weaponIcon(w.pistol.id), text:`${w.pistol.ammo}/${w.pistol.reserve}` });
+  if (w.pistol) items.push({ slot:'pistol', angle:0, icon:weaponIcon(w.pistol.id), text:`${w.pistol.ammo}/${w.pistol.reserve}` });
   items.push({ slot:'knife', angle:180, icon:knifeIcon(state.selectedKnife), text:'' });
   const hasBomb = bomb.phase === 'carried' && bomb.carrier === playerActor && state.roundActive;
   if (hasBomb) items.push({ slot:'bomb', angle:-90, icon:BOMB_ICON, text:'C4' });
@@ -6879,12 +7429,12 @@ function switchButton(){
   if (wheel.html !== html) { wheel.html = html; $('bLast').innerHTML = html; }
   // второй вариант — отдельная кнопка на каждое оружие
   const main = state.weapons.primary;
-  const names = { primary:main ? WEAPONS[main.id].name : 'Пусто', pistol:WEAPONS[state.weapons.pistol?.id || 'usp'].name,
+  const names = { primary:main ? WEAPONS[main.id].name : 'Пусто', pistol:state.weapons.pistol ? WEAPONS[state.weapons.pistol.id].name : 'Пусто',
     knife:KNIFE_NAMES[state.selectedKnife], grenade:nadeTotal() ? `${NADES[state.nadeKind].short} ×${nadeCnt(state.nadeKind)}` : 'Граната ×0' };
   for (const s in names) {
     const el = $('slot_'+s); if (el.textContent !== names[s]) el.textContent = names[s];
     el.classList.toggle('on', slot === s);
-    el.style.opacity = s === 'grenade' && !nadeTotal() || s === 'primary' && !main ? .35 : '';
+    el.style.opacity = s === 'grenade' && !nadeTotal() || s === 'primary' && !main || s === 'pistol' && !state.weapons.pistol ? .35 : '';
   }
   const prev = '⇄ ' + names[slot]; if ($('bPrev').textContent !== prev) $('bPrev').textContent = prev;
   if (wheel.open && !state.alive) closeWheel();
@@ -7352,11 +7902,12 @@ const ICONS = {
   eye:'<path fill="none" stroke="currentColor" stroke-width="2.6" d="M2 16c4-7 9-10 14-10s10 3 14 10c-4 7-9 10-14 10S6 23 2 16z"/><circle cx="16" cy="16" r="5"/>',
   signs:'<path d="M7 18v-8a2 2 0 0 1 4 0v7h1.5V5a2 2 0 0 1 4 0v12H18V8a2 2 0 0 1 4 0v11l2-3a2.2 2.2 0 0 1 3.6 2.5L22 27a8 8 0 0 1-15-4z"/>',
   dance:'<path d="M12 5l16-3v19a5 4 0 1 1-3-3.6V9l-10 2v13a5 4 0 1 1-3-3.6z"/>',
-  swap:'<path d="M4 11h18V5l8 8-8 8v-6H4zM28 23H14v-2l-8 5 8 5v-4h14z"/>'
+  swap:'<path d="M4 11h18V5l8 8-8 8v-6H4zM28 23H14v-2l-8 5 8 5v-4h14z"/>',
+  drop:'<path d="M13 3h6v12h5l-8 9-8-9h5z"/><path d="M5 26h22v3H5z"/>'
 };
 const svg = n => `<svg viewBox="0 0 32 32" fill="currentColor">${ICONS[n]}</svg>`;
 for (const [id,n] of Object.entries({ bFire:'bullet', bFire2:'bullet', bAim:'aim', bJump:'jump', bCrouch:'crouch',
-  bReload:'reload', bShop:'cart', bInspect:'eye', bRun:'run', bPause:'pause', bScore:'stats', bHand:'swap', bDance:'dance', bSigns:'signs' })) $(id).innerHTML = svg(n);
+  bReload:'reload', bShop:'cart', bInspect:'eye', bRun:'run', bPause:'pause', bScore:'stats', bHand:'swap', bDance:'dance', bSigns:'signs', bDrop:'drop' })) $(id).innerHTML = svg(n);
 
 function addKillfeed(text, cls){
   const el = document.createElement('div'); el.innerHTML = text; if (cls) el.className = cls;
@@ -7371,7 +7922,7 @@ function showBigMsg(text, sec){
 }
 function updateHUD(){
   if (!state.weapons.pistol) return;
-  const dm = state.mode === 'dm';
+  const dm = isDM();
   $('lblCT').textContent = dm ? 'У' : 'CT'; $('lblT').textContent = dm ? 'С' : 'T';
   $('scoreCT').textContent = dm ? state.playerKills : state.scoreCT;
   $('scoreT').textContent = dm ? state.playerDeaths : state.scoreT;
@@ -7382,7 +7933,7 @@ function updateHUD(){
   const w = gunState();
   $('ammoMag').textContent = w ? w.ammo : state.currentSlot === 'grenade' ? state.nades[state.nadeKind] || 0 : '∞';
   $('ammoMag').classList.toggle('empty', !!w && !w.ammo);
-  $('ammoRes').textContent = state.reloading ? 'перезарядка…' : w ? '/ ' + (state.mode === 'classic' ? '∞' : w.reserve) : state.currentSlot === 'grenade' ? NADES[state.nadeKind].short : '';
+  $('ammoRes').textContent = state.reloading ? 'перезарядка…' : w ? '/ ' + (infMags() ? '∞' : w.reserve) : state.currentSlot === 'grenade' ? NADES[state.nadeKind].short : '';
   $('moneyNum').textContent = '$' + state.money;
   const kills = botLook ? null : state.currentSlot === 'knife' ? statOf('knife') : w ? statOf(w.id) : null;
   $('stNum').textContent = kills === null ? '' : `StatTrak ${kills}`;
@@ -7394,11 +7945,11 @@ function updateTimer(){
   const t = Math.max(0, Math.ceil(state.roundTimer));
   const clock = `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
   if ($('roundTimer').textContent !== clock) $('roundTimer').textContent = clock;
-  const urgent = state.mode !== 'dm' && !isBhop() && t <= 10;
+  const urgent = !isDM() && !isBhop() && t <= 10;
   $('roundTimer').classList.toggle('urgent', urgent);
   if (urgent && t > 0 && state.roundActive && state.lastTick !== t) { state.lastTick = t; SFX.play('tick'); }
   const buying = isEco() && canBuyNow();
-  const label = isBhop() ? `СКОРОСТЬ ${Math.round((player.hop?.speed || 0)/10)*10}` : state.mode === 'dm' ? 'DEATHMATCH' : buying ? `ЗАКУПКА ${buyLeft()} с` : `РАУНД ${state.round}`;
+  const label = isBhop() ? `СКОРОСТЬ ${Math.round((player.hop?.speed || 0)/10)*10}` : isDM() ? (state.mode === 'train' ? 'ТРЕНИРОВКА' : 'DEATHMATCH') : buying ? `ЗАКУПКА ${buyLeft()} с` : `РАУНД ${state.round}`;
   if ($('roundLabel').textContent !== label) $('roundLabel').textContent = label;
   $('bShop').classList.toggle('on', buying && inBuyZone());
 }
@@ -7421,7 +7972,29 @@ function drawRadar(){
     radar.fillStyle = enemy ? '#ff4040' : '#4a9eff';
     radar.beginPath(); radar.arc(b.group.position.x, b.group.position.z, 1.2, 0, Math.PI*2); radar.fill();
   }
+  // бомба: упавшая — видна террористам, у напарника — значок над ним, заложенная — видна всем
+  const bombMark = (x, z, up) => {
+    radar.save(); radar.translate(x, z); radar.rotate(-player.yaw); radar.translate(0, up);
+    radar.fillStyle = '#ffd24a'; radar.strokeStyle = '#000'; radar.lineWidth = .35;
+    radar.beginPath(); radar.rect(-1.7, -1.1, 3.4, 2.2); radar.fill(); radar.stroke();
+    radar.fillStyle = '#000'; radar.fillRect(-1.2, -.6, 1.3, .55); radar.restore();
+  };
+  if (bomb.phase === 'dropped' && bomb.pos && state.team === 'T') bombMark(bomb.pos.x, bomb.pos.z, 0);
+  else if (bomb.phase === 'carried' && state.team === 'T' && bomb.carrier && bomb.carrier !== playerActor && bomb.carrier.alive && bomb.carrier.group) {
+    const q = bomb.carrier.group.position;
+    radar.strokeStyle = '#ffd24a'; radar.lineWidth = .5; radar.beginPath(); radar.arc(q.x, q.z, 2, 0, Math.PI*2); radar.stroke();
+    bombMark(q.x, q.z, -3.6);
+  } else if (bomb.phase === 'planted' && bomb.pos) {
+    const t = (performance.now() % 800) / 800;
+    radar.strokeStyle = `rgba(255,70,70,${1 - t})`; radar.lineWidth = .6; radar.beginPath(); radar.arc(bomb.pos.x, bomb.pos.z, 1.6 + t*4, 0, Math.PI*2); radar.stroke();
+    radar.fillStyle = '#ff4040'; radar.beginPath(); radar.arc(bomb.pos.x, bomb.pos.z, 1.6, 0, Math.PI*2); radar.fill();
+  }
   radar.restore();
+  if (bomb.phase === 'carried' && bomb.carrier === playerActor && state.alive) {   // бомба у тебя — значок под стрелкой
+    radar.fillStyle = '#ffd24a'; radar.strokeStyle = '#000'; radar.lineWidth = 2;
+    radar.beginPath(); radar.rect(c-9, c+18, 18, 11); radar.fill(); radar.stroke();
+    radar.fillStyle = '#000'; radar.fillRect(c-6, c+21, 7, 3);
+  }
   radar.fillStyle = '#fff'; radar.beginPath(); radar.moveTo(c,c-12); radar.lineTo(c+8,c+8); radar.lineTo(c-8,c+8); radar.fill();
 }
 
@@ -7440,7 +8013,7 @@ const LAYOUT = {
   fire2:['l',215,125,68,68], shop:['l',262,215,62,62], reload:['l',266,300,72,72],
   s1:['r',815,66,122,36], s2:['r',815,106,122,36], s3:['r',815,146,122,36], s4:['r',815,186,122,36], prev:['c',440,305,110,40],
   last:['r',815,178,118,56], feed:['r',748,94,260,100], hp:['c',440,380,250,32],
-  inspect:['r',718,188,48,48], hand:['r',718,132,48,48], dance:['r',662,188,48,48], signs:['r',606,188,48,48],
+  inspect:['r',718,188,48,48], hand:['r',718,132,48,48], drop:['r',648,234,44,44], dance:['r',662,188,48,48], signs:['r',606,188,48,48],
   ng1:['c',340,342,44,34], ng2:['c',390,342,44,34], ng3:['c',440,342,44,34], ng4:['c',490,342,44,34], ng5:['c',540,342,44,34],
   pause:['r',852,22,34,34], ammo:['r',772,22,110,34],
   fire:['r',718,292,118,118], aim:['r',612,298,78,78], jump:['r',833,266,74,74], crouch:['r',833,352,74,74]
@@ -7543,6 +8116,7 @@ function touchStart(e){
       case 'bDance': role = 'tap'; toggleDance('rock'); break;
       case 'bSigns': role = 'tap'; toggleDance('signs'); break;
       case 'bReload': role = 'tap'; startReload(); break;
+      case 'bDrop': role = 'tap'; dropHeld(); break;
       case 'bRun': role = 'tap'; autoRun = !autoRun; el.classList.toggle('on', autoRun); break;
       case 'bLast': if (state.alive) { role = 'wheel'; openWheel(local(e.clientX, e.clientY)); } break;
       case 'bPrev': role = 'tap'; switchToSlot(state.lastSlot); break;
@@ -7624,7 +8198,7 @@ addEventListener('mousemove', e => {
 });
 addEventListener('wheel', e => {
   if (!playing()) return;
-  const order = ['primary','pistol','knife','grenade'].filter(s => (s !== 'grenade' || nadeTotal()) && (s !== 'primary' || state.weapons.primary));
+  const order = ['primary','pistol','knife','grenade'].filter(s => (s !== 'grenade' || nadeTotal()) && (s !== 'primary' || state.weapons.primary) && (s !== 'pistol' || state.weapons.pistol));
   const i = order.indexOf(state.currentSlot) + Math.sign(e.deltaY);
   if (e.deltaY) switchToSlot(order[(i + order.length) % order.length]);
 }, { passive:true });
@@ -7642,37 +8216,85 @@ function updateMouseHint(){
   $('mouseHint').classList.toggle('show', show);
   document.body.classList.toggle('nocursor', playing() && lastInput === 'mouse' && noLock);
 }
+
+// ===== НАСТРОЙКА КЛАВИШ (ПК) =====
+// внутри игры клавиши остаются стандартными, поэтому нажатую клавишу переводим в стандартную для её действия
+const BIND_ACTIONS = [
+  ['forward','Вперёд','KeyW'], ['back','Назад','KeyS'], ['left','Влево','KeyA'], ['right','Вправо','KeyD'], ['jump','Прыжок','Space'], ['crouch','Присед','ControlLeft'],
+  ['reload','Перезарядка','KeyR'], ['inspect','Осмотр','KeyF'], ['last','Прошлое оружие','KeyQ'], ['drop','Выбросить оружие','KeyG'], ['use','Поднять / обезвредить','KeyE'],
+  ['slot1','Основное','Digit1'], ['slot2','Пистолет','Digit2'], ['slot3','Нож','Digit3'], ['slot4','Граната','Digit4'], ['slot5','Бомба','Digit5'],
+  ['hand','Смена руки','KeyJ'], ['shop','Магазин','KeyB'], ['board','Таблица','Tab'], ['dance1','Танец','KeyT'], ['dance2','Распальцовка','KeyY']];
+var bindRev = {}, bindOff = new Set(), bindWait = null;
+const bindCode = act => settings.binds?.[act] || BIND_ACTIONS.find(x => x[0] === act)[2];
+function rebuildBinds(){
+  bindRev = {}; bindOff = new Set();
+  for (const [act,,def] of BIND_ACTIONS) { const c = bindCode(act); if (c !== def) { bindRev[c] = def; bindOff.add(def); } }
+  for (const c in bindRev) bindOff.delete(c);
+}
+const keyCanon = code => bindRev[code] || (bindOff.has(code) ? null : code);
+const KEY_NAMES = { Space:'Пробел', ControlLeft:'Ctrl', ControlRight:'Ctrl ›', ShiftLeft:'Shift', ShiftRight:'Shift ›', AltLeft:'Alt', AltRight:'Alt ›', Tab:'Tab', ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Backquote:'~', CapsLock:'Caps', Enter:'Enter' };
+const codeName = c => KEY_NAMES[c] || String(c).replace(/^Key|^Digit/, '');
+function renderBinds(){
+  const box = $('keyBinds'); if (!box) return;
+  box.innerHTML = BIND_ACTIONS.map(([a, label]) => `<div class="kb"><span>${label}</span><button type="button" data-bind="${a}">${codeName(bindCode(a))}</button></div>`).join('')
+    + '<button type="button" class="btn kreset" id="keyReset">Сбросить клавиши</button>';
+}
+function setBind(act, code){
+  const def = BIND_ACTIONS.find(x => x[0] === act)[2], old = bindCode(act);
+  const other = BIND_ACTIONS.find(x => x[0] !== act && bindCode(x[0]) === code);
+  settings.binds = { ...(settings.binds || {}) };
+  if (other) { const od = other[2]; if (old === od) delete settings.binds[other[0]]; else settings.binds[other[0]] = old; }   // клавиша была занята — меняемся местами
+  if (code === def) delete settings.binds[act]; else settings.binds[act] = code;
+  saveSettings(); rebuildBinds(); renderBinds();
+}
+rebuildBinds(); renderBinds();
+$('keyBinds')?.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'keyReset') { settings.binds = {}; saveSettings(); rebuildBinds(); renderBinds(); bindWait = null; return; }
+  if (!b.dataset.bind) return;
+  renderBinds(); bindWait = b.dataset.bind;
+  const nb = $('keyBinds').querySelector(`[data-bind="${bindWait}"]`); nb.textContent = 'Нажми клавишу…'; nb.classList.add('wait');
+});
+addEventListener('keydown', e => {
+  if (!bindWait) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.code !== 'Escape' && !['MetaLeft','MetaRight'].includes(e.code)) setBind(bindWait, e.code); else renderBinds();
+  bindWait = null;
+}, true);
 addEventListener('keydown', e => {
   if (!state.inGame || editing || e.target.matches?.('input[type=text]')) return;
+  const ec = keyCanon(e.code); if (!ec) return;
   if (['Tab','Space'].includes(e.code) || e.ctrlKey) e.preventDefault();
-  if (e.code === 'Escape' || e.code === 'KeyP') {
+  if (ec === 'Escape' || ec === 'KeyP') {
     if (panelOpen()) closePanels(); else if (state.paused) resumeGame(); else pauseGame(); return;
   }
-  if (panelOpen() && (e.code === 'KeyB' || e.code === 'Tab')) { closePanels(); return; }
+  if (panelOpen() && (ec === 'KeyB' || ec === 'Tab')) { closePanels(); return; }
   if (!playing()) return;
   if (state.spec) {
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') spectateNext(1);
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') spectateNext(-1);
-    if (e.code === 'Space') spectateView();
-    if (e.code === 'KeyE') takeOver();
-    if (e.code === 'Tab') openBoard();
+    if (ec === 'ArrowRight' || ec === 'KeyD') spectateNext(1);
+    if (ec === 'ArrowLeft' || ec === 'KeyA') spectateNext(-1);
+    if (ec === 'Space') spectateView();
+    if (ec === 'KeyE') takeOver();
+    if (ec === 'Tab') openBoard();
     return;
   }
-  keys[e.code] = true;
-  if (settings.crouchMode === 'toggle' && !e.repeat && (e.code === 'ControlLeft' || e.code === 'KeyC')) setCrouch(!player.crouch);
-  const slot = { Digit1:'primary', Digit2:'pistol', Digit3:'knife', Digit4:'grenade', Digit5:'bomb' }[e.code];
+  keys[ec] = true;
+  if (settings.crouchMode === 'toggle' && !e.repeat && (ec === 'ControlLeft' || ec === 'KeyC')) setCrouch(!player.crouch);
+  const slot = { Digit1:'primary', Digit2:'pistol', Digit3:'knife', Digit4:'grenade', Digit5:'bomb' }[ec];
   if (slot === 'grenade' && state.currentSlot === slot && !bomb.held) cycleNade(); else if (slot) switchToSlot(slot);
-  if (e.code === 'KeyQ') switchToSlot(state.lastSlot);
-  if (e.code === 'KeyR') startReload();
-  if (e.code === 'KeyF') inspect();
-  if (e.code === 'KeyT' && !e.repeat) toggleDance('rock');
-  if (e.code === 'KeyY' && !e.repeat) toggleDance('signs');
-  if (e.code === 'KeyJ' && !e.repeat) swapHand();
-  if (e.code === 'Space') jump();
-  if (e.code === 'KeyB') openShop();
-  if (e.code === 'Tab') openBoard();
+  if (ec === 'KeyQ') switchToSlot(state.lastSlot);
+  if (ec === 'KeyG' && !e.repeat && playing()) dropHeld();
+  if (ec === 'KeyE' && !e.repeat && playing()) dropSwap();
+  if (ec === 'KeyR') startReload();
+  if (ec === 'KeyF') inspect();
+  if (ec === 'KeyT' && !e.repeat) toggleDance('rock');
+  if (ec === 'KeyY' && !e.repeat) toggleDance('signs');
+  if (ec === 'KeyJ' && !e.repeat) swapHand();
+  if (ec === 'Space') jump();
+  if (ec === 'KeyB') openShop();
+  if (ec === 'Tab') openBoard();
 });
-addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('keyup', e => { keys[e.code] = false; const c = keyCanon(e.code); if (c) keys[c] = false; });
 
 // ===== МАГАЗИН И ТАБЛИЦА (игра на это время стоит) =====
 const panelOpen = () => !!document.querySelector('.panel.open');
@@ -7704,9 +8326,9 @@ function openBoard(){
   const comp = isEco();
   const rows = [{ who:playerActor, team:state.team, kills:state.playerKills, deaths:state.playerDeaths, alive:state.alive, money:state.money, rank:rankIndex(rankData().rating), me:true },
     ...state.bots.map(b => ({ who:b, team:b.team, kills:b.rec.kills, deaths:b.rec.deaths, alive:b.alive, money:b.rec.money, rank:b.rec.rank }))]
-    .sort((a,b) => (state.mode === 'dm' ? 0 : (b.team === state.team) - (a.team === state.team)) || b.kills - a.kills);
+    .sort((a,b) => (isDM() ? 0 : (b.team === state.team) - (a.team === state.team)) || b.kills - a.kills);
   $('boardBody').innerHTML = `<h3>Таблица • ${state.map === 'arena' ? 'Арена' : MAPS[state.map].name}</h3><table><tr><th>Игрок</th>${comp ? '<th>Звание</th>' : ''}<th>Команда</th>${comp ? '<th>$</th>' : ''}<th>У</th><th>С</th></tr>` +
-    rows.map(r => `<tr class="${r.me?'me':''} ${r.alive?'':'dead'}"><td>${nameTag(r.who)}</td>${comp ? `<td>${rankBadge(r.rank)}</td>` : ''}<td>${state.mode==='dm'?'—':r.team}</td>${
+    rows.map(r => `<tr class="${r.me?'me':''} ${r.alive?'':'dead'}"><td>${nameTag(r.who)}</td>${comp ? `<td>${rankBadge(r.rank)}</td>` : ''}<td>${isDM()?'—':r.team}</td>${
       comp ? `<td>${r.team === state.team ? '$' + r.money : '—'}</td>` : ''}<td>${r.kills}</td><td>${r.deaths}</td></tr>`).join('') + '</table>';
   openPanel('board');
 }
@@ -7764,7 +8386,7 @@ function beginGame(mode, map, waited){
   prewarmModels();
   closeOverlays(); releaseAll(); timers = []; stopSpectate(); clearBots(); useLevel(map);
   Object.assign(state, { inGame:true, paused:false, mode, map, playerKills:0, playerDeaths:0, scoreCT:0, scoreT:0, round:1,
-    money:ECO.start, maxRounds:MODE_INFO[mode].max || 0, roundsToWin:MODE_INFO[mode].win || 0 });
+    money:ECO.start, kit:false, maxRounds:MODE_INFO[mode].max || 0, roundsToWin:MODE_INFO[mode].win || 0 });
   state.team = Math.random() < .5 ? 'CT' : 'T'; state.enemyTeam = state.team === 'CT' ? 'T' : 'CT';
   state.chosen = { ...LOADOUTS[state.team].default };
   state.roster = net.match ? netRoster() : newRoster();
@@ -7779,7 +8401,7 @@ function resumeGame(){ closeOverlays(); state.paused = false; showGame(true); ap
 function returnToMenu(){
   if (net.match) netClose();   // ушёл посреди матча — выходим из комнаты
   state.inGame = false; state.paused = false; timers = []; SFX.stopAll(); releaseAll();
-  stopDance(); stopSpectate(); clearBots(); clearGrenades(); setScoped(false);
+  stopDance(); stopSpectate(); clearBots(); clearGrenades(); clearDrops(); setScoped(false);
   closeOverlays(); document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
   if (locked()) document.exitPointerLock();
   $('bigMsg').classList.remove('show'); $('damageVig').classList.remove('show');
@@ -7846,12 +8468,64 @@ const NEWS = [
     'Обычный нож у команд разный: у КТ тактический кинжал, у Т охотничий нож, с твоими перчатками вместо чужих',
   ] },
   { ver:73, items:[ 'Число StatTrak на ноже теперь на открытой части клинка, а не под рукой у гарды, и стало крупнее' ] },
+  { ver:76, items:[ 'Обычный нож больше не отстаёт на несколько секунд: модели ножей КТ и Т грузятся сразу в меню' ] },
+  { ver:77, items:[ 'Осмотр обычного ножа начинается сразу: раньше нож 3 секунды стоял неподвижно, а потом начиналась анимация' ] },
+  { ver:78, items:[ 'Бомбу теперь ставят так: достать слотом бомбы и зажать кнопку огня (кнопки «Поставить» больше нет). Набор сапёра ($400, за КТ): разминирование 5 с вместо 10' ] },
   { ver:79, items:[
     'Онлайн: игра подключается ко всем серверам комнат сразу (добавлен сервер на порту 443), поэтому должна работать без VPN',
     'Убрана зелёная плашка «Обновление» в меню',
   ] },
   { ver:80, items:[
     'Бомба в руках переделана: стоит вертикально, как в CS:GO (экран сверху, клавиатура снизу), руки стали аккуратными',
+  ] },
+  { ver:81, items:[
+    'Исправлена ошибка «Cannot read properties of undefined (reading \'id\')»: игра вылетала, когда у бота в руках была граната',
+    'Прыжок как в бхопе во всех режимах: держишь прыжок — прыгаешь снова сам, в воздухе скорость набирается стрейфом (вбок + поворот камеры). Выключается в настройках',
+    'На компьютере клавиши можно поменять: Настройки → Управление → Клавиши',
+  ] },
+  { ver:82, items:[
+    'Выбросить оружие: G на компьютере, кнопка со стрелкой вниз на телефоне. Можно выбросить всё, кроме ножа (бомбу тоже)',
+    'Когда тебя убивают, выпадает то, что было в руках, и бомба. Оружие подбирается, если подойти: слот пуст — сразу, занят — кнопка «Поднять» или E',
+    'На миникарте видно упавшую бомбу, заложенную бомбу и напарника, который несёт бомбу',
+  ] },
+  { ver:83, items:[
+    'Исправлен вылет при выбросе оружия и при смерти с оружием в руках (Cannot read properties of null)',
+  ] },
+  { ver:84, items:[
+    'Выброшенное оружие лежит на земле настоящей моделью, а не плашкой',
+    'Кнопка выброса оружия больше не лежит на кнопке огня',
+  ] },
+  { ver:85, items:[
+    'Новые бойцы: пропорции ближе к человеку, шея и плечи, голова с лицом, плитоноска с подсумками, шлем и очки у КТ, платок и очки у Т, наколенники, ботинки с подошвой, налокотники и перчатки'
+  ] },
+  { ver:86, items:[
+    'Новое лицо бойца: глаза с белками и зрачками, брови, нос, губы, волосы; шлем КТ больше не закрывает глаза',
+    'В лобби боец перезаряжает оружие: достаёт магазин, берёт новый из подсумка, вставляет и передёргивает затвор',
+  ] },
+  { ver:87, items:[
+    'Новая перезарядка от первого лица, как в CS2: оружие поднимается и заваливается, левая рука вынимает магазин, уходит за новым, вставляет его и передёргивает затвор (рукоять у АК и М4, затвор у пистолетов). Перезарядка стала чуть дольше: винтовки 2,4 с, пистолеты 2,1 с',
+  ] },
+  { ver:88, items:[
+    'В лобби боец больше не перезаряжает оружие: он только держит его и иногда осматривает',
+  ] },
+  { ver:91, items:[
+    'Все модели грузятся сразу при входе в меню: все ножи, гранаты, бомба и оружие',
+  ] },
+  { ver:92, items:[
+    'Перезарядка от первого лица стала живее: оружие поднимается с лёгким перелётом, старый магазин падает вниз, при вставке магазина оружие вздрагивает, при передёргивании затвора есть отдача',
+    'У AWP и скаута теперь тоже настоящая перезарядка: левая рука достаёт магазин и вставляет новый',
+  ] },
+  { ver:93, items:[
+    'Прежние бойцы вернулись',
+    'Новое лицо у бойцов: нормальный профиль — лоб, надбровные дуги, небольшой нос, губы и подбородок, без «морды»',
+  ] },
+  { ver:94, items:[
+    'Режимы по разделам: Ранговый, Тренировка, Классические, Временные',
+    'Новая Тренировка: разминка против слабых ботов, все против всех, без раундов, возрождение через пару секунд, бесконечные магазины, оружие можно менять когда угодно',
+  ] },
+  { ver:94, items:[
+    'Открытие кейса как в CS: рулетка на весь экран с размытым фоном и жёлтой линией, щелчки при прокрутке, плавная остановка и карточка выпавшего предмета',
+    'После открытия можно сразу открыть ещё один кейс или пропустить прокрутку',
   ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
@@ -7862,7 +8536,7 @@ function showNews(){
   $('newsList').innerHTML = fresh.map(n => (fresh.length > 1 ? `<li class="nv">Версия ${n.ver}</li>` : '') + n.items.map(t => `<li>${t}</li>`).join('')).join('');
   $('news').classList.add('open'); settings.seenNews = NEWS_VER; saveSettings();
 }
-{ const c = $('snowCard'); if (c && !snowOpen()) c.style.display = 'none'; }
+{ const c = $('snowCard'); if (c && !snowOpen()) { c.style.display = 'none'; $('tempEmpty').hidden = false; } }   // нет акций — в «Временных» пишем, что режимов пока нет
 setTimeout(showNews, 2500);
 
 // ---- настройки по разделам ----
@@ -8068,13 +8742,151 @@ function onResize(){
 addEventListener('resize', onResize);
 
 // ===== ЦИКЛ =====
+
+// ===== ВЫБРОС ОРУЖИЯ: G на компьютере, кнопка на телефоне; при смерти выпадает то, что было в руках =====
+// работает только в офлайн-игре: в сетевой другие игроки такое оружие бы не увидели
+var drops = [], dropLabels = {}, dropKey = '', dropNear = null;
+const dropsOn = () => !net.match && !isBhop() && !isSnow() && !dancing();
+const dropFloor = (x, y, z) => bsp ? bsp.col.trace(0, x, y + .3, z, x, y - 30, z).y : 0;
+function dropLabelTex(name){
+  if (dropLabels[name]) return dropLabels[name];
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;
+  const g = cv.getContext('2d'); g.font = '700 30px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(name, 128, 32); g.fillStyle = '#fff'; g.fillText(name, 128, 32);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  return dropLabels[name] = tex;
+}
+// упавшее оружие в мире: упрощённая «доска» с названием, настоящую модель в руках не используем
+// настоящая модель оружия лежит на земле на боку: собираем один раз на каждое оружие и дальше копируем (без рук, без вспышки)
+const dropTpl = {};
+function dropModel(id){
+  if (!dropTpl[id]) {
+    const m = buildGunModel(WEAPONS[id]), g = m.group;
+    g.remove(m.muzzle); mergeParts(g); paintGun(m, skinOf(id));
+    g.position.set(0, 0, 0); g.rotation.set(0, 0, Math.PI/2);
+    const holder = new THREE.Group(); holder.add(g); dropTpl[id] = holder;
+  }
+  return dropTpl[id].clone();
+}
+function dropMake(slot, w, pos, vel){
+  const long = slot === 'primary', grp = new THREE.Group();
+  let body = null; try { body = dropModel(w.id); } catch (e) { console.warn('drop model', e); }
+  if (body) grp.add(body);
+  else {   // запасной вариант, если модель не собралась: простая плашка
+    grp.add(new THREE.Mesh(new THREE.BoxGeometry(long ? .9 : .32, .09, .14), new THREE.MeshBasicMaterial({ color:long ? 0x55606b : 0x6a6f78 })));
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(long ? .92 : .34, .02, .05), new THREE.MeshBasicMaterial({ color:0xffb43a })); stripe.position.y = .055; grp.add(stripe);
+  }
+  grp.position.copy(pos); grp.rotation.y = Math.random()*6.28; scene.add(grp);
+  const d = { slot, w:{ ...w }, grp, vx:vel.x, vy:vel.y, vz:vel.z, still:false, age:0, noPick:1.2 };
+  drops.push(d);
+  while (drops.length > 24) dropRemove(0);
+  return d;
+}
+function dropRemove(i){
+  const d = drops[i]; if (!d) return;
+  scene.remove(d.grp);
+  drops.splice(i, 1);
+}
+function clearDrops(){ while (drops.length) dropRemove(0); dropNear = null; dropKey = ''; $('dropHint').classList.remove('show'); $('bPick').classList.remove('show'); }
+// после того как слот опустел — берём в руки то, что осталось
+function dropAfter(slot){
+  if (state.currentSlot === slot) {
+    state.reloading = false;
+    state.lastSlot = 'knife'; state.currentSlot = state.weapons.primary ? 'primary' : state.weapons.pistol ? 'pistol' : 'knife';
+    setScoped(false); equipCurrentWeapon(true);
+  }
+  updateHUD();
+}
+function dropThrow(slot){
+  const w = state.weapons[slot]; if (!w) return;
+  const p = player.pos, dir = viewDir(0), ex = p.x, ey = p.y + player.eye - .2, ez = p.z;
+  let len = 1.0;
+  if (bsp) { const t = bsp.col.trace(0, ex, ey, ez, ex + dir.x*len, ey + dir.y*len, ez + dir.z*len); if (t.frac < 1) len = Math.max(.15, len*t.frac - .15); }
+  state.weapons[slot] = null;
+  dropMake(slot, w, new THREE.Vector3(ex + dir.x*len, ey + dir.y*len, ez + dir.z*len), new THREE.Vector3(dir.x*3.4 + (Math.random()-.5)*1.2, Math.max(.8, dir.y*3.4 + 1.3), dir.z*3.4 + (Math.random()-.5)*1.2));
+  dropAfter(slot); SFX.play('ui');
+}
+function dropBombNow(){
+  if (bomb.phase !== 'carried' || bomb.carrier !== playerActor) return;
+  if (bomb.held) bombUnequip();
+  bomb.pAct = null;
+  const p = player.pos, dir = viewDir(0); let len = 1.7;
+  if (bsp) { const t = bsp.col.trace(0, p.x, p.y + 1.2, p.z, p.x + dir.x*len, p.y + 1.2, p.z + dir.z*len); if (t.frac < 1) len = Math.max(.3, len*t.frac - .25); }
+  const q = new THREE.Vector3(p.x + dir.x*len, p.y, p.z + dir.z*len);
+  if (bsp) q.y = bsp.col.trace(0, q.x, p.y + 1, q.z, q.x, p.y - 6, q.z).y;
+  bomb.pos = q; bomb.phase = 'dropped'; bomb.carrier = null; bomb.chaser = null; bomb.noPick = performance.now() + 1500;
+  bombShow(q); showBigMsg('ТЫ ВЫБРОСИЛ БОМБУ', 1.2); SFX.play('ui'); updateHUD();
+}
+// G / кнопка: выбросить то, что в руках (нож выбросить нельзя; бомба — если она в руках или в руках нож/граната)
+function dropHeld(){
+  if (!state.inGame || !state.alive || state.paused || !dropsOn()) return;
+  const carrying = bomb.phase === 'carried' && bomb.carrier === playerActor;
+  if (carrying && (bomb.held || state.currentSlot === 'knife' || state.currentSlot === 'grenade')) return dropBombNow();
+  if (state.currentSlot === 'primary' || state.currentSlot === 'pistol') dropThrow(state.currentSlot);
+}
+// смерть: падает то, что было в руках (если в руках нож — основное, а за ним пистолет), бомба падает сама
+function dropOnDeath(){
+  if (!dropsOn()) return;
+  const cur = state.currentSlot, slot = (cur === 'primary' || cur === 'pistol') && state.weapons[cur] ? cur : state.weapons.primary ? 'primary' : state.weapons.pistol ? 'pistol' : null;
+  if (!slot) return;
+  const w = state.weapons[slot], p = player.pos, a = Math.random()*6.28;
+  state.weapons[slot] = null; state.currentSlot = 'knife'; setScoped(false);
+  const y = dropFloor(p.x, p.y + .3, p.z) + .5;
+  dropMake(slot, w, new THREE.Vector3(p.x + Math.cos(a)*.3, y, p.z + Math.sin(a)*.3), new THREE.Vector3(Math.cos(a)*.8, 1.2, Math.sin(a)*.8)).noPick = 0;
+}
+function dropTake(i){
+  const d = drops[i]; if (!d || !state.alive) return;
+  const old = state.weapons[d.slot], p = player.pos;
+  state.weapons[d.slot] = d.w;
+  if (old) dropMake(d.slot, old, new THREE.Vector3(p.x, p.y + .5, p.z), new THREE.Vector3(0, 1, 0));   // что было в слоте, падает под ноги
+  dropRemove(i);
+  if (!bomb.held && (d.slot === 'primary' || state.currentSlot === 'knife' || state.currentSlot === d.slot)) {
+    state.lastSlot = state.currentSlot === d.slot ? 'knife' : state.currentSlot; state.currentSlot = d.slot; state.reloading = false; setScoped(false); equipCurrentWeapon(true);
+  }
+  SFX.play('ui'); updateHUD();
+}
+// E / кнопка «Поднять»: обменять оружие на лежащее рядом
+function dropSwap(){
+  if (!state.alive || !dropsOn() || !dropNear) return;
+  const i = drops.indexOf(dropNear); if (i >= 0) dropTake(i);
+}
+function dropsStep(dt){
+  let near = null, nd = 1e9;
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i], g = d.grp; d.age += dt; d.noPick -= dt;
+    if (d.age > 150) { dropRemove(i); continue; }
+    if (!d.still) {
+      d.vy -= 14*dt;
+      let nx = g.position.x + d.vx*dt, nz = g.position.z + d.vz*dt, ny = g.position.y + d.vy*dt;
+      if (bsp && (d.vx || d.vz) && bsp.col.trace(0, g.position.x, g.position.y, g.position.z, nx, g.position.y, nz).frac < 1) { d.vx = d.vz = 0; nx = g.position.x; nz = g.position.z; }
+      const fy = dropFloor(nx, ny, nz) + .06;
+      if (ny <= fy) { ny = fy; d.still = true; }
+      g.position.set(nx, ny, nz); g.rotation.y += dt*7;
+    }
+    if (!state.alive || d.noPick > 0 || !dropsOn()) continue;
+    const dx = g.position.x - player.pos.x, dz = g.position.z - player.pos.z, dist = Math.hypot(dx, dz);
+    if (dist > 1.3 || Math.abs(g.position.y - player.pos.y) > 1.6) continue;
+    if (!state.weapons[d.slot]) { dropTake(i); continue; }   // слот пуст — подбираем сразу
+    if (dist < nd) { nd = dist; near = d; }
+  }
+  dropNear = state.alive && dropsOn() ? near : null;
+  $('bDrop').classList.toggle('off', !dropsOn());
+  const key = dropNear ? dropNear.w.id : '';
+  if (key !== dropKey) {
+    dropKey = key;
+    const nm = key ? WEAPONS[key].name : '';
+    $('dropHint').textContent = key ? `E — поднять ${nm}` : ''; $('dropHint').classList.toggle('show', !!key);
+    $('bPick').textContent = key ? `Поднять ${nm}` : ''; $('bPick').classList.toggle('show', !!key);
+  }
+}
+{ const b = $('bPick'); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); dropSwap(); }); }
 function step(dt){
   for (const t of [...timers]) {
     if (!timers.includes(t)) continue;
     if ((t.t -= dt) <= 0) { timers.splice(timers.indexOf(t),1); t.fn(); }
   }
   if (!state.inGame) return;
-  if (state.mode === 'dm' || isBhop()) state.roundTimer += dt;
+  if (isDM() || isBhop()) state.roundTimer += dt;
   else if (state.roundActive && (state.roundTimer -= dt) <= 0) {
     // время вышло: побеждает команда, где больше живых, при равенстве — CT
     if (!bombTimeout()) endRound(aliveCount('T') > aliveCount('CT') ? 'T' : 'CT');
@@ -8085,7 +8897,7 @@ function step(dt){
   else if (state.currentWeaponModel && !state.spec) hideModel(state.currentWeaponModel);
   pathBudget = 1;
   if (state.roundActive) for (const b of state.bots) updateBot(b, dt);
-  bombStep(dt); snowFall(dt);
+  bombStep(dt); snowFall(dt); dropsStep(dt);
   syncBotLook(); updateSpectator(dt);
   updateCorpses(dt);
   updateGrenades(dt);

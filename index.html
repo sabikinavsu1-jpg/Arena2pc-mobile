@@ -69,6 +69,10 @@ button{font-family:inherit;cursor:pointer}
 .btn-primary:hover{background:#fff;border-color:#fff}
 
 #modes .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1100px}
+.mode-sec{margin-bottom:26px;max-width:1100px}
+.sec-title{display:flex;align-items:center;gap:12px;margin:4px 0 12px;font-size:13px;letter-spacing:5px;color:var(--accent);text-transform:uppercase}
+.sec-title::after{content:'';flex:1;height:1px;background:#2a323c}
+.sec-empty{font-size:12px;color:#8b96a3;line-height:1.6;padding:6px 2px}
 .mode-card{background:linear-gradient(160deg,rgba(30,36,44,.9),rgba(16,20,26,.9));
   border:1px solid #2a323c;border-radius:6px;padding:28px;cursor:pointer;transition:.2s}
 .mode-card:hover{border-color:var(--accent);transform:translateY(-4px)}
@@ -394,6 +398,41 @@ body #gameHUD.bhop #hud-top-cs2 .timer-box{min-width:130px}
 #caseReel>i{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--accent)}
 .loot-card{box-sizing:border-box;width:130px;flex:none;padding:6px;text-align:center;background:#151b23;border-bottom:5px solid}
 .loot-card canvas{width:100%;display:block}.loot-card span{display:block;font-size:10px;line-height:1.25;min-height:26px}
+#caseStage{position:fixed;left:0;top:0;right:0;bottom:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:inherit;
+  background:radial-gradient(ellipse at 50% 38%,rgba(52,60,74,.88),rgba(8,10,14,.96) 78%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .25s}
+#caseStage[hidden]{display:none}#caseStage.in{opacity:1}#caseStage.out{opacity:0}
+#caseStage .cs-art{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(88vw,720px);opacity:.16;filter:blur(7px);pointer-events:none}
+#caseStage .cs-art canvas{width:100%;display:block}
+#caseStage .cs-top{position:relative;text-align:center;margin-bottom:3.2vmin}
+#caseStage .cs-top b{display:block;font-size:clamp(18px,3.4vmin,28px);letter-spacing:.04em}
+#caseStage .cs-sub{display:block;margin-top:5px;font-size:clamp(12px,2.2vmin,16px);color:#d8dee7}
+#caseStage .cs-top small{display:block;margin-top:4px;font-size:clamp(10px,1.7vmin,12px);color:#8b96a3}
+#caseStage .cs-reel{position:relative;width:100%;overflow:hidden;padding:2.4vmin 0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(20,26,34,.35) 18%,rgba(20,26,34,.35) 82%,rgba(0,0,0,.55));border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);transition:opacity .5s,transform .5s}
+#caseStage .cs-reel::before,#caseStage .cs-reel::after{content:"";position:absolute;top:0;bottom:0;width:18%;z-index:2;pointer-events:none}
+#caseStage .cs-reel::before{left:0;background:linear-gradient(90deg,rgba(6,8,11,.92),transparent)}#caseStage .cs-reel::after{right:0;background:linear-gradient(270deg,rgba(6,8,11,.92),transparent)}
+#caseStage .cs-strip{display:flex;gap:8px;width:max-content;will-change:transform}
+#caseStage .loot-card{width:clamp(112px,23vmin,170px);border-bottom-width:6px;background:linear-gradient(180deg,#1b222c,#12171e);box-shadow:inset 0 -28px 26px -22px var(--c,#555)}
+#caseStage .loot-card span{font-size:clamp(9px,1.7vmin,12px)}
+#caseStage .cs-line{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;z-index:3;background:#ffd23f;box-shadow:0 0 14px 3px rgba(255,210,63,.7)}
+#caseStage .cs-mark{position:absolute;left:50%;margin-left:-9px;z-index:3;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent}
+#caseStage .cs-mark.up{top:0;border-top:11px solid #ffd23f}#caseStage .cs-mark.down{bottom:0;border-bottom:11px solid #ffd23f}
+#caseStage .cs-reel.done .loot-card:not(.prize){opacity:.28;transition:opacity .6s}
+#caseStage .cs-reel.done .loot-card.prize{transform:scale(1.07);transition:transform .5s;box-shadow:0 0 26px 2px var(--c),inset 0 -28px 26px -22px var(--c)}
+#caseStage .cs-win{position:absolute;left:50%;top:50%;transform:translate(-50%,-48%) scale(.82);opacity:0;z-index:6;width:min(92vw,560px);padding:3.2vmin 3vmin 3vmin;text-align:center;
+  background:linear-gradient(180deg,rgba(26,32,42,.97),rgba(11,14,19,.98));border:1px solid rgba(255,255,255,.12);border-bottom:6px solid var(--c);border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 48px -6px var(--c);transition:transform .45s cubic-bezier(.2,.9,.25,1.15),opacity .35s}
+#caseStage .cs-win[hidden]{display:none}#caseStage .cs-win.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#caseStage .cs-glow{position:absolute;left:50%;top:38%;width:140%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(circle,var(--c) 0,transparent 62%);opacity:.34;animation:csPulse 2.4s ease-in-out infinite}
+@keyframes csPulse{0%,100%{opacity:.22;transform:translate(-50%,-50%) scale(.9)}50%{opacity:.42;transform:translate(-50%,-50%) scale(1.06)}}
+#caseStage .cs-pic canvas{width:min(78vw,430px);max-height:34vh;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+#caseStage .cs-name{display:block;margin-top:1.4vmin;font-size:clamp(17px,3.6vmin,26px)}
+#caseStage .cs-tier{display:block;margin-top:4px;font-size:clamp(12px,2.2vmin,16px);letter-spacing:.06em;text-transform:uppercase}
+#caseStage .cs-note{margin:1.4vmin 0 0;font-size:clamp(10px,1.9vmin,13px);color:#9aa6b4}
+#caseStage .cs-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:rgba(0,0,0,.5);border-top:1px solid rgba(255,255,255,.08);z-index:7}
+#caseStage .cs-key{font-size:clamp(10px,1.9vmin,13px);color:#aeb8c5}
+#caseStage .cs-btns{display:flex;gap:8px}
+#caseStage .cs-btns button{font:inherit;font-size:clamp(11px,2vmin,14px);font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:9px 16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:3px;cursor:pointer}
+#caseStage .cs-btns button:disabled{opacity:.35;cursor:default}#caseStage .cs-btns button[hidden]{display:none}
+#caseStage .cs-more{border-color:#ffd23f;color:#ffd23f}
 #caseWin{margin-top:10px;min-height:20px}#inventory summary{cursor:pointer;color:#8b96a3;margin-top:6px}
 #caseOdds{max-width:420px;font-size:13px}#caseOdds div{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #222a33}
 .slot canvas.art{width:92%;height:auto;margin-bottom:14px}.slot.locked{opacity:.55;cursor:default}.slot.locked canvas{filter:grayscale(.7)}
@@ -676,15 +715,21 @@ body:not(.editing) #bDrop.off{display:none}
 <div id="modes" class="overlay">
   <div class="ov-head"><h2>Режим <span>игры</span></h2><button class="btn" data-close>Назад</button></div>
   <div class="map-pick"><span>Карта</span><div class="aspect-group" data-set="map"><button data-v="arena">Арена</button><button data-v="mirage">Mirage</button><button data-v="dust2">Dust2 2x2</button><button data-v="inferno">Inferno 2x2</button><button data-v="awp">AWP 2x2</button></div></div>
-  <div class="grid">
-    <div class="mode-card snow-card" id="snowCard" data-mode="snow"><h3>❄ Снежки</h3><p>Новогодняя акция! 5 на 5 на снежной Dust2: у всех только снежки, три попадания — и ты выбываешь. Режим временный.</p><div class="tag">Акция • 5v5 • до 5 побед</div></div>
-    <div class="mode-card" data-mode="bhop"><h3>Бхоп</h3><p>Только прыжки: без ботов и урона. Скорость набирается стрейфами: в воздухе жми вбок и плавно поворачивай камеру туда же, как в CS.</p><div class="tag">прыжки • можно с другом</div></div>
-    <div class="mode-card" data-mode="classic"><h3>Классический</h3><p>5 на 5. До 8 раундов, победа — 5 раундов. Магазины бесконечные.</p><div class="tag">5v5 • до 5 побед</div></div>
+  <div class="mode-sec"><h3 class="sec-title">Ранговый</h3><div class="grid">
     <div class="mode-card" data-mode="comp"><h3>Соревновательный</h3><p>5 на 5. Закуп за деньги, награды за килл, звания. Победа — 9 раундов.</p><div class="tag">5v5 • ранги</div></div>
     <div class="mode-card" data-mode="wingman"><h3>Напарники</h3><p>2 на 2 на Dust2 2x2 или Inferno 2x2. Закуп за деньги, звания. Победа — 9 раундов.</p><div class="tag">2v2 • ранги</div></div>
+  </div><div id="rankSlot"></div></div>
+  <div class="mode-sec"><h3 class="sec-title">Тренировка</h3><div class="grid">
+    <div class="mode-card" data-mode="train"><h3>Тренировка</h3><p>Разминка против слабых ботов: все против всех, без раундов, после гибели возрождаешься через пару секунд. Магазины бесконечные, оружие можно менять в любой момент. Любая карта.</p><div class="tag">без раундов • слабые боты • ∞ патроны</div></div>
+    <div class="mode-card" data-mode="bhop"><h3>Бхоп</h3><p>Только прыжки: без ботов и урона. Скорость набирается стрейфами: в воздухе жми вбок и плавно поворачивай камеру туда же, как в CS.</p><div class="tag">прыжки • можно с другом</div></div>
+  </div></div>
+  <div class="mode-sec"><h3 class="sec-title">Классические</h3><div class="grid">
+    <div class="mode-card" data-mode="classic"><h3>Классический</h3><p>5 на 5. До 8 раундов, победа — 5 раундов. Магазины бесконечные.</p><div class="tag">5v5 • до 5 побед</div></div>
     <div class="mode-card" data-mode="duel"><h3>Дуэли</h3><p>2 на 2 на карте AWP 2x2: у всех AWP и пистолет. Победа — 8 раундов.</p><div class="tag">2v2 • AWP</div></div>
-  </div>
-  <div id="rankSlot"></div>
+  </div></div>
+  <div class="mode-sec" id="tempSec"><h3 class="sec-title">Временные</h3><div class="grid">
+    <div class="mode-card snow-card" id="snowCard" data-mode="snow"><h3>❄ Снежки</h3><p>Новогодняя акция! 5 на 5 на снежной Dust2: у всех только снежки, три попадания — и ты выбываешь. Режим временный.</p><div class="tag">Акция • 5v5 • до 5 побед</div></div>
+  </div><p class="sec-empty" id="tempEmpty" hidden>Сейчас временных режимов нет. Они появляются по праздникам и акциям — загляни позже.</p></div>
 </div>
 
 <div id="inventory" class="overlay">
@@ -3612,29 +3657,29 @@ function torsoParts(g, M, team){
 function headParts(g, M, team){   // начало координат — центр головы, лицо смотрит в -z
   const masked = team !== 'CT';   // у Т низ лица закрыт платком
   // шея и воротник
-  oval(g, M.skin, .05,.056,.1, -.14); oval(g, M.uniform, .078,.115,.07, -.185, .85);
-  // череп, скулы, подбородок
-  ell(g, M.skin, .082,.103,.093, 0,.006,0); ell(g, M.skin, .066,.056,.058, 0,-.05,-.046); ell(g, M.skin, .045,.034,.04, 0,-.096,-.058);
-  // волосы: шапка сзади и по бокам, виски
+  oval(g, M.skin, .052,.058,.1, -.14); oval(g, M.uniform, .078,.115,.07, -.185, .85);
+  // череп; нижняя часть лица и подбородок сидят глубже лба (профиль человека, а не морды)
+  ell(g, M.skin, .083,.102,.092, 0,.008,0); ell(g, M.skin, .064,.06,.07, 0,-.05,-.012); ell(g, M.skin, .038,.03,.04, 0,-.098,-.04);
   ell(g, M.hair, .086,.07,.1, 0,.04,.014);
-  // нос (у закрытого платком — только спинка), глаза с белками и зрачками, брови, уши
-  block(g, M.skin, .02,.05,.03, 0,-.004,-.09);
-  if (!masked) ell(g, M.skin, .016,.014,.016, 0,-.03,-.105);
+  // надбровные дуги, нос (спинка и небольшой кончик), глаза чуть утоплены, брови, уши
+  ell(g, M.skin, .066,.011,.018, 0,.036,-.086);
+  block(g, M.skin, .016,.045,.02, 0,-.004,-.092);
+  if (!masked) ell(g, M.skin, .011,.011,.012, 0,-.028,-.097);
   for (const s of [-1,1]) {
-    ell(g, M.eye, .0155,.0095,.008, s*.036,.022,-.086); ell(g, M.boot, .0075,.0075,.005, s*.036,.022,-.0925);
-    block(g, M.hair, .042,.0085,.012, s*.036,.044,-.09);
-    ell(g, M.skin, .014,.03,.02, s*.083,-.005,.012);
+    ell(g, M.eye, .0125,.0075,.006, s*.035,.022,-.087); ell(g, M.boot, .006,.006,.0045, s*.035,.022,-.0905);
+    block(g, M.hair, .04,.007,.01, s*.035,.04,-.088);
+    ell(g, M.skin, .013,.03,.02, s*.083,-.005,.012);
   }
-  if (!masked) { block(g, M.lip, .045,.009,.012, 0,-.064,-.088); block(g, M.skin, .05,.008,.01, 0,-.074,-.086); }
+  if (!masked) { block(g, M.lip, .04,.007,.008, 0,-.062,-.082); block(g, M.skin, .044,.006,.008, 0,-.071,-.08); }
   if (team === 'CT') {
-    // шлем надет выше бровей и не закрывает глаза; ремешок, планка под ПНВ, рельсы, наушники, очки сдвинуты на лоб
+    // шлем выше бровей, ремешок, планка под ПНВ, рельсы, небольшие наушники, очки сдвинуты на лоб
     ell(g, M.helmet, .112,.078,.126, 0,.082,.012); block(g, M.helmet, .2,.022,.06, 0,.07,-.116);
     oval(g, M.boot, .113,.113,.02, .066, 1.12);
     block(g, M.boot, .05,.05,.035, 0,.11,-.12);
     for (const s of [-1,1]) {
-      block(g, M.boot, .016,.05,.13, s*.108,.052,.01); ell(g, M.boot, .03,.05,.055, s*.112,-.015,.025);
+      block(g, M.boot, .016,.05,.13, s*.108,.052,.01); ell(g, M.boot, .02,.034,.04, s*.112,-.012,.028);
       block(g, M.lens, .07,.032,.018, s*.042,.094,-.11);
-      block(g, M.boot, .008,.07,.008, s*.088,-.03,-.03);   // подбородочный ремень
+      block(g, M.boot, .006,.07,.006, s*.085,-.03,-.03);   // подбородочный ремень
     }
     block(g, M.boot, .17,.012,.02, 0,.094,-.11);
   } else {
@@ -3682,6 +3727,7 @@ function poseParts(g, M, kind, id){
 }
 
 // ===== БОЙЦЫ ИЗ МОДЕЛЕЙ: CS 1.6 .mdl → player_<ключ>.js (кости, текстуры, анимации). Скелет и кожа считаются без THREE =====
+const USE_MDL_PLAYERS = false;   // бойцы из .mdl-моделей выключены по просьбе владельца; true — вернёт их (нужны файлы player_*.js)
 const PLAYER_TEAM = { CT:['elite_leet','elite_terror','elite_guerilla'], T:['street_leet','street_terror','street_guerilla','street_arctic'] };
 const PLAYER_FIRST = ['elite_leet','street_leet','street_terror','carl','umbrella'];   // грузятся сразу, остальные следом
 const playerData = {};
@@ -3711,6 +3757,7 @@ function loadPlayer(key){
 }
 // какая модель достаётся бойцу: VIP-агент — своя, обычный — одна из моделей команды по номеру бойца
 function mdlPlayerKey(team, agent, seed = ''){
+  if (!USE_MDL_PLAYERS) return null;
   const A = AGENTS[agent]; if (A?.mdl) { loadPlayer(A.mdl); return A.mdl; }
   const list = PLAYER_TEAM[team]; if (!list) return null;
   const h = [...String(seed)].reduce((a, c) => (a*31 + c.charCodeAt(0)) >>> 0, 7), want = list[h % list.length];
@@ -3877,7 +3924,7 @@ function mdlFighterStep(f, dt){
 }
 // всё грузится сразу при открытии меню: бойцы, все ножи, гранаты, бомба, а модели оружия собираются заранее по одной, чтобы не подвисало
 setTimeout(() => {
-  for (const k of [...PLAYER_FIRST, ...PLAYER_TEAM.CT, ...PLAYER_TEAM.T]) loadPlayer(k);
+  if (USE_MDL_PLAYERS) for (const k of [...PLAYER_FIRST, ...PLAYER_TEAM.CT, ...PLAYER_TEAM.T]) loadPlayer(k);
   for (const k of MDL_KINDS) loadKnife(k);
   try { bombLoadModel(); } catch (e) { console.warn(e); }
   Object.keys(WEAPONS).filter(id => WEAPONS[id].slot === 'primary' || WEAPONS[id].slot === 'pistol').forEach((id, i) => setTimeout(() => {
@@ -3927,7 +3974,7 @@ const SKILL = {
   turn:[3.5,5.5,8.5,13],   // скорость поворота, рад/с
   nade:[.2,.4,.65,.9]      // охота кидать гранаты
 };
-const skill = k => SKILL[k][settings.difficulty] ?? SKILL[k][1];
+const skill = k => SKILL[k][state.mode === 'train' ? Math.max(0, (settings.difficulty ?? 1) - 1) : settings.difficulty] ?? SKILL[k][1];
 const KNIFE_RANGE = 2.1;
 const pick = list => list[Math.floor(Math.random()*list.length)];
 const angleDiff = (a, b) => Math.atan2(Math.sin(a-b), Math.cos(a-b));
@@ -3979,7 +4026,7 @@ function createBot(rec, spawn){
 function updateHPBar(b){
   const r = Math.max(0, b.health/100), c = b.ctx;
   c.clearRect(0,0,256,64);
-  if (state.mode !== 'dm' && b.team === state.team) {
+  if (!isDM() && b.team === state.team) {
     c.font = 'bold 28px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(b.name, 128, 24);
     c.fillStyle = b.team === 'CT' ? '#8cc4ff' : '#ffd27a'; c.fillText(b.name, 128, 24);
@@ -3995,7 +4042,7 @@ function clearBots(){
 const playerActor = { isPlayer:true, get id(){ return net.id; }, get name(){ return playerNick(); } };
 const isAlive = a => a.isPlayer ? state.alive : a.alive;
 const teamOf = a => a.isPlayer ? state.team : a.team;
-const isEnemy = (a,b) => a !== b && (state.mode === 'dm' || teamOf(a) !== teamOf(b));
+const isEnemy = (a,b) => a !== b && (isDM() || teamOf(a) !== teamOf(b));
 const posOf = a => a.isPlayer ? player.pos : a.group.position;
 function eyeOf(a){ const p = posOf(a); return new THREE.Vector3(p.x, p.y + (a.isPlayer ? player.eye : 1.66), p.z); }
 
@@ -4036,7 +4083,7 @@ function botThink(b){
     const spot = best ? posOf(best) : b.memory > 1.5 ? b.lastSeen : null;
     if (spot) {
       const d = p.distanceTo(spot);
-      const allyNear = state.mode !== 'dm' && [playerActor, ...state.bots]
+      const allyNear = !isDM() && [playerActor, ...state.bots]
         .some(a => a !== b && isAlive(a) && !isEnemy(b,a) && posOf(a).distanceTo(spot) < 7);
       if (d > 9 && d < 26 && !allyNear && Math.random() < skill('nade') * (best ? .06 : .22)) {
         b.windup = .6; b.nadePoint = onFloor(spot); botEquip(b, 'nade');
@@ -4275,7 +4322,7 @@ function hurt(target, amount, from, info){
   if (target.isPlayer) damagePlayer(amount, from, info); else damageBot(target, amount, from, info);
 }
 function damagePlayer(amount, from, info){
-  if (isBhop() || dancing() || !state.inGame || !state.alive || (!state.roundActive && state.mode !== 'dm')) return;
+  if (isBhop() || dancing() || !state.inGame || !state.alive || (!state.roundActive && !isDM())) return;
   const armored = state.armor > 0, armor = { armor:state.armor };
   amount = throughArmor(armor, amount, info); state.armor = armor.armor;
   state.playerHP -= amount;
@@ -4289,12 +4336,12 @@ function damagePlayer(amount, from, info){
     showKill(from, playerActor, info);
     state.fireHeld = false; setScoped(false);
     showBigMsg('ВЫ УБИТЫ', 1.5);
-    if (state.mode === 'dm') later(2.5, respawnPlayer); else { later(1.6, startSpectate); checkRoundEnd(); }
+    if (isDM()) later(2.5, respawnPlayer); else { later(1.6, startSpectate); checkRoundEnd(); }
   }
   updateHUD();
 }
 function damageBot(b, amount, from, info){
-  if (isBhop() || !b.alive || (!state.roundActive && state.mode !== 'dm')) return;
+  if (isBhop() || !b.alive || (!state.roundActive && !isDM())) return;
   b.health -= throughArmor(b, amount, info); updateHPBar(b);
   if (from.isPlayer) showHit(b.health <= 0);
   // получил урон — разворачивается на обидчика
@@ -4310,7 +4357,7 @@ function killBot(b, from, info){
   showKill(from, b, info);
   if (from.isPlayer) { state.playerKills++; SFX.play('kill'); addStat(info.weapon); } else if (from !== b) from.rec.kills++;
   if (isEnemy(from, b)) reward(from, killReward(info.weapon));
-  if (state.mode === 'dm') later(2.5, () => { resetBot(b, safeSpawn(b)); b.sprite.visible = true; });
+  if (isDM()) later(2.5, () => { resetBot(b, safeSpawn(b)); b.sprite.visible = true; });
   else checkRoundEnd();
   updateHUD();
 }
@@ -4332,7 +4379,7 @@ function safeSpawn(who){
 }
 const aliveCount = team => (state.alive && state.team === team ? 1 : 0) + state.bots.filter(b => b.alive && b.team === team).length;
 function checkRoundEnd(){
-  if (!state.roundActive || state.mode === 'dm' || isBhop() || (net.match && !net.host)) return;
+  if (!state.roundActive || isDM() || isBhop() || (net.match && !net.host)) return;
   if (bombCheck()) return;
   if (!aliveCount('T')) endRound('CT'); else if (!aliveCount('CT')) endRound('T');
 }
@@ -4399,11 +4446,11 @@ function startRound(){
   if (isEco() && state.round > 1) saveBotKits();
   bombClear(); clearDrops(); stopSpectate(); clearBots(); clearGrenades(); bsp?.reset(); setSleeves(state.team); useTeamLoadout(state.team); applySkinToAll(); loadKnife(teamKnife());
   if (isBhop()) startBhop();
-  else if (state.mode === 'dm') {
+  else if (isDM()) {
     const spots = bsp ? [...bsp.spawns.DM].sort(() => Math.random() - .5) : SPAWNS.DM;
     resetPlayer(spots[0]);
     state.roster.forEach((rec,i) => state.bots.push(createBot(rec, spots[i+1])));
-    state.roundTimer = 0; showBigMsg('DEATHMATCH', 1.5);
+    state.roundTimer = 0; showBigMsg(state.mode === 'train' ? 'ТРЕНИРОВКА' : 'DEATHMATCH', 1.5);
   } else {
     if (net.match) {   // места на старте раздал хост
       resetPlayer(spawnAt(state.team, net.slot), kit);
@@ -4469,7 +4516,7 @@ function finishReload(){
   const w = gunState(); state.reloading = false;
   if (!w) return;
   const n = Math.min(WEAPONS[w.id].mag - w.ammo, w.reserve);
-  w.ammo += n; w.reserve = state.mode === 'classic' ? WEAPONS[w.id].reserve : w.reserve - n; updateHUD();   // в классическом бою магазины бесконечные
+  w.ammo += n; w.reserve = infMags() ? WEAPONS[w.id].reserve : w.reserve - n; updateHUD();   // в классическом бою магазины бесконечные
 }
 const ZOOM_FOV = [0, 30, 12];   // без прицела, первое и второе приближение
 function setScoped(level){
@@ -5761,7 +5808,7 @@ function bombTimeout(){
 // правила окончания раунда; true — обработано бомбой
 // ---- камера на бомбу: когда бомбу поставили, а ты уже убит, или когда не осталось живых напарников ----
 function bombCamStart(){
-  if (!state.inGame || state.alive || state.mode === 'dm' || !bomb.pos || net.match) return;
+  if (!state.inGame || state.alive || isDM() || !bomb.pos || net.match) return;
   if (!state.spec) { state.spec = { target:null, view:'eyes', wait:null, model:null, label:'' }; $('gameHUD').classList.add('spectating'); releaseAll(); }
   const s = state.spec; hideSpecModel();
   if (s.target?.alive) s.target.group.visible = true;
@@ -5911,6 +5958,8 @@ function bombUi(){
 const SNOW_UNTIL = Date.UTC(2027, 0, 20);   // акция идёт до 20 января; потом карточка режима пропадает
 const snowOpen = () => Date.now() < SNOW_UNTIL;
 const isSnow = () => state.mode === 'snow';
+const isDM = () => state.mode === 'dm' || state.mode === 'train';   // без раундов: смерть — возрождение через пару секунд
+const infMags = () => state.mode === 'classic' || state.mode === 'train';   // магазины бесконечные
 const SNOW_DMG = { body:34, head:68 };
 const nadeCnt = k => k === 'snow' ? '∞' : (state.nades[k] || 0);
 const SNOW_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="28" viewBox="0 0 40 28"><circle cx="20" cy="14" r="11" fill="#eaf6ff" stroke="#fff" stroke-width="1.5"/><circle cx="16" cy="11" r="3" fill="#fff"/></svg>');
@@ -5980,8 +6029,6 @@ function horn(g, mat, x, y, z, rz, len = .13){
 }
 const AGENTS = {
   default:{ name:'Стандартный боец' },
-  carl:{ name:'Карл Джонсон', price:300, desc:'Уличный боец из Лос-Сантоса: майка, джинсы, кроссовки', mdl:'carl' },
-  umbrella:{ name:'Солдат Umbrella', price:350, desc:'Чёрная экипировка, шлем с белым визором и знак корпорации', mdl:'umbrella' },
   phantom:{ name:'Фантом', price:200, desc:'Чёрный костюм, капюшон и неоновый визор',
     colors:{ uniform:0x15171d, pants:0x0f1116, vest:0x232733, helmet:0x0c0d12, mask:0x101218, glove:0x0b0c0f, boot:0x08080a },
     head(g, M){
@@ -6421,7 +6468,7 @@ const BOT_NICKS = ['Shadow','Бобр','Frost','Пельмень','zxc_Nikita','
 function newRoster(){
   if (isBhop()) return [];   // на бхопе ботов нет
   const names = [...BOT_NICKS].sort(() => Math.random() - .5), mine = rankIndex(rankData().rating);
-  const teams = state.mode === 'dm' ? Array.from({ length:9 }, (_,i) => i%2 ? 'CT' : 'T')
+  const teams = isDM() ? Array.from({ length:state.mode === 'train' ? 5 : 9 }, (_,i) => i%2 ? 'CT' : 'T')
     : [...Array(modeInfo().size-1).fill(state.team), ...Array(modeInfo().size).fill(state.enemyTeam)];
   return teams.map((team,i) => ({ team, name:names[i], kills:0, deaths:0, money:ECO.start, primary:null, pistol:null, nade:0,
     rank:Math.max(0, Math.min(RANKS.length-1, mine + Math.floor(Math.random()*4) - 1)) }));
@@ -6432,7 +6479,7 @@ const ECO = { start:800, max:16000, win:3250, loss:1900, buyTime:20 };
 const PRICES = { kit:400, m4a4:2900, m4a1:2900, ak47:2700, scout:1700, awp:4750, deagle:700, revolver:600, usp:200, glock:200, he:300, flash:200, smoke:300, molotov:400, decoy:50 };
 const killReward = weapon => weapon === 'awp' ? 100 : 300;
 // size — игроков в команде, win/max — раунды, maps — на каких картах идёт режим (остальные — на любой)
-const MODE_INFO = { dm:{ size:5 }, classic:{ size:5, win:5, max:8 }, comp:{ size:5, win:9, max:16, eco:true },
+const MODE_INFO = { dm:{ size:5 }, train:{ size:5 }, classic:{ size:5, win:5, max:8 }, comp:{ size:5, win:9, max:16, eco:true },
   wingman:{ size:2, win:9, max:16, eco:true, maps:['dust2','inferno'] }, duel:{ size:2, win:8, max:15, maps:['awp'] },
   bhop:{ size:8, maps:['bhop'] }, snow:{ size:5, win:5, max:8, maps:['snow'] } };
 const modeInfo = () => MODE_INFO[state.mode] || MODE_INFO.classic;
@@ -6574,7 +6621,7 @@ function renderProfile(){
 // ===== СЛЕЖКА ЗА ТИММЕЙТАМИ ПОСЛЕ СМЕРТИ =====
 const mates = () => state.bots.filter(b => b.alive && b.team === state.team);
 function startSpectate(){
-  if (!state.inGame || state.alive || state.mode === 'dm' || state.spec) return;
+  if (!state.inGame || state.alive || isDM() || state.spec) return;
   const list = mates(); if (!list.length) return;
   state.spec = { target:null, view:'eyes', wait:null, model:null, label:'' };
   $('gameHUD').classList.add('spectating'); releaseAll();
@@ -7010,6 +7057,70 @@ function buyCase(id){
   if (!pay(c.cur, c.price)) return;
   loot[c.field]++; saveLoot(); SFX.play('ui'); $('caseWin').textContent = `${c.name} куплен. Открой сейчас или позже в инвентаре`; renderInventory();
 }
+// ===== ОТКРЫТИЕ КЕЙСА, как в CS: рулетка на весь экран с жёлтой линией, затем карточка выпавшего предмета =====
+let caseStageEl = null;
+function caseStage(){
+  if (caseStageEl) return caseStageEl;
+  const el = document.createElement('div'); el.id = 'caseStage'; el.hidden = true;
+  el.innerHTML = '<div class="cs-art"><canvas width="240" height="160"></canvas></div>'
+    + '<div class="cs-top"><b>Открыть контейнер</b><span class="cs-sub"></span><small>Контейнер можно открыть только один раз</small></div>'
+    + '<div class="cs-reel"><div class="cs-strip"></div><i class="cs-line"></i><u class="cs-mark up"></u><u class="cs-mark down"></u></div>'
+    + '<div class="cs-win" hidden><div class="cs-glow"></div><div class="cs-rar"></div><div class="cs-pic"></div><b class="cs-name"></b><span class="cs-tier"></span><p class="cs-note"></p></div>'
+    + '<div class="cs-bar"><span class="cs-key"></span><span class="cs-btns"><button class="cs-skip" type="button">Пропустить</button><button class="cs-more" type="button" hidden></button><button class="cs-close" type="button" disabled>Закрыть</button></span></div>';
+  document.body.appendChild(el); return caseStageEl = el;
+}
+function runCaseStage(id, c, won){
+  const el = caseStage(), $$ = q => el.querySelector(q), strip = $$('.cs-strip'), reel = $$('.cs-reel'), win = $$('.cs-win');
+  const closeBtn = $$('.cs-close'), skipBtn = $$('.cs-skip'), moreBtn = $$('.cs-more');
+  const art = $$('.cs-art canvas'); art.getContext('2d').clearRect(0, 0, 240, 160); drawCaseArt(art, id);
+  $$('.cs-sub').textContent = `Открыть Кейс «${c.name}»`;
+  $$('.cs-key').textContent = `Кейс «${c.name}» • осталось: ${loot[c.field]}`;
+  win.hidden = true; win.classList.remove('show'); reel.classList.remove('done'); strip.textContent = '';
+  closeBtn.disabled = true; skipBtn.hidden = false; moreBtn.hidden = true;
+  const WIN = 44, TOTAL = 52;
+  for (let i=0;i<TOTAL;i++) {   // соседи на ленте — по тем же шансам, что и у кейса
+    const it = i === WIN ? won : rollCase(id, Math.random, true), card = lootCard(it);
+    card.style.setProperty('--c', lootColor(it)); if (i === WIN) card.classList.add('prize'); strip.appendChild(card);
+  }
+  el.hidden = false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
+  strip.style.transform = 'translate3d(0,0,0)';
+  const cardW = strip.children[0].offsetWidth, STEP = strip.children[1].offsetLeft - strip.children[0].offsetLeft, centerX = reel.clientWidth/2;
+  const target = WIN*STEP + cardW/2 + (Math.random() - .5)*cardW*.8 - centerX;   // не всегда ровно по центру, как в CS
+  const DUR = 7200, t0 = performance.now() + 450;   // небольшая пауза перед стартом
+  let skip = false, done = false, lastIdx = -1, lastTick = 0;
+  skipBtn.onclick = () => { skip = true; };
+  const finish = () => {
+    if (done) return; done = true;
+    strip.style.transform = `translate3d(${-target}px,0,0)`; reel.classList.add('done'); skipBtn.hidden = true;
+    const tier = tierOf(won), col = lootColor(won); SFX.play(tier >= 3 ? 'upwin' : 'rankup');
+    $$('.cs-pic').textContent = ''; $$('.cs-pic').appendChild(lootCanvas(won));
+    $$('.cs-name').textContent = lootName(won); $$('.cs-name').style.color = col;
+    $$('.cs-tier').textContent = TIER_NAMES[tier] + (won.st ? ' • StatTrak™' : ''); $$('.cs-tier').style.color = col;
+    $$('.cs-note').textContent = `Из кейса «${c.name}» • уже в инвентаре`;
+    win.style.setProperty('--c', col); win.dataset.tier = tier;
+    setTimeout(() => { win.hidden = false; void win.offsetWidth; win.classList.add('show'); }, 900);
+    setTimeout(() => {
+      caseSpinning = false; closeBtn.disabled = false;
+      const left = LOOT.filter(it => c.tiers[tierOf(it)] && !loot.owned.includes(itemId(it))).length;
+      if (loot[c.field] > 0 && left) { moreBtn.hidden = false; moreBtn.textContent = `Открыть ещё (${loot[c.field]})`; }
+      $('caseWin').innerHTML = `Выпало: <b style="color:${col}">${lootName(won)}</b> — уже в инвентаре`;
+      renderCases(); renderInventory();
+    }, 1500);
+  };
+  const frame = now => {
+    if (done) return;
+    let t = skip ? 1 : Math.max(0, Math.min(1, (now - t0)/DUR));
+    const x = target*(1 - Math.pow(1 - t, 4));
+    strip.style.transform = `translate3d(${-x}px,0,0)`;
+    const idx = Math.floor((x + centerX)/STEP);   // какая карточка под линией
+    if (idx !== lastIdx) { lastIdx = idx; if (now - lastTick > 55 && t < 1) { lastTick = now; SFX.play('ui'); } }
+    if (t < 1) requestAnimationFrame(frame); else finish();
+  };
+  requestAnimationFrame(frame);
+  const close = () => { if (!done || closeBtn.disabled) return; el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 260); };
+  closeBtn.onclick = () => { SFX.play('ui'); close(); };
+  moreBtn.onclick = () => { SFX.play('ui'); el.hidden = true; openCase(id); };
+}
 function openCase(id){
   const c = CASES[id];
   if (caseSpinning || !loot[c.field]) return;
@@ -7018,18 +7129,7 @@ function openCase(id){
   // предмет засчитывается сразу, чтобы не пропал, если закрыть окно во время прокрутки
   loot[c.field]--; loot.owned.push(itemId(won)); saveLoot();
   caseSpinning = true; renderCases(); $('caseWin').textContent = '';
-  const reel = $('caseReel'), strip = $('caseStrip'), WIN = 32, STEP = 138;
-  reel.hidden = false; strip.textContent = '';
-  for (let i=0;i<WIN+6;i++) strip.appendChild(lootCard(i === WIN ? won : rollCase(id, Math.random, true)));   // соседи на ленте — по тем же шансам
-  strip.style.transition = 'none'; strip.style.transform = 'translateX(0)'; strip.offsetWidth;
-  reel.scrollIntoView({ block:'nearest' });
-  strip.style.transition = 'transform 5s cubic-bezier(.12,.7,.12,1)';
-  strip.style.transform = `translateX(${reel.clientWidth/2 - (WIN*STEP + 65) + (Math.random()-.5)*90}px)`;
-  setTimeout(() => {
-    caseSpinning = false; SFX.play(tierOf(won) >= 3 ? 'upwin' : 'rankup');
-    $('caseWin').innerHTML = `Выпало: <b style="color:${lootColor(won)}">${lootName(won)}</b> — уже в инвентаре`;
-    renderInventory();
-  }, 5200);
+  runCaseStage(id, c, won);
 }
 for (const [id, c] of Object.entries(CASES)) {
   $('caseList').insertAdjacentHTML('beforeend', `<div class="case-box" id="case_${id}"><canvas width="240" height="160"></canvas><div><b></b><p>${c.note}</p><div class="case-btns"><button class="btn btn-primary" data-buy-case="${id}"></button><button class="btn" data-open-case="${id}"></button></div></div></div>`);
@@ -7822,7 +7922,7 @@ function showBigMsg(text, sec){
 }
 function updateHUD(){
   if (!state.weapons.pistol) return;
-  const dm = state.mode === 'dm';
+  const dm = isDM();
   $('lblCT').textContent = dm ? 'У' : 'CT'; $('lblT').textContent = dm ? 'С' : 'T';
   $('scoreCT').textContent = dm ? state.playerKills : state.scoreCT;
   $('scoreT').textContent = dm ? state.playerDeaths : state.scoreT;
@@ -7833,7 +7933,7 @@ function updateHUD(){
   const w = gunState();
   $('ammoMag').textContent = w ? w.ammo : state.currentSlot === 'grenade' ? state.nades[state.nadeKind] || 0 : '∞';
   $('ammoMag').classList.toggle('empty', !!w && !w.ammo);
-  $('ammoRes').textContent = state.reloading ? 'перезарядка…' : w ? '/ ' + (state.mode === 'classic' ? '∞' : w.reserve) : state.currentSlot === 'grenade' ? NADES[state.nadeKind].short : '';
+  $('ammoRes').textContent = state.reloading ? 'перезарядка…' : w ? '/ ' + (infMags() ? '∞' : w.reserve) : state.currentSlot === 'grenade' ? NADES[state.nadeKind].short : '';
   $('moneyNum').textContent = '$' + state.money;
   const kills = botLook ? null : state.currentSlot === 'knife' ? statOf('knife') : w ? statOf(w.id) : null;
   $('stNum').textContent = kills === null ? '' : `StatTrak ${kills}`;
@@ -7845,11 +7945,11 @@ function updateTimer(){
   const t = Math.max(0, Math.ceil(state.roundTimer));
   const clock = `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
   if ($('roundTimer').textContent !== clock) $('roundTimer').textContent = clock;
-  const urgent = state.mode !== 'dm' && !isBhop() && t <= 10;
+  const urgent = !isDM() && !isBhop() && t <= 10;
   $('roundTimer').classList.toggle('urgent', urgent);
   if (urgent && t > 0 && state.roundActive && state.lastTick !== t) { state.lastTick = t; SFX.play('tick'); }
   const buying = isEco() && canBuyNow();
-  const label = isBhop() ? `СКОРОСТЬ ${Math.round((player.hop?.speed || 0)/10)*10}` : state.mode === 'dm' ? 'DEATHMATCH' : buying ? `ЗАКУПКА ${buyLeft()} с` : `РАУНД ${state.round}`;
+  const label = isBhop() ? `СКОРОСТЬ ${Math.round((player.hop?.speed || 0)/10)*10}` : isDM() ? (state.mode === 'train' ? 'ТРЕНИРОВКА' : 'DEATHMATCH') : buying ? `ЗАКУПКА ${buyLeft()} с` : `РАУНД ${state.round}`;
   if ($('roundLabel').textContent !== label) $('roundLabel').textContent = label;
   $('bShop').classList.toggle('on', buying && inBuyZone());
 }
@@ -8226,9 +8326,9 @@ function openBoard(){
   const comp = isEco();
   const rows = [{ who:playerActor, team:state.team, kills:state.playerKills, deaths:state.playerDeaths, alive:state.alive, money:state.money, rank:rankIndex(rankData().rating), me:true },
     ...state.bots.map(b => ({ who:b, team:b.team, kills:b.rec.kills, deaths:b.rec.deaths, alive:b.alive, money:b.rec.money, rank:b.rec.rank }))]
-    .sort((a,b) => (state.mode === 'dm' ? 0 : (b.team === state.team) - (a.team === state.team)) || b.kills - a.kills);
+    .sort((a,b) => (isDM() ? 0 : (b.team === state.team) - (a.team === state.team)) || b.kills - a.kills);
   $('boardBody').innerHTML = `<h3>Таблица • ${state.map === 'arena' ? 'Арена' : MAPS[state.map].name}</h3><table><tr><th>Игрок</th>${comp ? '<th>Звание</th>' : ''}<th>Команда</th>${comp ? '<th>$</th>' : ''}<th>У</th><th>С</th></tr>` +
-    rows.map(r => `<tr class="${r.me?'me':''} ${r.alive?'':'dead'}"><td>${nameTag(r.who)}</td>${comp ? `<td>${rankBadge(r.rank)}</td>` : ''}<td>${state.mode==='dm'?'—':r.team}</td>${
+    rows.map(r => `<tr class="${r.me?'me':''} ${r.alive?'':'dead'}"><td>${nameTag(r.who)}</td>${comp ? `<td>${rankBadge(r.rank)}</td>` : ''}<td>${isDM()?'—':r.team}</td>${
       comp ? `<td>${r.team === state.team ? '$' + r.money : '—'}</td>` : ''}<td>${r.kills}</td><td>${r.deaths}</td></tr>`).join('') + '</table>';
   openPanel('board');
 }
@@ -8408,20 +8508,24 @@ const NEWS = [
   { ver:88, items:[
     'В лобби боец больше не перезаряжает оружие: он только держит его и иногда осматривает',
   ] },
-  { ver:89, items:[
-    'Новые бойцы из настоящих моделей: КТ — «Элита», Т — «Уличные», с настоящей ходьбой, бегом, прицеливанием, перезарядкой и падением при смерти',
-    'Два новых VIP-агента: Карл Джонсон и Солдат Umbrella',
-    'В лобби боец перезаряжает оружие настоящей анимацией',
-  ] },
-  { ver:90, items:[
-    'Все модели бойцов загружаются сразу при входе в меню, без ожидания в лобби и в бою',
-  ] },
   { ver:91, items:[
-    'Все модели грузятся сразу при входе в меню: бойцы, все ножи, гранаты, бомба и оружие',
+    'Все модели грузятся сразу при входе в меню: все ножи, гранаты, бомба и оружие',
   ] },
   { ver:92, items:[
     'Перезарядка от первого лица стала живее: оружие поднимается с лёгким перелётом, старый магазин падает вниз, при вставке магазина оружие вздрагивает, при передёргивании затвора есть отдача',
     'У AWP и скаута теперь тоже настоящая перезарядка: левая рука достаёт магазин и вставляет новый',
+  ] },
+  { ver:93, items:[
+    'Прежние бойцы вернулись',
+    'Новое лицо у бойцов: нормальный профиль — лоб, надбровные дуги, небольшой нос, губы и подбородок, без «морды»',
+  ] },
+  { ver:94, items:[
+    'Режимы по разделам: Ранговый, Тренировка, Классические, Временные',
+    'Новая Тренировка: разминка против слабых ботов, все против всех, без раундов, возрождение через пару секунд, бесконечные магазины, оружие можно менять когда угодно',
+  ] },
+  { ver:94, items:[
+    'Открытие кейса как в CS: рулетка на весь экран с размытым фоном и жёлтой линией, щелчки при прокрутке, плавная остановка и карточка выпавшего предмета',
+    'После открытия можно сразу открыть ещё один кейс или пропустить прокрутку',
   ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
@@ -8432,7 +8536,7 @@ function showNews(){
   $('newsList').innerHTML = fresh.map(n => (fresh.length > 1 ? `<li class="nv">Версия ${n.ver}</li>` : '') + n.items.map(t => `<li>${t}</li>`).join('')).join('');
   $('news').classList.add('open'); settings.seenNews = NEWS_VER; saveSettings();
 }
-{ const c = $('snowCard'); if (c && !snowOpen()) c.style.display = 'none'; }
+{ const c = $('snowCard'); if (c && !snowOpen()) { c.style.display = 'none'; $('tempEmpty').hidden = false; } }   // нет акций — в «Временных» пишем, что режимов пока нет
 setTimeout(showNews, 2500);
 
 // ---- настройки по разделам ----
@@ -8782,7 +8886,7 @@ function step(dt){
     if ((t.t -= dt) <= 0) { timers.splice(timers.indexOf(t),1); t.fn(); }
   }
   if (!state.inGame) return;
-  if (state.mode === 'dm' || isBhop()) state.roundTimer += dt;
+  if (isDM() || isBhop()) state.roundTimer += dt;
   else if (state.roundActive && (state.roundTimer -= dt) <= 0) {
     // время вышло: побеждает команда, где больше живых, при равенстве — CT
     if (!bombTimeout()) endRound(aliveCount('T') > aliveCount('CT') ? 'T' : 'CT');
