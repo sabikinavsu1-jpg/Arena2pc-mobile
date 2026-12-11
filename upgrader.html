@@ -688,33 +688,6 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
 body:not(.editing) #bDrop.off{display:none}
 #newsList .nv{list-style:none;font-weight:700;color:var(--accent);margin:8px 0 2px}
 .snow-card{border-color:#8fd3ff!important;background:linear-gradient(135deg,rgba(80,150,220,.35),rgba(255,255,255,.08))!important}
-/* апгрейдер на компьютере: широкая раскладка вместо узкого телефонного окна */
-@media (min-width:900px) and (min-height:540px) and (hover:hover){
-  #upgrader.overlay{padding:16px 22px}
-  .site{max-width:1400px;border-radius:14px}
-  .site-head{padding:12px 24px}.site-logo{font-size:21px}.site-head .btn{padding:9px 16px;font-size:12px}
-  .site-tabs{justify-content:center;gap:8px;padding:0 24px}
-  .site-tabs button{flex:none;padding:15px 44px;font-size:13px}
-  .site-body{padding:22px 28px}
-  .chips button{padding:7px 14px;font-size:12px}
-  .shop-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-  .shop-grid button{padding:9px;font-size:13px}
-  .site .case-box canvas{width:230px;height:154px}
-  .site .case-box{justify-content:flex-start;text-align:left;gap:28px}.site .case-btns{justify-content:flex-start}
-  #upgrader [data-page="upg"]:not([hidden]){display:grid;grid-template-columns:minmax(500px,37%) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:32px;row-gap:12px;align-items:start}
-  #upgrader [data-page="upg"] .up-title{grid-column:1;grid-row:1;justify-content:flex-start;margin:0;font-size:12px}
-  #upgrader [data-page="upg"] .up-top{grid-column:1;grid-row:2;display:flex;align-items:stretch;gap:14px;max-width:none}
-  #upgrader [data-page="upg"] .up-card{min-height:200px;max-width:none;flex:1 1 140px;font-size:13px}#upgrader [data-page="upg"] .up-mid{flex:none}
-  #upgrader [data-page="upg"] .up-mid{justify-content:center}
-  .site .up-wheel{width:clamp(200px,16vw,260px);height:clamp(200px,16vw,260px)}.site .up-num b{font-size:36px}
-  #upgrader [data-page="upg"] .up-auto{grid-column:1;grid-row:3;margin:0}
-  #upgrader [data-page="upg"] #upResult{grid-column:1;grid-row:4;margin:0}
-  #upgrader [data-page="upg"] .up-note{grid-column:1;grid-row:5}
-  #upgrader [data-page="upg"] .up-lists{grid-column:2;grid-row:1 / span 5;grid-template-columns:1fr 1fr;gap:22px;max-width:none;min-width:0}
-  .site .up-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;max-height:calc(100vh - 290px);overflow-y:auto;padding-right:6px}
-  .site .up-grid .loot-card{font-size:11px}
-  .site .up-lists h3{margin-top:0}
-}
 </style>
 </head>
 <body class="uppage">
@@ -4585,14 +4558,15 @@ function shoot(){
     if (isCrouching()) spread *= .6;
   }
   const o = eyeOf(playerActor), d = viewDir(spread);
-  let best = w ? wallDist(o,d) : Math.min(2.5, wallDist(o,d)), hit = null, head = false;
+  const knifeAlt = !w && !!state.fireAlt, reach = w ? Infinity : knifeAlt ? 1.8 : 2.5;   // укол правой короче взмаха
+  let best = w ? wallDist(o,d) : Math.min(reach, wallDist(o,d)), hit = null, head = false;
   for (const b of state.bots) {
     if (!b.alive || !isEnemy(playerActor,b)) continue;
     const p = b.group.position;
     const th = raySphere(o, d, new THREE.Vector3(p.x, p.y+1.66, p.z), .17);
     const tb = rayBox(o, d, { x:p.x-.3, y:p.y, z:p.z-.3 }, { x:p.x+.3, y:p.y+1.5, z:p.z+.3 });
     const t = Math.min(th,tb);
-    if (t < best) { best = t; hit = b; head = th <= tb; }
+    if (t < best && t <= reach) { best = t; hit = b; head = th <= tb; }
   }
   if (w) noise(playerActor);
   SFX.play(w ? w.id : 'swing');
@@ -4606,7 +4580,7 @@ function shoot(){
     SFX.play(!w ? 'stab' : head ? 'headshot' : hit.armor > 0 ? 'kevlar' : 'hit');
     const height = o.y + d.y*best - hit.group.position.y;   // куда попали, по высоте от ног
     const zone = head ? 'head' : height < .88 ? 'legs' : height < 1.15 ? 'stomach' : 'chest';
-    const damage = w ? gunDamage(w.id, zone, hit.armor, best) : cfg.damage * (head ? cfg.headMul : zone === 'legs' ? .75 : 1);
+    const damage = w ? gunDamage(w.id, zone, hit.armor, best) : (knifeAlt ? 65 : 40);   // как в CS: взмах 40, укол 65
     hurt(hit, damage, playerActor, { head, zone: w ? zone : null, weapon: w ? w.id : 'knife',
       jump:!player.onGround, noscope:!!(w && cfg.scope && !state.scoped) });
   }
@@ -5105,7 +5079,7 @@ function animateNade(m){
 function startNade(){
   if (state.nade || !nadeTotal()) return;
   pickNade();
-  state.nade = { phase:'pin', t:0, released:false, thrown:false }; state.inspect = null;
+  state.nade = { phase:'pin', t:0, released:false, thrown:false, alt:!!state.fireAlt }; state.inspect = null;
   if (state.nadeKind !== 'snow') SFX.play(state.nadeKind === 'molotov' ? 'lighter' : 'pin');
 }
 function updateNadeAction(dt){
@@ -5118,7 +5092,8 @@ function updateNadeAction(dt){
   else if (n.phase === 'throw') {
     if (!n.thrown && n.t >= THROW_TIME*.3) {
       n.thrown = true; state.nades[state.nadeKind]--;
-      const snow = state.nadeKind === 'snow', vel = viewDir(0).multiplyScalar(snow ? 26 : 17); vel.y += snow ? 2 : 3.5;
+      const snow = state.nadeKind === 'snow', soft = !snow && n.alt;   // правая — мягкий навесной бросок: медленнее, выше дуга
+      const vel = viewDir(0).multiplyScalar(snow ? 26 : soft ? 9 : 17); vel.y += snow ? 2 : soft ? 5.5 : 3.5;
       launchGrenade(eyeOf(playerActor), vel, playerActor, state.nadeKind);
       SFX.play('swing'); noise(playerActor); updateHUD();
     }
@@ -5139,7 +5114,19 @@ function clearGrenades(){
   effects.forEach(removeEffect); grenades = []; effects = [];
   state.blind = 0; state.nade = null; screenEffects();
 }
+// вылет из-за укрытия: если перед глазами стена или ящик, точку вылета отодвигаем к своему телу, а не даём гранате удариться у ног
+function nadeStart(from, vel, owner){
+  if (!bsp || !owner?.isPlayer) return from;
+  const d = vel.clone().normalize(), L = .7;
+  const t = bsp.col.trace(0, from.x, from.y, from.z, from.x + d.x*L, from.y + d.y*L, from.z + d.z*L);
+  if (t.frac >= 1) return from;
+  const back = Math.max(0, L*t.frac - .12);
+  const p = new THREE.Vector3(from.x + d.x*(back - L*t.frac), from.y + d.y*(back - L*t.frac), from.z + d.z*(back - L*t.frac));
+  if (!bsp.col.solidAt(0, p.x, p.y, p.z)) return p;
+  return new THREE.Vector3(player.pos.x, player.pos.y + player.eye*.6, player.pos.z);
+}
 function launchGrenade(from, vel, owner, kind = 'he', remote){
+  if (!remote) from = nadeStart(from, vel, owner);
   if (net.match && !remote) net.send({ t:'nade', id:owner.id, from_:[from.x, from.y, from.z], vel:[vel.x, vel.y, vel.z], kind });
   const mesh = buildNade(kind); mesh.scale.setScalar(3);
   if (mesh.userData.pin) mesh.userData.pin.visible = false;
@@ -5158,13 +5145,13 @@ function flyStep(g, h){
     if (t.frac < 1) {
       const n = t.n, into = (v.x*n.x + v.y*n.y + v.z*n.z)*1.45;
       v.x -= n.x*into; v.y -= n.y*into; v.z -= n.z*into; bumped = true;
-      if (n.y > .7) { floor = true; v.x *= .75; v.z *= .75; }
+      if (n.y > .7) { floor = true; const fr = Math.exp(-3.2*h); v.x *= fr; v.z *= fr; }
     }
   } else for (const a of ['x','y','z']) {
     const old = p[a]; p[a] += v[a]*h;
     if (inSolid(p) || (a === 'y' && p.y < .12)) {
       if (a === 'y' && v.y < 0) floor = true;
-      p[a] = a === 'y' && p.y < .12 ? .12 : old; v[a] *= -.45; bumped = true; if (a === 'y') { v.x *= .75; v.z *= .75; }
+      p[a] = a === 'y' && p.y < .12 ? .12 : old; v[a] *= -.45; bumped = true; if (a === 'y') { const fr = Math.exp(-3.2*h); v.x *= fr; v.z *= fr; }
     }
   }
   if (bumped && hard > 3.5) SFX.play('bounce', { pos:p });
@@ -5179,7 +5166,7 @@ function updateGrenades(dt){
       if (cfg.snowball) {
         const who = snowHitTest(g);
         if (who) { snowDamage(g, who); g.done = true; } else if (hit.bumped || g.t >= cfg.fuse) g.done = true;
-      } else if (g.t >= cfg.fuse || cfg.impact && hit.floor || cfg.rest && hit.rest && g.t > .8) g.done = true;
+      } else if (g.t >= cfg.fuse || cfg.impact && hit.floor || cfg.rest && hit.rest && g.t > 1.6) g.done = true;
     }
     g.mesh.rotation.x += dt*Math.hypot(g.vel.x, g.vel.z)*.9; g.mesh.rotation.z += dt*Math.abs(g.vel.y)*.3;
     if (g.done) detonate(g);
@@ -6685,7 +6672,10 @@ function stopSpectate(){
 }
 function updateSpectator(dt){
   const s = state.spec; if (!s) return;
+  // мёртвый игрок не видит своих рук и оружия: прячем модель, которая осталась в руках до смерти
+  if (!state.alive && state.currentWeaponModel) hideModel(state.currentWeaponModel);
   if (s.bomb) {   // смотрим за бомбой: камера за ней, крутится пальцем
+    hideSpecModel(); if (s.model) s.model = null;
     player.pos.copy(bomb.pos); player.eye = 1.66;
     const t = Math.max(0, Math.ceil(state.roundTimer)), label = `Бомба<small>${bomb.phase === 'planted' ? 'взрыв через ' + t + ' с' : bomb.phase === 'defused' ? 'обезврежена' : 'взорвалась'}</small>`;
     if (label !== s.label) { s.label = label; $('specInfo').innerHTML = label; $('specView').textContent = 'Бомба'; }
@@ -8117,7 +8107,8 @@ function setStick(e){
   $('knob').style.transform = `translate(${x}px,${y}px)`;
   stick.x = Math.abs(x/max) < .12 ? 0 : x/max; stick.y = Math.abs(y/max) < .12 ? 0 : y/max;
 }
-const fireDown = () => { state.fireHeld = true; state.firePressed = true; };
+const fireDown = (alt = false) => { state.fireAlt = !!alt; state.fireHeld = true; state.firePressed = true; };
+const altSlot = () => state.currentSlot === 'knife' || state.currentSlot === 'grenade';   // у ножа и гранат правая кнопка — вторая атака, у оружия — прицел
 function touchStart(e){
   if (!playing()) return;
   const el = e.target.closest('.ctl');
@@ -8131,7 +8122,7 @@ function touchStart(e){
       case 'bFire': role = 'fire'; fireDown(); break;
       // левая кнопка неподвижная: стреляет, а камеру палец на ней не двигает
       case 'bFire2': role = 'firestill'; fireDown(); break;
-      case 'bAim': role = 'tap'; cycleZoom(); break;
+      case 'bAim': role = 'tap'; if (altSlot()) { fireDown(true); state.fireHeld = false; } else cycleZoom(); break;
       case 'bJump': role = 'jump'; state.jumpHeld = true; jump(); break;
       case 'bCrouch':
         // «Зажать»: сидим, пока палец на кнопке (им же можно крутить камеру); «Нажать»: вкл/выкл
@@ -8195,28 +8186,12 @@ function releaseAll(){
 const canvas = renderer.domElement;
 const locked = () => document.pointerLockElement === canvas;
 // мышь работает всегда, даже если на экране включены сенсорные кнопки
-// В APK (WebView) захват мыши недоступен: requestPointerLock там молча не срабатывает. Тогда играем без захвата, а у края экрана камера продолжает поворот.
-const isWebView = /; wv\)|\bwv\b/i.test(navigator.userAgent) || !!window.Capacitor || !!window.cordova;
-let wasLocked = false, everLocked = false, lockFails = 0, noLock = isWebView, lockTry = 0, mouseX = -1, mouseY = -1;
+let wasLocked = false, everLocked = false, lockFails = 0, noLock = false;
 function lockFailed(){ if (!everLocked && ++lockFails >= 2) noLock = true; }
 function lockMouse(){
   if (lastInput !== 'mouse' || locked()) return;
   if (!canvas.requestPointerLock) { noLock = true; return; }
-  const my = ++lockTry;
-  try {
-    const r = canvas.requestPointerLock({ unadjustedMovement:true });
-    r?.catch?.(() => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { lockFailed(); } });
-  } catch { try { canvas.requestPointerLock(); } catch { lockFailed(); } }
-  // тихий отказ (нет ни ошибки, ни захвата): переходим на мышь без захвата, чтобы клик не «съедался»
-  setTimeout(() => { if (my === lockTry && !locked() && !everLocked) noLock = true; }, 450);
-}
-// мышь без захвата: когда курсор упёрся в край экрана, камера продолжает поворачиваться
-function edgeTurn(dt){
-  if (!noLock || lastInput !== 'mouse' || !playing() || mouseX < 0) return;
-  const w = innerWidth, h = innerHeight; let dx = 0, dy = 0;
-  if (mouseX <= 2) dx = -1; else if (mouseX >= w - 3) dx = 1;
-  if (mouseY <= 2) dy = -1; else if (mouseY >= h - 3) dy = 1;
-  if (dx || dy) look(dx*900*dt, dy*600*dt, .002);
+  try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { lockFailed(); }
 }
 function setInput(type){
   if (lastInput === type || editing) return;
@@ -8233,11 +8208,10 @@ addEventListener('mousedown', e => {
   if (!locked() && !noLock) { lockMouse(); return; }
   if (state.spec) { if (e.button === 0) spectateNext(1); if (e.button === 2) spectateNext(-1); return; }
   if (e.button === 0) fireDown();
-  if (e.button === 2) cycleZoom();
+  if (e.button === 2) { if (altSlot()) fireDown(true); else cycleZoom(); }
 });
-addEventListener('mouseup', e => { if (e.button === 0 && lastInput === 'mouse') state.fireHeld = false; });
+addEventListener('mouseup', e => { if ((e.button === 0 || (e.button === 2 && state.fireAlt)) && lastInput === 'mouse') state.fireHeld = false; });
 addEventListener('mousemove', e => {
-  mouseX = e.clientX; mouseY = e.clientY;
   if (lastInput === 'mouse' && playing() && (locked() || noLock)) look(e.movementX, e.movementY, .002);
 });
 addEventListener('wheel', e => {
@@ -8254,7 +8228,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 function updateMouseHint(){
   const show = playing() && lastInput === 'mouse' && !locked();
-  const text = noLock ? 'Мышь без захвата: крути мышью, у края экрана камера продолжает поворот. Полный захват есть в Chrome или Edge'
+  const text = noLock ? 'Захват мыши недоступен: двигай мышь над игрой. Лучше открой в Chrome или Edge'
     : 'Кликни по игре, чтобы управлять мышью';
   if ($('mouseHint').textContent !== text) $('mouseHint').textContent = text;
   $('mouseHint').classList.toggle('show', show);
@@ -8572,8 +8546,18 @@ const NEWS = [
     'После открытия можно сразу открыть ещё один кейс или пропустить прокрутку',
   ] },
   { ver:95, items:[
-    'Апгрейдер на компьютере: широкая раскладка вместо узкого телефонного окна (слева колесо и кнопка «Улучшить», справа предметы). На телефонах всё как было',
-    'Мышь в APK: если захват мыши недоступен, игра сразу переходит на мышь без захвата (клик больше не «съедается»), а у края экрана камера продолжает поворот',
+    'Гранаты не падают у ног, если перед тобой стена или ящик: вылетают из-за укрытия',
+    'Осколочная граната катится дольше, прежде чем лечь',
+  ] },
+  { ver:96, items:[
+    'Когда остался только бомба и ты мёртв, руки и оружие с прошлой жизни больше не видны — смотришь за бомбой чисто',
+  ] },
+  { ver:97, items:[
+    'Физика гранат: граната катится по полу, а не останавливается сразу; трение не зависит от частоты кадров',
+  ] },
+  { ver:98, items:[
+    'Нож: огонь (ЛКМ) — взмах, 40 урона; правая кнопка мыши или кнопка прицела — укол на коротком расстоянии, 65 урона',
+    'Граната: огонь — сильный бросок далеко; правая кнопка или кнопка прицела — мягкий навесной бросок ближе и выше',
   ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
@@ -8929,7 +8913,6 @@ function dropsStep(dt){
 }
 { const b = $('bPick'); if (b) b.addEventListener('pointerdown', e => { e.preventDefault(); dropSwap(); }); }
 function step(dt){
-  edgeTurn(dt);
   for (const t of [...timers]) {
     if (!timers.includes(t)) continue;
     if ((t.t -= dt) <= 0) { timers.splice(timers.indexOf(t),1); t.fn(); }
