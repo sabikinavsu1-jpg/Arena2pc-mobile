@@ -433,6 +433,26 @@ body #gameHUD.bhop #hud-top-cs2 .timer-box{min-width:130px}
 #caseStage .cs-btns button{font:inherit;font-size:clamp(11px,2vmin,14px);font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:9px 16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:3px;cursor:pointer}
 #caseStage .cs-btns button:disabled{opacity:.35;cursor:default}#caseStage .cs-btns button[hidden]{display:none}
 #caseStage .cs-more{border-color:#ffd23f;color:#ffd23f}
+/* ===== страница апгрейдера на компьютере: широкая раскладка вместо узкой телефонной колонки ===== */
+@media (min-width:900px) and (min-height:520px) and (hover:hover){
+  body.uppage #upgrader.overlay{padding:18px 24px}
+  body.uppage .site{max-width:min(1280px,100%);border-radius:14px}
+  body.uppage .site-head{padding:12px 24px}body.uppage .site-logo{font-size:18px}
+  body.uppage .site-tabs{justify-content:center;gap:6px;padding:0 24px}body.uppage .site-tabs button{flex:0 1 200px;padding:14px 6px;font-size:14px}
+  body.uppage .site-body{padding:18px 24px}
+  body.uppage .chips button{padding:7px 14px;font-size:13px}
+  body.uppage .shop-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  body.uppage .shop-grid .loot-card span{font-size:12px}
+  body.uppage .site .up-top{grid-template-columns:1fr 280px 1fr;gap:20px;align-items:center}
+  body.uppage .site .up-mid{grid-column:2;grid-row:1}
+  body.uppage .site .up-card:first-child{grid-column:1;grid-row:1}body.uppage .site .up-card:last-child{grid-column:3;grid-row:1}
+  body.uppage .site .up-card{min-height:170px;font-size:13px}
+  body.uppage .site .up-wheel{width:230px;height:230px}body.uppage .site .up-num b{font-size:38px}
+  body.uppage .site .up-lists{grid-template-columns:1fr 1fr;gap:22px}
+  body.uppage .site .up-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  body.uppage #caseList{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+  body.uppage .site .case-box{justify-content:flex-start;text-align:left}body.uppage .site .case-btns{justify-content:flex-start}
+}
 #caseWin{margin-top:10px;min-height:20px}#inventory summary{cursor:pointer;color:#8b96a3;margin-top:6px}
 #caseOdds{max-width:420px;font-size:13px}#caseOdds div{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #222a33}
 .slot canvas.art{width:92%;height:auto;margin-bottom:14px}.slot.locked{opacity:.55;cursor:default}.slot.locked canvas{filter:grayscale(.7)}
@@ -1398,7 +1418,31 @@ return {
     for (let i=0;i<7;i++) { const cx = i*40+16; wrapX(x, () => { x.strokeStyle = '#7a4a08'; x.lineWidth = 2; x.beginPath(); x.arc(cx,96,13,0,7); x.stroke(); x.beginPath(); x.arc(cx+13,96,13,0,7); x.stroke(); }); }
     const at = t => [t*230+4, 140+Math.sin(t*9)*26]; for (let i=0;i<=100;i++) { const [px,py] = at(i/100), r = 4+Math.min(1,i/80)*10; disc(x,'#3a0d05',px,py,r+2); }
     for (let i=0;i<=100;i++) { const [px,py] = at(i/100), r = 4+Math.min(1,i/80)*10; disc(x,'#d8431a',px,py,r); if (i%6 === 0) disc(x,'#ffd36a',px,py+r*.4,r*.3); }
-    const [hx,hy] = at(1); poly(x,'#3a0d05', hx-6,hy-16, hx+26,hy-8, hx+18,hy+16, hx-6,hy+12); poly(x,'#e8581f', hx-3,hy-12, hx+22,hy-6, hx+15,hy+11, hx-3,hy+9); disc(x,'#fff200',hx+8,hy-3,3.4); line(x,'#ffd36a',2.4, hx,hy-14, hx-14,hy-26); }
+    const [hx,hy] = at(1); poly(x,'#3a0d05', hx-6,hy-16, hx+26,hy-8, hx+18,hy+16, hx-6,hy+12); poly(x,'#e8581f', hx-3,hy-12, hx+22,hy-6, hx+15,hy+11, hx-3,hy+9); disc(x,'#fff200',hx+8,hy-3,3.4); line(x,'#ffd36a',2.4, hx,hy-14, hx-14,hy-26); },
+  // ещё скины: Угли, Ледник, Гадюка, Закат, Хром, Неоновая волна, Жвачка, Обсидиан
+  ember(x, rnd){ fillRect(x, grad(x,['#120707','#2a0d08','#120707'],0,256));
+    for (let i=0;i<18;i++) { const a = rnd(256), b = rnd(256); wrapX(x, () => line(x,'#ff6a1a',2.2, a,b, a+rnd(-26,26),b+rnd(10,30), a+rnd(-40,40),b+rnd(30,60))); }
+    for (let i=0;i<26;i++) wrapX(x, () => glow(x,'#ff9a2a',rnd(256),rnd(256),rnd(4,12),.55)); speckle(x, rnd, ['#ffcf6a','#ff7a1a'], 120, 2); },
+  ice(x, rnd){ fillRect(x, grad(x,['#bfe6ff','#6ab4e8','#d8f2ff'],256,256));
+    for (let i=0;i<22;i++) { const a = rnd(256), b = rnd(256), l = rnd(22,60); wrapX(x, () => poly(x, i%2 ? 'rgba(255,255,255,.55)' : 'rgba(40,120,200,.45)', a,b, a+l,b-l*.3, a+l*.6,b+l*.7)); }
+    speckle(x, rnd, ['#ffffff'], 90, 1.6); },
+  viper(x, rnd){ fillRect(x,'#0d2a14');
+    for (let r=0;r<19;r++) for (let c=0;c<18;c++) { const px = c*15 + (r%2 ? 7 : 0), py = r*14; wrapX(x, () => poly(x, (r+c)%3 ? '#1f8a3a' : '#37c05a', px,py+7, px+7,py, px+15,py+7, px+7,py+14)); }
+    fillRect(x, grad(x,['rgba(0,0,0,.5)','rgba(0,0,0,0)','rgba(0,0,0,.5)'],0,256)); },
+  sunset(x, rnd){ fillRect(x, grad(x,['#2a0e4a','#a8206a','#ff7a2a','#ffd24a'],0,256)); glow(x,'#ffb040',128,170,84,.7); disc(x,'#fff2b0',128,170,46);
+    for (let i=0;i<6;i++) fillRect(x,'rgba(30,10,60,.55)',0,176+i*12,256,4+i*1.5); },
+  chrome(x, rnd){ fillRect(x, grad(x,['#6a7480','#e8edf2','#8a929c','#f6f8fa','#5a626c'],0,256));
+    for (let i=0;i<10;i++) line(x,'rgba(255,255,255,.35)',1.4, 0,i*26+rnd(-6,6), 256,i*26+rnd(-10,10)); },
+  neonwave(x, rnd){ fillRect(x,'#090a1c');
+    for (let k=0;k<7;k++) { const c = k%2 ? '#00e5ff' : '#ff2bd6'; x.strokeStyle = c; x.lineWidth = 3; x.shadowColor = c; x.shadowBlur = 8; x.beginPath();
+      for (let px=0;px<=256;px+=4) { const py = 40 + k*28 + Math.sin(px/256*6.283*2 + k)*14; px ? x.lineTo(px,py) : x.moveTo(px,py); } x.stroke(); }
+    x.shadowBlur = 0; },
+  bubblegum(x, rnd){ fillRect(x,'#ff9ec7');
+    for (let i=0;i<30;i++) wrapX(x, () => disc(x, i%2 ? '#ffd1e6' : '#ff5ea0', rnd(256), rnd(256), rnd(8,26)));
+    for (let i=0;i<14;i++) wrapX(x, () => disc(x,'rgba(255,255,255,.75)', rnd(256), rnd(256), rnd(3,6))); },
+  obsidian(x, rnd){ fillRect(x, grad(x,['#06060a','#16111f','#06060a'],256,256));
+    for (let i=0;i<26;i++) { const a = rnd(256), b = rnd(256); wrapX(x, () => poly(x, i%3 ? 'rgba(120,70,200,.28)' : 'rgba(255,255,255,.12)', a,b, a+rnd(14,50),b+rnd(-20,20), a+rnd(-10,30),b+rnd(20,50))); }
+    glow(x,'#7a3cff',70,60,60,.35); glow(x,'#7a3cff',200,190,70,.3); },
 };
 })();
 
@@ -1410,7 +1454,8 @@ const NEW_SKINS = [['Ночная смена','night',0],['Синяя сталь
   ['Urban DDPAT','urban',0],['Safari Mesh','safari',0],['Blue Laminate','laminate',0],['Frontside Misty','misty',1],['Wasteland Rebel','wasteland',1],['Hypnotic','hypnotic',1],
   ['Case Hardened','casehard',2],['Vulcan','vulcan',2],['Bloodsport','bloodsport',2],['Neo-Noir','neonoir',2],['Printstream','printstream',3],['Neon Revolution','neonrev',3],
   ['Hot Rod','hotrod',3],['Fire Serpent','fireserpent',3],['Doppler','doppler',3],['Gamma Doppler','gamma',3],
-  ['Вой (Howl)','howl2',4,'m4a4'],['Dragon Lore','lore2',4,'awp']];
+  ['Вой (Howl)','howl2',4,'m4a4'],['Dragon Lore','lore2',4,'awp'],
+  ['Угли','ember',2],['Ледник','ice',1],['Гадюка','viper',1],['Закат','sunset',2],['Хром','chrome',2],['Неоновая волна','neonwave',3],['Жвачка','bubblegum',0],['Обсидиан','obsidian',3]];
 for (const [name,pattern,tier,only] of NEW_SKINS) SKINS.push({ name, base:'#222', accent:['#444','#111'], pattern, tier, only });
 Object.assign(SKINS[2], { pattern:'asiimov' }); Object.assign(SKINS[8], { pattern:'gold' });
 [3,2,3,3,3,0,2,1,3].forEach((tier,i) => SKINS[i].tier = tier);
@@ -6797,6 +6842,12 @@ const GLOVES = {
   mint:{ name:'Спортивные «Мята»', finger:['#9be0c0', weave('#5fb89a')], back:['#7ccfae', dashes('#ffffff','#3aa07a')], pad:['#ffffff'], cuff:['#8adcb8'] },
   overtake:{ name:'Спортивные «Обгон»', finger:['#222428', weave('#15161a')], back:['#1a1b1f', dashes('#ff7a12','#f4f4f4')], pad:['#ff7a12'], cuff:['#16171a'] },
   sling:{ name:'Мотоциклетные «Рогатка»', finger:['#e8d28a', weave('#b89a50')], back:['#d9c070', dots('#8a6a20')], pad:['#8a6a20'], cuff:['#cdb260'] },
+  sunset:{ name:'Спортивные «Закат»', finger:['#e8662a', weave('#b84a1a')], back:['#8a2a5a', dashes('#ffd24a','#ff7a3a')], pad:['#ffd24a'], cuff:['#6a1e46'] },
+  arctic:{ name:'Водительские «Арктика»', finger:['#cfe6f2', weave('#9cc2d8')], back:['#b9d6e6', scales], pad:['#8fb4cc', scales], cuff:['#a8c8da'] },
+  ember:{ name:'Мотоциклетные «Угли»', finger:['#2a1410', dots('#ff6a1a')], back:['#201010', dashes('#ff6a1a','#ffb02a')], pad:['#ff6a1a'], cuff:['#1a0c0a'] },
+  royal:{ name:'Спортивные «Королевские»', finger:['#2a2a7a', weave('#1a1a52')], back:['#24246a', dashes('#ffd24a','#f4f4f4')], pad:['#ffd24a'], cuff:['#1a1a52'] },
+  toxic:{ name:'Мотоциклетные «Токсичные»', finger:['#1c1c1c', dots('#9cff2a')], back:['#161616', plaid('#0a0a0a','#9cff2a')], pad:['#9cff2a'], cuff:['#101010'] },
+  rose:{ name:'Спортивные «Роза»', finger:['#e87aa4', weave('#b04a74')], back:['#d86a94', dashes('#ffffff','#ff9ec0')], pad:['#ffffff'], cuff:['#c85a84'] },
   // из присланных текстур: size — крупность рисунка на руке
   vice:{ name:'Спортивные «Вайс»', tex:'vice', size:96 },
   turtle:{ name:'Мотоциклетные «Черепаха»', tex:'turtle', size:110 },
@@ -6842,7 +6893,7 @@ function applyGloves(){
 
 // ---- предметы ----
 const GUN_IDS = ['usp','glock','deagle','revolver','m4a1','m4a4','ak47','awp','scout'];
-const GLOVE_IDS = ['lime','violet','snake','vice','turtle','caution','teal','crimson','lunar','emerald','pandora','omega','hedge','bronze','racing','plaidred','mint','overtake','sling'];
+const GLOVE_IDS = ['lime','violet','snake','vice','turtle','caution','teal','crimson','lunar','emerald','pandora','omega','hedge','bronze','racing','plaidred','mint','overtake','sling','sunset','arctic','ember','royal','toxic','rose'];
 const KNIFE_IDS = ['bayonet','krbfade','krbsapph','stilgold','stilsapph','talon','m9','karambit','butterfly','m9_m9fade','m9_marble','karambit_fade','butterfly_fade','m9_emerald'];
 // у скинов и ножей две версии — обычная и StatTrak (отдельные предметы): «skin:awp:2» и «skin:awp:2:st»
 const both = it => [it, { ...it, key:it.key+':st', st:true }];
@@ -6861,7 +6912,7 @@ const PRIZE = { win:{ silver:150, gems:15 }, draw:{ silver:75, gems:10 }, loss:{
 const TIER_COLORS = ['#4b69ff', '#8847ff', '#d32ce6', '#eb4b4b', '#e4ae39'];
 const TIER_NAMES = ['Синяя', 'Тёмно-фиолетовая', 'Розовая', 'Красная', 'Нож или перчатки'];
 // цены — как на рынке CS2 (в долларах ≈ алмазы): дешёвое — за серебро (1 $ = 40 серебра), остальное — за алмазы
-const GLOVE_PRICE = { lime:550, violet:700, snake:800, vice:3500, turtle:1500, caution:450, teal:600, crimson:900, lunar:1300, emerald:2600, pandora:2200, omega:1800, hedge:3200, bronze:700, racing:1200, plaidred:450, mint:500, overtake:650, sling:480 };   // алмазы
+const GLOVE_PRICE = { lime:550, violet:700, snake:800, vice:3500, turtle:1500, caution:450, teal:600, crimson:900, lunar:1300, emerald:2600, pandora:2200, omega:1800, hedge:3200, bronze:700, racing:1200, plaidred:450, mint:500, overtake:650, sling:480, sunset:700, arctic:900, ember:1100, royal:1500, toxic:1700, rose:550 };   // алмазы
 const KNIFE_PRICE = { bayonet:700, krbfade:2100, krbsapph:5500, stilgold:1100, stilsapph:3300, talon:1000,
   m9:1650, karambit:1500, butterfly:1800, m9_m9fade:2200, m9_marble:2000, karambit_fade:2000, butterfly_fade:2600, m9_emerald:3500 };   // алмазы
 const WEAPON_USD = { awp:1.7, ak47:1.3, m4a4:1.2, m4a1:1.1, deagle:.9, revolver:.6, usp:.7, glock:.6, scout:.5 };
@@ -8558,6 +8609,13 @@ const NEWS = [
   { ver:98, items:[
     'Нож: огонь (ЛКМ) — взмах, 40 урона; правая кнопка мыши или кнопка прицела — укол на коротком расстоянии, 65 урона',
     'Граната: огонь — сильный бросок далеко; правая кнопка или кнопка прицела — мягкий навесной бросок ближе и выше',
+  ] },
+  { ver:99, items:[
+    'Страница апгрейдера на компьютере стала широкой: магазин сеткой, апгрейд в одну строку, кейсы в несколько колонок',
+  ] },
+  { ver:100, items:[
+    'Новые скины на всё оружие: Угли, Ледник, Гадюка, Закат, Хром, Неоновая волна, Жвачка, Обсидиан',
+    'Новые перчатки: Закат, Арктика, Угли, Королевские, Токсичные, Роза',
   ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
