@@ -716,6 +716,34 @@ body:not(.editing) #gameHUD.dancing :is(#crosshair,#ammoBox,#bFire,#bFire2,#bAim
 body:not(.editing) #bDrop.off{display:none}
 #newsList .nv{list-style:none;font-weight:700;color:var(--accent);margin:8px 0 2px}
 .snow-card{border-color:#8fd3ff!important;background:linear-gradient(135deg,rgba(80,150,220,.35),rgba(255,255,255,.08))!important}
+/* компактная закупка: всё на одном экране */
+#shop .box{width:min(760px,98vw);max-width:98vw;max-height:98vh;padding:8px}
+#shop .box>[data-panel-close]{padding:4px 12px;margin:0 0 2px;font-size:12px;min-height:0}
+#shopBody .buy-head{margin:2px 0;font-size:13px}
+#shopBody h3{margin:4px 0 3px;font-size:11px;padding-bottom:2px}
+#shopBody .items{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px;margin:0}
+#shopBody .btn.buy{min-width:0;padding:3px 6px;gap:0;margin:0;min-height:0;letter-spacing:0}
+#shopBody .btn.buy img{height:38px;aspect-ratio:auto;object-fit:contain}
+#shopBody .btn.buy b{font-size:11px;line-height:1.2}
+#shopBody .btn.buy span{font-size:11px;line-height:1.2}
+#shopBody .btn.buy small,#shopBody .buy-note{display:none}
+@media (max-height:420px){#shopBody .btn.buy img{height:30px}}
+/* апгрейдер на весь экран */
+#upgrader.overlay,body.uppage #upgrader.overlay,body.tg.uppage #upgrader.overlay{padding:0;top:0}
+#upgrader .site,body.uppage #upgrader .site{max-width:none;width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none;padding:var(--tgtop,0px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (min-width:600px){
+  #upgrader .site .up-top{grid-template-columns:1fr auto 1fr;align-items:center}
+  #upgrader .site .up-mid{grid-column:2;grid-row:1}
+  #upgrader .site .up-card:first-child{grid-column:1;grid-row:1}
+  #upgrader .site .up-card:last-child{grid-column:3;grid-row:1}
+  #upgrader .site .up-lists{grid-template-columns:1fr 1fr}
+  #upgrader .site .up-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+  #upgrader .shop-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
+@media (max-height:420px){
+  #upgrader .site-head{padding:3px 10px}#upgrader .site-tabs button{padding:5px 2px}#upgrader .site-body{padding:6px}
+  #upgrader .site .up-wheel{width:130px;height:130px}#upgrader .site .up-title{margin-bottom:4px}
+}
 </style>
 </head>
 <body>
@@ -1008,6 +1036,7 @@ body:not(.editing) #bDrop.off{display:none}
   </form>
 </div>
 <div id="boot" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:290;background:#f5a623;color:#000;padding:12px 16px;border-radius:6px;font-size:14px">Загрузка… Если эта надпись не пропадает, открой ссылку в Safari или Chrome (не внутри мессенджера) и проверь интернет.</div>
+<script src="weapon_models.js"></script>
 <script type="module">
 const showErr = t => { const e = document.getElementById('loadErr'); e.textContent = t; e.style.display = 'block'; };
 addEventListener('error', e => showErr('Ошибка в игре: ' + e.message + (e.lineno ? ` (строка ${e.lineno})` : '')));
@@ -1480,9 +1509,51 @@ function makeSkinTex(skin){
   t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+
+function paintSkin(skin){
+  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), k = SKINS.indexOf(skin); let seed = k*977 + 5;
+  const r = () => (seed = seed*16807 % 2147483647) / 2147483647;
+  const grad = (...cs) => { const g = x.createLinearGradient(0,0,W,H); cs.forEach((v,i) => g.addColorStop(i/(cs.length-1), v)); return g; };
+  const fill = (st, ...p) => { x.fillStyle = st; x.beginPath(); p.forEach((v,i) => x[i?'lineTo':'moveTo'](v[0]*W, v[1]*H)); x.fill(); };
+  const curve = (st, w, a, b, cc, d, glow = 0) => { x.strokeStyle = st; x.lineWidth = w; x.lineCap = 'round'; x.shadowColor = st; x.shadowBlur = glow; x.beginPath(); x.moveTo(0, a*H); x.bezierCurveTo(W*.33, b*H, W*.66, cc*H, W, d*H); x.stroke(); x.shadowBlur = 0; };
+  const bg = (...cs) => { x.fillStyle = grad(...cs); x.fillRect(0,0,W,H); };
+  if (k === 1) {          // карбон и один глубокий красный росчерк
+    bg('#1c1d21','#101114','#1a1b1f');
+    for (let i=0;i<W;i+=12) for (let j=0;j<H;j+=12) { x.fillStyle = (i+j)%24 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.25)'; x.fillRect(i,j,11,11); }
+    const g = x.createLinearGradient(0,0,W,0); g.addColorStop(0,'#3d0309'); g.addColorStop(.5,'#b0101c'); g.addColorStop(1,'#5c0610');
+    x.fillStyle = g; x.beginPath(); x.moveTo(0,H*.3); x.bezierCurveTo(W*.35,H*.36,W*.55,H*.08,W,H*.14); x.lineTo(W,H*.32); x.bezierCurveTo(W*.6,H*.3,W*.4,H*.6,0,H*.44); x.fill();
+    curve('#e8e8ea', 5, .47, .63, .33, .35);
+  } else if (k === 2) {
+    bg('#eef0f2','#d9dde2');
+    fill('#15161a',[0,.3],[.22,.3],[.34,1],[0,1]); fill('#f07a12',[.22,.3],[.28,.3],[.4,1],[.34,1]);
+    fill('#f07a12',[.55,0],[.74,0],[.64,.5],[.52,.5]); fill('#15161a',[.76,0],[1,0],[1,.34],[.7,.34]); fill('#15161a',[.2,0],[.27,0],[.2,.4],[.13,.4]);
+    for (let i=0;i<14;i++) { x.fillStyle = '#5a5e66'; x.fillRect(r()*W, r()*H, 40+r()*60, 3); }
+  } else if (k === 3 || k === 4) {
+    k === 3 ? bg('#140b2e','#2b0f4a','#0c1030') : bg('#030617','#0a1440','#1a0630');
+    const col = k === 3 ? ['#ff2d78','#19d3c5','#ffb52e','#8a4dff'] : ['#00e5ff','#ff2bd6'];
+    for (let i=0;i<(k===3?14:9);i++) curve(col[i%col.length], k===3 ? 8+r()*34 : 3+r()*4, r(), r()*1.4-.2, r()*1.4-.2, r(), k===3?6:18);
+  } else if (k === 5 || k === 7) {
+    k === 5 ? bg('#f4f9fd','#a9c9e2','#4f7596') : bg('#0a2b22','#12946a','#052018');
+    for (let i=0;i<60;i++) { const a=r(), b=r(); fill(`rgba(${k===5?'255,255,255':'90,255,190'},${.04+r()*.14})`, [a,b], [a+.06+r()*.14, b+r()*.2-.1], [a+r()*.08, b+.1+r()*.22]); }
+    for (let i=0;i<9;i++) curve(k===5 ? 'rgba(40,75,110,.35)' : 'rgba(190,255,225,.4)', 1+r()*3, r(), r(), r(), r());
+  } else if (k === 6) {
+    bg('#1d1513','#0b0807');
+    for (let i=0;i<26;i++) { let px=r()*W, py=r()*H; const pts=[[px,py]]; for (let j=0;j<7;j++) pts.push([px+=r()*70-20, py+=r()*70-35]);
+      for (const [w,st,gl] of [[7,'#c9320a',18],[2,'#ffc23d',4]]) { x.strokeStyle=st; x.lineWidth=w; x.shadowColor=st; x.shadowBlur=gl; x.beginPath(); pts.forEach((q,j)=>x[j?'lineTo':'moveTo'](...q)); x.stroke(); } x.shadowBlur=0; }
+  } else {                 // золото с гравировкой
+    bg('#8a6416','#f3d27a','#a87c22','#ffe7a3','#7d5a12');
+    for (let i=0;i<900;i++) { x.fillStyle = `rgba(255,245,200,${r()*.12})`; x.fillRect(r()*W, r()*H, 30+r()*90, 1); }
+    x.strokeStyle = 'rgba(90,60,5,.55)'; x.lineWidth = 2.5;
+    for (let i=0;i<110;i++) { const px=r()*W, py=r()*H, a=r()*6; x.beginPath(); for (let t=0;t<9;t+=.4) x.lineTo(px+Math.cos(t+a)*t*4, py+Math.sin(t+a)*t*4); x.stroke(); }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 // текстура рисуется, только когда скин впервые понадобился: так игра быстрее запускается
 const skinTex = [], texMade = {};
-SKINS.forEach((skin,i) => Object.defineProperty(skinTex, i, { get:() => texMade[i] ||= makeSkinTex(skin) }));
+SKINS.forEach((skin,i) => Object.defineProperty(skinTex, i, { get:() => texMade[i] ||= (i ? paintSkin(skin) : makeSkinTex(skin)) }));
 
 // ===== СЦЕНЫ =====
 const scene = new THREE.Scene();
@@ -2397,31 +2468,61 @@ const MODELS = {
     grp('mag', box2('d', .042, .01, .08, -.105, -.04)), guard(-.072, -.044), trigger(-.068, -.046),
      
     ...scope(.02, .105, .033), ...bipod(.31, -.024)] },
-  glock: { muzzle:[.032,.188], parts:[
-    grp('slide', P('s', .05, [[-.122,.008],[-.122,.056],[-.114,.066],[.168,.066],[.18,.054],[.18,.018],[.17,.008]])),
-    ...[0,1,2,3,4,5].map(i => grp('slide', P('d', .052, [[-.112+i*.011,.014],[-.106+i*.011,.014],[-.1+i*.011,.058],[-.106+i*.011,.058]]))),
-    grp('slide', box2('m', .0515, .016, .074, .044, .064)), grp('slide', box2('d', .02, .15, .165, .066, .078)), grp('slide', box2('d', .034, -.108, -.084, .066, .08)),
-    grp('mag', box2('d', .04, -.1, -.05, -.175, -.06)),
-    P('p', .048, [[-.13,.008],[.174,.008],[.174,-.022],[.164,-.032],[.086,-.034],[.084,-.066,.062,-.082],[.004,-.084],[-.016,-.092],[-.024,-.11,-.022,-.122],[-.038,-.136,-.034,-.15],[-.05,-.19],[-.128,-.18],[-.098,-.11,-.096,-.06],[-.098,-.026,-.142,-.006]],
-      [[[-.004,-.033],[.07,-.033],[.072,-.062,.052,-.07],[.008,-.07],[-.012,-.064,-.004,-.033]]]),
-    P('d', .0495, [[-.082,-.05],[-.042,-.084],[-.062,-.168],[-.108,-.166],[-.084,-.1]]),
-    ...[.098,.112,.126,.14].map(f => box2('d', .05, f, f+.007, -.032, -.02)),
-    C('d', [-.0255,-.012,.036], [.0255,-.012,.036], .0045), P('d', .052, [[-.048,-.188],[-.13,-.178],[-.134,-.196],[-.05,-.208]]),
-    barrel('m', .178, .186, .037, .012), barrel('d', .184, .188, .037, .0065), trigger(-.008, -.033)] },
-  usp: { muzzle:[.032,.462], parts:[
-    grp('slide', P('s', .05, [[-.114,.008],[-.114,.048],[-.096,.064],[.14,.064],[.172,.044],[.172,.008]])),
-    ...[0,1,2,3,4,5].map(i => grp('slide', P('d', .052, [[-.104+i*.01,.012],[-.099+i*.01,.012],[-.09+i*.01,.054],[-.095+i*.01,.054]]))),
-    grp('slide', box2('m', .0515, .014, .074, .04, .062)), grp('slide', box2('d', .018, .128, .148, .064, .082)), grp('slide', box2('d', .032, -.098, -.072, .064, .084)),
-    grp('slide', P('m', .012, [[-.11,.016],[-.134,.05],[-.122,.062],[-.102,.04]])),
-    grp('mag', box2('d', .04, -.096, -.046, -.17, -.06)),
-    P('p', .048, [[-.14,.008],[.168,.008],[.168,-.02],[.15,-.034],[.096,-.034],[.094,-.072,.066,-.088],[.004,-.088],[-.022,-.094],[-.046,-.19],[-.122,-.188],[-.092,-.09,-.098,-.03],[-.108,-.012,-.14,-.008]],
-      [[[-.004,-.033],[.078,-.033],[.08,-.066,.056,-.074],[.008,-.074],[-.014,-.068,-.004,-.033]]]),
-    P('d', .0495, [[-.086,-.04],[-.032,-.052],[-.056,-.172],[-.106,-.17],[-.082,-.09]]),
-    C('d', [-.0255,-.02,-.05], [.0255,-.02,-.05], .006), ...[.11,.126,.142].map(f => box2('d', .05, f, f+.007, -.031, -.018)),
-    P('m', .054, [[-.04,-.188],[-.126,-.185],[-.13,-.204],[-.036,-.208]]),
-    barrel('m', .168, .2, .034, .012), barrel('m', .196, .214, .034, .019), barrel('d', .212, .456, .034, .027),
-    ...[.222,.236,.425,.44].map(f => barrel('m', f, f+.006, .034, .028)), barrel('m', .454, .459, .034, .013),
-    trigger(-.008, -.033)] },
+  glock: { muzzle:[.048,.19], parts:[
+    grp('slide', P('s', 0.05, [[-0.128, 0.0627], [-0.1231, 0.066], [0.169, 0.066], [0.1789, 0.0561], [0.1789, 0.0248], [-0.128, 0.0248]])),
+    grp('slide', P('d', 0.0515, [[-0.1148, 0.0594], [-0.1099, 0.0594], [-0.1148, 0.0297], [-0.1197, 0.0297]])),
+    grp('slide', P('d', 0.0515, [[-0.1049, 0.0594], [-0.1, 0.0594], [-0.1049, 0.0297], [-0.1099, 0.0297]])),
+    grp('slide', P('d', 0.0515, [[-0.095, 0.0594], [-0.0901, 0.0594], [-0.095, 0.0297], [-0.1, 0.0297]])),
+    grp('slide', P('d', 0.0515, [[-0.0851, 0.0594], [-0.0801, 0.0594], [-0.0851, 0.0297], [-0.0901, 0.0297]])),
+    grp('slide', P('d', 0.0515, [[-0.0752, 0.0594], [-0.0703, 0.0594], [-0.0752, 0.0297], [-0.0801, 0.0297]])),
+    grp('slide', P('d', 0.0515, [[-0.0653, 0.0594], [-0.0604, 0.0594], [-0.0653, 0.0297], [-0.0703, 0.0297]])),
+    grp('slide', P('m', 0.0515, [[-0.0191, 0.0644], [0.0502, 0.0644], [0.0502, 0.0479], [-0.0191, 0.0479]])),
+    grp('slide', P('d', 0.03, [[-0.1214, 0.0759], [-0.0983, 0.0759], [-0.0983, 0.066], [-0.1214, 0.066]])),
+    grp('slide', P('d', 0.012, [[0.1574, 0.0743], [0.169, 0.0743], [0.169, 0.066], [0.1574, 0.066]])),
+    grp('mag', P('d', 0.02, [[-0.0785, 0.0644], [-0.0257, 0.0644], [-0.0257, 0.0594], [-0.0785, 0.0594]])),
+    P('p', 0.047, [[-0.1181, 0.0248], [0.1756, 0.0248], [0.1756, 0.005], [0.1657, -0.0033], [0.103, -0.0033], [0.0898, -0.0082, 0.0931, -0.0297], [0.0931, -0.0396, 0.0799, -0.0429], [0.0106, -0.0429], [-0.0059, -0.0429, -0.0092, -0.0297], [-0.0125, -0.0231, -0.0224, -0.0363], [-0.0158, -0.0495, -0.0257, -0.0594], [-0.0356, -0.0726, -0.0273, -0.0825], [-0.0422, -0.0957, -0.0389, -0.1056], [-0.0554, -0.1188, -0.0505, -0.1287], [-0.0686, -0.1419, -0.067, -0.1551], [-0.1577, -0.1419], [-0.128, -0.0858, -0.1231, -0.0363], [-0.1115, 0.0, -0.1379, 0.0165], [-0.1363, 0.0248]], [[[-0.0026, -0.0049], [0.0799, -0.0049], [0.0832, -0.0231, 0.0766, -0.0314], [0.0106, -0.033], [-0.0043, -0.0297, -0.0026, -0.0049]]]),
+    P('d', 0.0485, [[-0.1049, -0.0198], [-0.0356, -0.0297], [-0.0554, -0.0825], [-0.0818, -0.1353], [-0.1412, -0.1287], [-0.1148, -0.0693]]),
+    P('d', 0.049, [[0.1063, 0.0132], [0.1129, 0.0132], [0.1129, -0.0033], [0.1063, -0.0033]]),
+    P('d', 0.049, [[0.1212, 0.0132], [0.1277, 0.0132], [0.1277, -0.0033], [0.1212, -0.0033]]),
+    P('d', 0.049, [[0.136, 0.0132], [0.1426, 0.0132], [0.1426, -0.0033], [0.136, -0.0033]]),
+    P('d', 0.049, [[0.1508, 0.0132], [0.1574, 0.0132], [0.1574, -0.0033], [0.1508, -0.0033]]),
+    C('d', [-0.0255,0.005,-0.0191], [0.0255,0.005,-0.0191], 0.004),
+    C('d', [-0.0255,0.0116,0.0436], [0.0255,0.0116,0.0436], 0.003),
+    P('d', 0.051, [[0.0172, 0.0198], [0.037, 0.0198], [0.037, 0.0132], [0.0172, 0.0132]]),
+    P('p', 0.052, [[-0.1593, -0.1419], [-0.067, -0.1551], [-0.0653, -0.1683], [-0.1627, -0.1535]]),
+    barrel('d', 0.1756, 0.1822, 0.0479, 0.009),
+    barrel('d', 0.1756, 0.1805, 0.0297, 0.005),
+    trigger(0.0271, -0.0049)] },
+  usp: { muzzle:[.034,.462], parts:[
+    grp('slide', P('s', 0.053, [[-0.128, 0.0561], [-0.1148, 0.066], [0.1195, 0.066], [0.1558, 0.0512], [0.1723, 0.0462], [0.1723, 0.0182], [-0.128, 0.0182]])),
+    grp('slide', P('d', 0.0515, [[-0.1115, 0.0578], [-0.1066, 0.0578], [-0.1115, 0.0231], [-0.1164, 0.0231]])),
+    grp('slide', P('d', 0.0515, [[-0.1016, 0.0578], [-0.0966, 0.0578], [-0.1016, 0.0231], [-0.1066, 0.0231]])),
+    grp('slide', P('d', 0.0515, [[-0.0917, 0.0578], [-0.0867, 0.0578], [-0.0917, 0.0231], [-0.0966, 0.0231]])),
+    grp('slide', P('d', 0.0515, [[-0.0818, 0.0578], [-0.0769, 0.0578], [-0.0818, 0.0231], [-0.0867, 0.0231]])),
+    grp('slide', P('d', 0.0515, [[-0.0719, 0.0578], [-0.067, 0.0578], [-0.0719, 0.0231], [-0.0769, 0.0231]])),
+    grp('slide', P('d', 0.0515, [[-0.062, 0.0578], [-0.0571, 0.0578], [-0.062, 0.0231], [-0.067, 0.0231]])),
+    grp('slide', P('m', 0.0545, [[-0.0125, 0.0627], [0.0568, 0.0627], [0.0568, 0.0429], [-0.0125, 0.0429]])),
+    grp('slide', P('d', 0.03, [[-0.1181, 0.0792], [-0.0917, 0.0792], [-0.0917, 0.066], [-0.1181, 0.066]])),
+    grp('slide', P('d', 0.014, [[0.1063, 0.0792], [0.1228, 0.0792], [0.1228, 0.066], [0.1063, 0.066]])),
+    grp('mag', P('d', 0.02, [[-0.0752, 0.0644], [-0.0191, 0.0644], [-0.0191, 0.0578], [-0.0752, 0.0578]])),
+    grp('slide', P('m', 0.012, [[-0.1247, 0.0429], [-0.1445, 0.0594], [-0.1544, 0.0462], [-0.1379, 0.033], [-0.1247, 0.0198]])),
+    P('p', 0.049, [[-0.1214, 0.0182], [0.1723, 0.0182], [0.1723, 0.0], [0.1558, -0.0099], [0.1129, -0.0099], [0.103, -0.0198, 0.103, -0.0429], [0.103, -0.0561, 0.0865, -0.0561], [0.0073, -0.0561], [-0.0125, -0.0561, -0.0158, -0.0363], [-0.0257, -0.066], [-0.0488, -0.1584], [-0.1379, -0.1551], [-0.1181, -0.0825, -0.1181, -0.0231], [-0.1148, 0.0066, -0.1445, 0.0149], [-0.1412, 0.0215]], [[[-0.0059, -0.0115], [0.0865, -0.0115], [0.0931, -0.033, 0.0832, -0.0429], [0.0106, -0.0445], [-0.0125, -0.0396, -0.0059, -0.0115]]]),
+    P('d', 0.051, [[-0.1049, -0.0132], [-0.029, -0.0198], [-0.0587, -0.1419], [-0.1214, -0.1386], [-0.1049, -0.0759]]),
+    P('d', 0.05, [[0.1129, 0.005], [0.169, 0.005], [0.169, 0.0], [0.1129, 0.0]]),
+    P('d', 0.0505, [[0.1195, 0.0], [0.1261, 0.0], [0.1261, -0.0099], [0.1195, -0.0099]]),
+    P('d', 0.0505, [[0.1343, 0.0], [0.141, 0.0], [0.141, -0.0099], [0.1343, -0.0099]]),
+    P('d', 0.0505, [[0.1492, 0.0], [0.1558, 0.0], [0.1558, -0.0099], [0.1492, -0.0099]]),
+    P('d', 0.056, [[-0.0521, 0.0116], [0.004, 0.0116], [0.004, 0.0033], [-0.0422, 0.0]]),
+    C('d', [-0.0265,-0.0066,-0.0224], [0.0265,-0.0066,-0.0224], 0.0055),
+    C('m', [-0.0255,0.005,0.0502], [0.0255,0.005,0.0502], 0.0028),
+    P('p', 0.055, [[-0.1412, -0.1551], [-0.0455, -0.1584], [-0.0422, -0.1749], [-0.0521, -0.1815], [-0.1445, -0.1749]]),
+    barrel('m', 0.169, 0.1888, 0.0429, 0.011),
+    barrel('m', 0.1855, 0.2119, 0.0429, 0.017),
+    barrel('d', .196, .456, .034, .027),
+    barrel('m', .2, .212, .034, .0285),
+    barrel('m', .438, .446, .034, .0285),
+    barrel('m', .455, .459, .034, .012),
+    trigger(0.0271, -0.0099)] },
   deagle: { muzzle:[.05,.3], parts:[
     // передняя часть с гранёным стволом и планкой снизу
     P('s', .052, [[0,.012],[.28,.012],[.294,.03],[.272,.08],[.258,.087],[0,.087]]),
@@ -2537,6 +2638,54 @@ const baseMats = () => ({ v:woodMat(), d:std(0x32363d,.45,.7), m:std(0x6a7079,.3
   n:std(0x39435a,.32,.55), h:std(0xaab2bc,.24,.55), o:std(0x7e7a34,.82,.02), u:std(0x514f22,.85,.02), p:std(0x34373d,.55,.2), q:std(0x838a93,.3,.5), y:std(0xbca468,.3,.5), x:std(0x222428,.72,.05), z:std(0x55585f,.35,.4) });
 
 const PISTOL_SIZE = { glock:.7, usp:.6, deagle:.62 };
+// импортированные модели оружия (weapon_models.js)
+const FLIP = { ak47:1, awp:1, m4a1:1, revolver:1, usp:1 };
+const imported = {};
+for (const [id, parts] of Object.entries(window.WMODELS || {})) {
+  imported[id] = [];
+  for (const d of parts) {
+    const arr = (s, T) => new T(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
+    let geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(arr(d.p, Float32Array), 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(arr(d.u, Float32Array), 2));
+    geo.setIndex(new THREE.BufferAttribute(arr(d.i, Uint32Array), 1));
+    if (id === 'glock') { geo.computeVertexNormals(); geo = geo.toNonIndexed(); } else { geo = geo.toNonIndexed(); geo.computeVertexNormals(); }
+    if (id === 'revolver') {   // без скина: сталь и деревянная рукоять
+      geo.computeBoundingBox(); const b = geo.boundingBox, P = geo.attributes.position, col = new Float32Array(P.count*3);
+      const steel = new THREE.Color(0x4b5058), wood = new THREE.Color(0x6e3f22);
+      for (let i = 0; i < P.count; i += 3) {
+        const u = (b.max.z - (P.getZ(i)+P.getZ(i+1)+P.getZ(i+2))/3) / (b.max.z - b.min.z);
+        const v = (b.max.y - (P.getY(i)+P.getY(i+1)+P.getY(i+2))/3) / (b.max.y - b.min.y);
+        const c = u > .69 && v > .36 ? wood : steel;
+        for (let j = 0; j < 3; j++) c.toArray(col, (i+j)*3);
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      imported[id].push([geo, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.34, metalness:.65, side:THREE.DoubleSide })]);
+      continue;
+    }
+    const map = d.t ? await new THREE.TextureLoader().loadAsync('data:image/jpeg;base64,' + d.t) : null;
+    if (map) { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; }
+    imported[id].push([geo, new THREE.MeshStandardMaterial({ map, color: map ? 0xffffff : 0x3b3f46, roughness:.45, metalness: map ? .35 : .7, side:THREE.DoubleSide })]);
+  }
+}
+function useImported(g, id){
+  if (!imported[id]) return;
+  const want = new THREE.Box3().setFromObject(g), h = new THREE.Group(), own = new THREE.Box3();
+  for (const [geo, mat] of imported[id]) { geo.computeBoundingBox(); own.union(geo.boundingBox); }
+  const size = own.getSize(new THREE.Vector3());
+  for (const [geo, mat] of imported[id]) {
+    // вторая развёртка для скинов: проекция узора сбоку
+    const pos = geo.attributes.position, uv = new Float32Array(pos.count*2);
+    for (let i = 0; i < pos.count; i++) { uv[i*2] = (pos.getZ(i) - own.min.z) / size.z; uv[i*2+1] = (pos.getY(i) - own.min.y) / size.y; }
+    const skinned = geo.clone(); skinned.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const m = new THREE.Mesh(geo, mat.clone()); m.userData.imp = { geo, skinned, map:mat.map, color:mat.color.getHex(), vc:mat.vertexColors }; h.add(m);
+  }
+  g.children.forEach(c => c.visible = false);
+  const k = (want.max.z - want.min.z) / (own.max.z - own.min.z) / g.scale.x;
+  h.scale.setScalar(k); if (FLIP[id]) h.rotation.y = Math.PI;
+  want.getCenter(h.position).sub(g.position).divide(g.scale);
+  g.add(h);
+}
 function buildGunModel(cfg){
   const id = Object.keys(WEAPONS).find(k => WEAPONS[k] === cfg);
   const skinMat = std(0xffffff, .38, .55);
@@ -2551,6 +2700,7 @@ function buildGunModel(cfg){
   const pistol = cfg.slot === 'pistol';
   const small = PISTOL_SIZE[id];   // пистолеты в руках меньше автоматов
   if (small) g.scale.set(small, small, small);
+  useImported(g, id);
   const basePos = small ? new THREE.Vector3(.158,-.128,-.53) : pistol ? new THREE.Vector3(.2,-.13,-.52) : new THREE.Vector3(.25,-.185,-.6);
   const muzzle = new THREE.Object3D(); muzzle.position.set(0, my, -mf); g.add(muzzle);
   const flash = new THREE.PointLight(0xffb030, 0, 3); muzzle.add(flash);
@@ -2751,8 +2901,8 @@ function mergeParts(group){
 
 // скин красит металл и (у АК) дерево; без скина дерево остаётся деревянным
 let shotR, shotScene; const shots = {};
-function weaponShot(id, w = 480, h = 200){
-  const skin = skinOf(id), key = id + skin + w; if (shots[key]) return shots[key];
+function weaponShot(id, w = 480, h = 200, skin = skinOf(id)){
+  const key = id + skin + w; if (shots[key]) return shots[key];
   if (!shotR) {
     shotR = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
     shotR.toneMapping = THREE.ACESFilmicToneMapping;
@@ -2772,6 +2922,14 @@ function weaponShot(id, w = 480, h = 200){
 }
 window.weaponShot = weaponShot;
 function paintGun(model, skin){
+  model.group.traverse(o => {
+    const d = o.userData.imp; if (!d) return;
+    o.geometry = skin ? d.skinned : d.geo;
+    o.material.map = skin ? skinTex[skin] : d.map;
+    o.material.color.setHex(skin ? 0xffffff : d.color);
+    o.material.vertexColors = skin ? false : d.vc;
+    o.material.needsUpdate = true;
+  });
   const olive = model.config === WEAPONS.awp && !skin; model.skinMat.color.setHex(olive ? 0x56663a : 0xffffff);
   model.skinMat.map = olive ? null : skinTex[skin]; model.skinMat.needsUpdate = true;
   const { mat, map, color } = model.wood;
@@ -6650,13 +6808,12 @@ function openBuyMenu(){
     body.appendChild(row);
   }
   if (state.team === 'CT') {
-    body.insertAdjacentHTML('beforeend', '<h3>Снаряжение</h3>');
-    const row = document.createElement('div'); row.className = 'items';
+    const row = body.querySelector('.items:last-of-type');   // набор сапёра в ряду с гранатами
     const b = document.createElement('button');
     b.className = 'btn buy' + (state.kit ? ' active' : !open || state.money < PRICES.kit ? ' off' : '');
     b.innerHTML = `<b>Набор сапёра</b><span>${state.kit ? 'куплено' : '$' + PRICES.kit}</span><small>разминирование 5 с вместо 10</small>`;
     b.onclick = () => { if (buyKit() === 'ok') openBuyMenu(); else if (!state.kit) SFX.play('deny'); };
-    row.appendChild(b); body.appendChild(row);
+    row.appendChild(b);
   }
   body.insertAdjacentHTML('beforeend', `<p class="buy-note">Победа в раунде +$${ECO.win}, поражение +$${ECO.loss}, нож за килл $300. Максимум $${ECO.max}. Выжил — оружие остаётся.</p>`);
   openPanel('shop');
@@ -8642,6 +8799,12 @@ const NEWS = [
   { ver:100, items:[
     'Новые скины на всё оружие: Угли, Ледник, Гадюка, Закат, Хром, Неоновая волна, Жвачка, Обсидиан',
     'Новые перчатки: Закат, Арктика, Угли, Королевские, Токсичные, Роза',
+  ] },
+  { ver:101, items:[
+    'Новые модели: AK-47, AWP, M4A1-S, Desert Eagle, Glock, USP и револьвер',
+    'Перерисованы скины оружия',
+    'Картинки оружия в меню закупки и новый вид самого меню',
+    'Графика: отражения на оружии, новый свет и сглаженные агенты',
   ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
