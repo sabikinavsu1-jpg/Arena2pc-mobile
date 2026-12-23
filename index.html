@@ -1036,6 +1036,7 @@ body:not(.editing) #bDrop.off{display:none}
   </form>
 </div>
 <div id="boot" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:290;background:#f5a623;color:#000;padding:12px 16px;border-radius:6px;font-size:14px">Загрузка… Если эта надпись не пропадает, открой ссылку в Safari или Chrome (не внутри мессенджера) и проверь интернет.</div>
+<script src="agent_models.js"></script>
 <script src="weapon_models.js"></script>
 <script type="module">
 const showErr = t => { const e = document.getElementById('loadErr'); e.textContent = t; e.style.display = 'block'; };
@@ -2678,9 +2679,9 @@ function useImported(g, id){
     const pos = geo.attributes.position, uv = new Float32Array(pos.count*2);
     for (let i = 0; i < pos.count; i++) { uv[i*2] = (pos.getZ(i) - own.min.z) / size.z; uv[i*2+1] = (pos.getY(i) - own.min.y) / size.y; }
     const skinned = geo.clone(); skinned.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    const m = new THREE.Mesh(geo, mat.clone()); m.userData.imp = { geo, skinned, map:mat.map, color:mat.color.getHex(), vc:mat.vertexColors }; h.add(m);
+    const m = new THREE.Mesh(geo, mat.clone()); m.imp = { geo, skinned, map:mat.map, color:mat.color.getHex(), vc:mat.vertexColors }; h.add(m);
   }
-  g.children.forEach(c => c.visible = false);
+  [...g.children].forEach(c => g.remove(c));
   const k = (want.max.z - want.min.z) / (own.max.z - own.min.z) / g.scale.x;
   h.scale.setScalar(k); if (FLIP[id]) h.rotation.y = Math.PI;
   want.getCenter(h.position).sub(g.position).divide(g.scale);
@@ -2725,6 +2726,10 @@ function sideShape(p){
   return { loops:[[[a[2]+nx*p.r0,a[1]+ny*p.r0],[b[2]+nx*p.r1,b[1]+ny*p.r1],[b[2]-nx*p.r1,b[1]-ny*p.r1],[a[2]-nx*p.r0,a[1]-ny*p.r0]]], depth };
 }
 function drawWeapon(cvs, id, skin){
+  if (imported[id]) {
+    weaponShot(id, cvs.width, cvs.height, Math.max(0, SKINS.indexOf(skin)));
+    cvs.getContext('2d').drawImage(shotCanvas[id + Math.max(0, SKINS.indexOf(skin)) + cvs.width + 'x' + cvs.height], 0, 0); return;
+  }
   const x = cvs.getContext('2d'), pts = [], shapes = MODELS[id].parts.map(p => ({ p, ...sideShape(p) }));
   for (const { p, loops } of shapes) {
     if (loops) for (const loop of loops) pts.push(...loop);
@@ -2900,9 +2905,9 @@ function mergeParts(group){
 }
 
 // скин красит металл и (у АК) дерево; без скина дерево остаётся деревянным
-let shotR, shotScene; const shots = {};
+let shotR, shotScene; const shots = {}, shotCanvas = {};
 function weaponShot(id, w = 480, h = 200, skin = skinOf(id)){
-  const key = id + skin + w; if (shots[key]) return shots[key];
+  const key = id + skin + w + 'x' + h; if (shots[key]) return shots[key];
   if (!shotR) {
     shotR = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
     shotR.toneMapping = THREE.ACESFilmicToneMapping;
@@ -2918,12 +2923,13 @@ function weaponShot(id, w = 480, h = 200, skin = skinOf(id)){
   cam.position.set(c.x - 3, c.y + .35, c.z); cam.lookAt(c);
   shotR.render(shotScene, cam); shotScene.remove(m.group);
   m.group.traverse(o => o.geometry?.dispose());
-  return shots[key] = shotR.domElement.toDataURL();
+  const copy = document.createElement('canvas'); copy.width = w; copy.height = h; copy.getContext('2d').drawImage(shotR.domElement, 0, 0); shotCanvas[key] = copy;
+  return shots[key] = copy.toDataURL();
 }
 window.weaponShot = weaponShot;
 function paintGun(model, skin){
   model.group.traverse(o => {
-    const d = o.userData.imp; if (!d) return;
+    const d = o.imp; if (!d) return;
     o.geometry = skin ? d.skinned : d.geo;
     o.material.map = skin ? skinTex[skin] : d.map;
     o.material.color.setHex(skin ? 0xffffff : d.color);
@@ -4057,11 +4063,29 @@ function plMaterial(P, i){
 const mdlGuns = {};
 function mdlGunTpl(id, skin = 0){
   const k = id + ':' + skin; if (mdlGuns[k]) return mdlGuns[k];
-  const m = buildGunModel(WEAPONS[id]), muzzle = m.muzzle.position.clone(); m.group.remove(m.muzzle); mergeParts(m.group); paintGun(m, skin);
+  const m = buildGunModel(WEAPONS[id]), muzzle = m.muzzle.position.clone(); m.group.remove(m.muzzle);
+  m.group.children.filter(c => !c.visible).forEach(c => m.group.remove(c));   // старые детали под новой моделью
+  mergeParts(m.group); paintGun(m, skin);
+  // в руках бойца оружие стоит без смещения камеры; хват остаётся в ладони при любом масштабе
+  const h = HANDS[id]?.[0] || HANDS.ak47[0], k0 = 1 - m.group.scale.x;
+  m.group.position.set(0, h[2]*k0, -h[1]*k0); m.group.rotation.set(0,0,0);
+  muzzle.multiplyScalar(m.group.scale.x).add(m.group.position);
   return mdlGuns[k] = { group:m.group, muzzle };
 }
 const mdlClass = (kind, id) => kind === 'knife' ? 'knife' : kind === 'nade' ? 'grenade' : ({ ak47:'ak47', m4a1:'carbine', m4a4:'carbine', awp:'rifle', scout:'rifle' })[id] || 'onehanded';
+// новые обычные агенты (agent_models.js) на скелете и анимациях Карла
+const agentImages = {};
+for (const [team, groups] of Object.entries(window.WAGENTS || {}))
+  agentImages[team] = await Promise.all(groups.map(async g => { const im = new Image(); im.src = 'data:image/jpeg;base64,' + g.t; await im.decode(); return im; }));
+function newAgent(team){
+  const key = 'new' + team; if (playerData[key]) return key;
+  const arr = (s, T) => new T(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
+  const groups = WAGENTS[team].map((g, i) => ({ tex:i, pos:arr(g.p, Float32Array), nor:arr(g.n, Float32Array), uv:arr(g.u, Float32Array), bone:arr(g.b, Uint8Array), idx:arr(g.i, Uint32Array) }));
+  playerData[key] = { ...playerData.carl, groups, images:agentImages[team], texMeta:groups.map(() => ({})), mats:[] };
+  return key;
+}
 function buildMdlSoldier(team, agent, key, skin = 0){
+  if (key === 'carl' && window.WAGENTS?.[team]) key = newAgent(team);
   const P = playerData[key], group = new THREE.Group(), body = new THREE.Group(); body.position.y = -P.zmin*P.scale; group.add(body);
   const parts = P.groups.map(g => {
     const geo = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(new Float32Array(g.pos.length), 3), nor = new THREE.BufferAttribute(new Float32Array(g.nor.length), 3);
@@ -4101,6 +4125,10 @@ function mdlPlaceGun(md){
   md.holder.matrix.set(-S*Rq[1][0], -S*Rq[1][1], -S*Rq[1][2], -S*m[1],
                         S*Rq[2][0],  S*Rq[2][1],  S*Rq[2][2],  S*m[2],
                        -S*Rq[0][0], -S*Rq[0][1], -S*Rq[0][2], -S*m[0], 0,0,0,1);
+  // хват оружия ставим точно в правую ладонь (середина между запястьем и указательным пальцем)
+  const i1 = (P.idx.rhand + 3)*12, hand = [3,7,11].map(j => (B[o+j] + B[i1+j])/2);
+  const at = new THREE.Vector3(0, gy, -gf).applyMatrix4(md.holder.matrix), e = md.holder.matrix.elements;
+  e[12] += -S*hand[1] - at.x; e[13] += S*hand[2] - at.y; e[14] += -S*hand[0] - at.z;
   md.holder.matrixWorldNeedsUpdate = true;
 }
 function mdlPose(model, upperName, ut, blend, gaitName, gt){
@@ -4161,6 +4189,8 @@ setTimeout(() => {
 }, 100);
 
 function buildSoldier(team, agent = 'default', seed = ''){
+  if (window.WAGENTS) loadPlayer('carl');
+  if ((!agent || agent === 'default') && window.WAGENTS?.[team] && playerData.carl?.ready) return buildMdlSoldier(team, agent, 'carl');
   const mk = mdlPlayerKey(team, agent, seed);
   if (mk && playerData[mk]?.ready) return buildMdlSoldier(team, agent, mk);
   return buildSoldierProc(team, agent);
@@ -9768,6 +9798,26 @@ if (isAdmin) {
   $('gemNick').onchange = renderAdmin; $('gemAmount').onchange = renderAdmin;
   if (adm.key) setTimeout(republishAll, 3000);
 } else $('admin').remove();
+
+// ---- загрузка всех моделей сразу при входе, чтобы не подвисало в матче ----
+{
+  const cover = document.createElement('div');
+  cover.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0b0e13;color:#fff;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font:600 16px sans-serif';
+  cover.innerHTML = '<div>Загрузка моделей…</div><progress style="width:60%;accent-color:#f5a623" max="1" value="0"></progress>';
+  document.body.appendChild(cover);
+  const wait = () => new Promise(r => setTimeout(r, 30)), bar = cover.querySelector('progress');
+  (async () => {
+    const guns = Object.keys(WEAPONS).filter(id => WEAPONS[id].slot === 'primary' || WEAPONS[id].slot === 'pistol');
+    for (let t = 0; t < 300 && !playerData.carl?.ready; t++) { loadPlayer('carl'); await wait(); }
+    let n = 0;
+    for (const id of guns) {
+      try { getWeaponModel(id); mdlGunTpl(id); } catch (e) { console.warn(id, e); }
+      bar.value = ++n / (guns.length + 1); await wait();
+    }
+    try { if (playerData.carl?.ready) { newAgent('T'); newAgent('CT'); } renderer.compile(wScene, camera); } catch (e) { console.warn(e); }
+    cover.remove();
+  })();
+}
 </script>
 </body>
 </html>
