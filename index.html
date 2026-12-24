@@ -1511,50 +1511,9 @@ function makeSkinTex(skin){
   return t;
 }
 
-function paintSkin(skin){
-  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d'), k = SKINS.indexOf(skin); let seed = k*977 + 5;
-  const r = () => (seed = seed*16807 % 2147483647) / 2147483647;
-  const grad = (...cs) => { const g = x.createLinearGradient(0,0,W,H); cs.forEach((v,i) => g.addColorStop(i/(cs.length-1), v)); return g; };
-  const fill = (st, ...p) => { x.fillStyle = st; x.beginPath(); p.forEach((v,i) => x[i?'lineTo':'moveTo'](v[0]*W, v[1]*H)); x.fill(); };
-  const curve = (st, w, a, b, cc, d, glow = 0) => { x.strokeStyle = st; x.lineWidth = w; x.lineCap = 'round'; x.shadowColor = st; x.shadowBlur = glow; x.beginPath(); x.moveTo(0, a*H); x.bezierCurveTo(W*.33, b*H, W*.66, cc*H, W, d*H); x.stroke(); x.shadowBlur = 0; };
-  const bg = (...cs) => { x.fillStyle = grad(...cs); x.fillRect(0,0,W,H); };
-  if (k === 1) {          // карбон и один глубокий красный росчерк
-    bg('#1c1d21','#101114','#1a1b1f');
-    for (let i=0;i<W;i+=12) for (let j=0;j<H;j+=12) { x.fillStyle = (i+j)%24 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.25)'; x.fillRect(i,j,11,11); }
-    const g = x.createLinearGradient(0,0,W,0); g.addColorStop(0,'#3d0309'); g.addColorStop(.5,'#b0101c'); g.addColorStop(1,'#5c0610');
-    x.fillStyle = g; x.beginPath(); x.moveTo(0,H*.3); x.bezierCurveTo(W*.35,H*.36,W*.55,H*.08,W,H*.14); x.lineTo(W,H*.32); x.bezierCurveTo(W*.6,H*.3,W*.4,H*.6,0,H*.44); x.fill();
-    curve('#e8e8ea', 5, .47, .63, .33, .35);
-  } else if (k === 2) {
-    bg('#eef0f2','#d9dde2');
-    fill('#15161a',[0,.3],[.22,.3],[.34,1],[0,1]); fill('#f07a12',[.22,.3],[.28,.3],[.4,1],[.34,1]);
-    fill('#f07a12',[.55,0],[.74,0],[.64,.5],[.52,.5]); fill('#15161a',[.76,0],[1,0],[1,.34],[.7,.34]); fill('#15161a',[.2,0],[.27,0],[.2,.4],[.13,.4]);
-    for (let i=0;i<14;i++) { x.fillStyle = '#5a5e66'; x.fillRect(r()*W, r()*H, 40+r()*60, 3); }
-  } else if (k === 3 || k === 4) {
-    k === 3 ? bg('#140b2e','#2b0f4a','#0c1030') : bg('#030617','#0a1440','#1a0630');
-    const col = k === 3 ? ['#ff2d78','#19d3c5','#ffb52e','#8a4dff'] : ['#00e5ff','#ff2bd6'];
-    for (let i=0;i<(k===3?14:9);i++) curve(col[i%col.length], k===3 ? 8+r()*34 : 3+r()*4, r(), r()*1.4-.2, r()*1.4-.2, r(), k===3?6:18);
-  } else if (k === 5 || k === 7) {
-    k === 5 ? bg('#f4f9fd','#a9c9e2','#4f7596') : bg('#0a2b22','#12946a','#052018');
-    for (let i=0;i<60;i++) { const a=r(), b=r(); fill(`rgba(${k===5?'255,255,255':'90,255,190'},${.04+r()*.14})`, [a,b], [a+.06+r()*.14, b+r()*.2-.1], [a+r()*.08, b+.1+r()*.22]); }
-    for (let i=0;i<9;i++) curve(k===5 ? 'rgba(40,75,110,.35)' : 'rgba(190,255,225,.4)', 1+r()*3, r(), r(), r(), r());
-  } else if (k === 6) {
-    bg('#1d1513','#0b0807');
-    for (let i=0;i<26;i++) { let px=r()*W, py=r()*H; const pts=[[px,py]]; for (let j=0;j<7;j++) pts.push([px+=r()*70-20, py+=r()*70-35]);
-      for (const [w,st,gl] of [[7,'#c9320a',18],[2,'#ffc23d',4]]) { x.strokeStyle=st; x.lineWidth=w; x.shadowColor=st; x.shadowBlur=gl; x.beginPath(); pts.forEach((q,j)=>x[j?'lineTo':'moveTo'](...q)); x.stroke(); } x.shadowBlur=0; }
-  } else {                 // золото с гравировкой
-    bg('#8a6416','#f3d27a','#a87c22','#ffe7a3','#7d5a12');
-    for (let i=0;i<900;i++) { x.fillStyle = `rgba(255,245,200,${r()*.12})`; x.fillRect(r()*W, r()*H, 30+r()*90, 1); }
-    x.strokeStyle = 'rgba(90,60,5,.55)'; x.lineWidth = 2.5;
-    for (let i=0;i<110;i++) { const px=r()*W, py=r()*H, a=r()*6; x.beginPath(); for (let t=0;t<9;t+=.4) x.lineTo(px+Math.cos(t+a)*t*4, py+Math.sin(t+a)*t*4); x.stroke(); }
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 // текстура рисуется, только когда скин впервые понадобился: так игра быстрее запускается
 const skinTex = [], texMade = {};
-SKINS.forEach((skin,i) => Object.defineProperty(skinTex, i, { get:() => texMade[i] ||= (i ? paintSkin(skin) : makeSkinTex(skin)) }));
+SKINS.forEach((skin,i) => Object.defineProperty(skinTex, i, { get:() => texMade[i] ||= makeSkinTex(skin) }));
 
 // ===== СЦЕНЫ =====
 const scene = new THREE.Scene();
@@ -1572,7 +1531,7 @@ renderer.setPixelRatio(1);   // сколько точек рисовать, сч
 renderer.shadowMap.enabled = !coarse;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.autoClear = false;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+
 // студийное окружение для отражений на металле, считается один раз
 function studioEnv(r){
   const sc = new THREE.Scene();
@@ -1586,9 +1545,8 @@ document.body.appendChild(renderer.domElement);
 
 const wScene = new THREE.Scene();
 const wCam = new THREE.PerspectiveCamera(60, 16/9, 0.01, 10);
-wScene.environment = studioEnv(renderer);
-wScene.add(new THREE.AmbientLight(0xffffff, .35));
-const wL1 = new THREE.DirectionalLight(0xfff1dd, 1.6); wL1.position.set(1,2,1); wScene.add(wL1);
+wScene.add(new THREE.AmbientLight(0xffffff, 1.4));
+const wL1 = new THREE.DirectionalLight(0xffffff, 1.8); wL1.position.set(1,2,1); wScene.add(wL1);
 const wL2 = new THREE.DirectionalLight(0x88aaff, .9); wL2.position.set(-1,0,1); wScene.add(wL2);
 
 scene.add(new THREE.HemisphereLight(0xdde8ff, 0x55483a, 1.6));
@@ -2617,7 +2575,7 @@ function grain(){
   }
   return grainMap;
 }
-const std = (color, roughness, metalness) => new THREE.MeshStandardMaterial({ color, roughness, metalness, roughnessMap:grain(), bumpMap:grain(), bumpScale:.4 });
+const std = (color, roughness, metalness) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 // лакированное дерево с волокнами
 let woodMap;
 function woodMat(){
@@ -2633,14 +2591,16 @@ function woodMat(){
   }
   return Object.assign(std(0xffffff, .38, .08), { map:woodMap });
 }
-const baseMats = () => ({ v:woodMat(), d:std(0x32363d,.45,.7), m:std(0x6a7079,.34,.9), w:std(0x7a4a24,.6,.05),
+const baseMats = () => ({ v:woodMat(), d:std(0x16171a,.55,.35), m:std(0x4a4e55,.3,.4), w:std(0x7a4a24,.6,.05),
   g:std(0x3a6fb0,.08,.4), k:std(0xcfd4da,.22,.5), t:std(0x8f7450,.75,.05), a:std(0x3f7f86,.35,.3),
   // ножи: вороная сталь, светлая кромка, оливковая обмотка, тёмный пластик, сатин, латунь
   n:std(0x39435a,.32,.55), h:std(0xaab2bc,.24,.55), o:std(0x7e7a34,.82,.02), u:std(0x514f22,.85,.02), p:std(0x34373d,.55,.2), q:std(0x838a93,.3,.5), y:std(0xbca468,.3,.5), x:std(0x222428,.72,.05), z:std(0x55585f,.35,.4) });
 
 const PISTOL_SIZE = { glock:.7, usp:.6, deagle:.62 };
 // импортированные модели оружия (weapon_models.js)
-const FLIP = { ak47:1, awp:1, m4a1:1, revolver:1, usp:1 };
+const GRIPS = { ak47:[[.70,.54],[.34,.22]], awp:[[.75,.74],[.46,.62]], m4a1:[[.72,.72],[.45,.30]], m4a4:[[.65,.72],[.33,.30]],
+  deagle:[[.80,.67]], glock:[[.83,.67]], revolver:[[.83,.69]], usp:[[.91,.64]] };
+const FLIP = { m4a4:1, ak47:1, awp:1, m4a1:1, revolver:1, usp:1 };
 const imported = {};
 for (const [id, parts] of Object.entries(window.WMODELS || {})) {
   imported[id] = [];
@@ -2661,16 +2621,32 @@ for (const [id, parts] of Object.entries(window.WMODELS || {})) {
         for (let j = 0; j < 3; j++) c.toArray(col, (i+j)*3);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      imported[id].push([geo, new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.34, metalness:.65, side:THREE.DoubleSide })]);
+      imported[id].push([geo, new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide })]);
       continue;
     }
     const map = d.t ? await new THREE.TextureLoader().loadAsync('data:image/jpeg;base64,' + d.t) : null;
     if (map) { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; }
-    imported[id].push([geo, new THREE.MeshStandardMaterial({ map, color: map ? 0xffffff : 0x3b3f46, roughness:.45, metalness: map ? .35 : .7, side:THREE.DoubleSide })]);
+    imported[id].push([geo, new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : 0x3b3f46, side:THREE.DoubleSide })]);
   }
+}
+// нижняя точка ствола в сечении на расстоянии f от центра (в координатах группы оружия)
+function bottomAt(root, f){
+  let low = Infinity; const z = -f, v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert();
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count, M = inv.clone().multiply(o.matrixWorld);
+    for (let i = 0; i < n; i += 3) {
+      for (let j = 0; j < 3; j++) v[j].fromBufferAttribute(P, I ? I.getX(i+j) : i+j).applyMatrix4(M);
+      for (let j = 0; j < 3; j++) { const a = v[j], b = v[(j+1)%3]; if ((a.z - z)*(b.z - z) <= 0 && a.z !== b.z) low = Math.min(low, a.y + (b.y - a.y)*(z - a.z)/(b.z - a.z)); }
+    }
+  });
+  return low;
 }
 function useImported(g, id){
   if (!imported[id]) return;
+  const left = HANDS[id]?.[1];
+  if (left && left.gap === undefined) left.gap = left[2] - bottomAt(g, left[1]);
   const want = new THREE.Box3().setFromObject(g), h = new THREE.Group(), own = new THREE.Box3();
   for (const [geo, mat] of imported[id]) { geo.computeBoundingBox(); own.union(geo.boundingBox); }
   const size = own.getSize(new THREE.Vector3());
@@ -2685,11 +2661,25 @@ function useImported(g, id){
   const k = (want.max.z - want.min.z) / (own.max.z - own.min.z) / g.scale.x;
   h.scale.setScalar(k); if (FLIP[id]) h.rotation.y = Math.PI;
   want.getCenter(h.position).sub(g.position).divide(g.scale);
+  const a = GRIPS[id], hands = HANDS[id];
+  if (a && hands) {
+    const size = own.getSize(new THREE.Vector3()), L = size.z, H = size.y;
+    // z и y точки модели относительно её центра: u — доля от дула, v — доля сверху
+    const at = ([u, v]) => [(u - .5) * L, (.5 - v) * H];
+    const c = own.getCenter(new THREE.Vector3()), r = at(a[0]), [, f, y] = hands[0];
+    let kk = k;
+    if (a[1] && hands[1]) kk = THREE.MathUtils.clamp((hands[1][1] - f) / (r[0] - at(a[1])[0]), k*.82, k*1.12);
+    h.scale.setScalar(kk);
+    const turn = FLIP[id] ? -1 : 1;   // после поворота центр модели тоже разворачивается
+    h.position.set(-turn*c.x*kk, y - (c.y + r[1])*kk, -f - (turn*c.z + r[0])*kk);
+  }
   g.add(h);
+  // и ставим её так же вплотную к цевью новой модели
+  if (left && Number.isFinite(left.gap)) { const low = bottomAt(g, left[1]); if (Number.isFinite(low)) left[2] = low + left.gap; }
 }
 function buildGunModel(cfg){
   const id = Object.keys(WEAPONS).find(k => WEAPONS[k] === cfg);
-  const skinMat = std(0xffffff, .38, .55);
+  const skinMat = std(0xffffff, .4, .35);
   const wood = baseMats().v;
   const g = buildParts(id, { ...baseMats(), s:skinMat, v:wood }, 1.2);
   const [my, mf] = MODELS[id].muzzle;
@@ -2726,7 +2716,7 @@ function sideShape(p){
   return { loops:[[[a[2]+nx*p.r0,a[1]+ny*p.r0],[b[2]+nx*p.r1,b[1]+ny*p.r1],[b[2]-nx*p.r1,b[1]-ny*p.r1],[a[2]-nx*p.r0,a[1]-ny*p.r0]]], depth };
 }
 function drawWeapon(cvs, id, skin){
-  if (imported[id]) {
+  if (!id.startsWith('knife') && WEAPONS[id]) {
     weaponShot(id, cvs.width, cvs.height, Math.max(0, SKINS.indexOf(skin)));
     cvs.getContext('2d').drawImage(shotCanvas[id + Math.max(0, SKINS.indexOf(skin)) + cvs.width + 'x' + cvs.height], 0, 0); return;
   }
@@ -4057,7 +4047,7 @@ function plMaterial(P, i){
   if (P.mats[i]) return P.mats[i];
   const tm = P.texMeta[i], tex = new THREE.Texture(P.images[i]); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.anisotropy = 8; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.needsUpdate = true;
   return P.mats[i] = tm.add ? new THREE.MeshBasicMaterial({ map:tex, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide })
-    : rimLight(new THREE.MeshStandardMaterial({ map:tex, roughness:.72, metalness:.08, side:THREE.DoubleSide, alphaTest:tm.masked ? .5 : 0 }));
+    : new THREE.MeshLambertMaterial({ map:tex, side:THREE.DoubleSide, alphaTest:tm.masked ? .5 : 0 });
 }
 // оружие: детали без рук и вспышки, копируются на каждого бойца
 const mdlGuns = {};
@@ -4745,7 +4735,7 @@ function equipCurrentWeapon(force){
   if (state.currentWeaponModel && state.currentWeaponModel !== m) hideModel(state.currentWeaponModel);
   if (force || state.currentWeaponModel !== m) {
     state.currentWeaponModel = m;
-    m.group.traverse(o => { if (o.material?.metalness > .92) o.material.metalness = .92; });
+    m.group.traverse(o => { if (o.material?.metalness > .4) o.material.metalness = .4; });
     m.group.visible = true; m.group.position.copy(m.basePos);
     if (m.flashMesh) { m.flashMesh.visible = false; m.flash.intensity = 0; }
     state.swapAnim = .3; state.bolt = null; state.reloading = false; state.inspect = null; state.slash = null; state.equipTime = 0; setScoped(false);
@@ -5039,7 +5029,8 @@ function updateWeapon(dt){
   if (state.slash != null && (state.slash += dt) >= knifeSlashTime()) state.slash = null;
   const cfg = currentCfg();
   if (bomb.held) state.firePressed = false;
-  else if (state.firePressed || (state.fireHeld && cfg.auto)) { shoot(); state.firePressed = false; }
+  // на телефоне пистолеты стреляют очередью, пока держишь кнопку; на ПК как раньше
+  else if (state.firePressed || (state.fireHeld && (cfg.auto || (lastInput === 'touch' && cfg.slot === 'pistol' && !state.fireAlt)))) { shoot(); state.firePressed = false; }
   updateNadeAction(dt);
   if (bombOut >= 0) bombLeave(dt);
   if (bomb.held) { const m0 = state.currentWeaponModel; if (m0) hideModel(m0); bombAnim(dt); return; }
@@ -8832,9 +8823,16 @@ const NEWS = [
   ] },
   { ver:101, items:[
     'Новые модели: AK-47, AWP, M4A1-S, Desert Eagle, Glock, USP и револьвер',
-    'Перерисованы скины оружия',
     'Картинки оружия в меню закупки и новый вид самого меню',
-    'Графика: отражения на оружии, новый свет и сглаженные агенты',
+  ] },
+  { ver:102, items:[
+    'Новые обычные агенты: террорист в разгрузке и спецназовец в тяжёлой броне',
+    'Оружие лежит в руках: и у тебя, и у других игроков',
+    'Телефон: пистолеты стреляют очередью, пока держишь кнопку огня',
+    'Апгрейдер на весь экран',
+    'Оружие в магазине и инвентаре теперь объёмное, скины вернулись прежние',
+    'Револьвер, M4A4 и M4A1-S без скина стали обычными',
+    'Загрузка всех моделей при входе и облегчённые модели, чтобы меньше лагало',
   ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
