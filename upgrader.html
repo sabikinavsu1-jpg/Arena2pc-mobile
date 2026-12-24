@@ -9426,6 +9426,10 @@ if (!session) $('auth').classList.add('open');
 const GIFT_PUB = 'eb088cfbf6d633eb82e8c4fe5cb1629a12f7daeecc833a0969ba4f17bd11148d115e6e849ac2b99e205b26f333884ec69ee1d74b3d0b65635b8bd554ab9652a9';
 const ADMIN_NICKS = ['rolf777'], ADMIN_TG = ['kokvz'];
 const isAdmin = !!session && (ADMIN_NICKS.includes(session.toLowerCase()) || !!tg && ADMIN_TG.includes(tgNick.toLowerCase()));
+// промоутер: только промокоды, подписывает своим ключом
+const PROMO_PUB = '33fc2a689c74106e421957f8ec03a0c2dd3349d955d662c7ddb2b1599521f7d84033d3009b5f1bd4a4d27a539801413ed37c7a083d32af851d213f34338e8040';
+const PROMO_NICKS = ['m1vik-52'];
+const isPromo = !isAdmin && !!session && PROMO_NICKS.includes(session.toLowerCase());
 const GIFT_FRIENDS = ['ROLF777', 'Amridin', 'Naldorie', '1337stepa1337', 'Kokvz', 'Garsl', 'Alik394732'];
 
 // ---- подпись (Шнорр на кривой secp256k1) ----
@@ -9514,8 +9518,10 @@ async function fetchOrders(topics){
 }
 // настоящий ли приказ админа; вернёт его содержимое или null
 async function readOrder(packet){
-  if (typeof packet?.b !== 'string' || !await EC.verify(packet.b, packet.s || '', GIFT_PUB)) return null;
-  try { return JSON.parse(packet.b); } catch { return null; }
+  if (typeof packet?.b !== 'string') return null;
+  const own = await EC.verify(packet.b, packet.s || '', GIFT_PUB);
+  if (!own && !await EC.verify(packet.b, packet.s || '', PROMO_PUB)) return null;
+  try { const order = JSON.parse(packet.b); if (!own && order.t !== 'promo') return null; order.own = own; return order; } catch { return null; }
 }
 
 // ---- бан ----
@@ -9571,7 +9577,7 @@ async function redeemPromo(text){
   if (code.length < 3) return 'Это не промокод';
   const hash = await promoHash(code), { found, reached } = await fetchOrders([promoTopic(hash)]);
   let best = null;
-  for (const { msg } of found) { const o = await readOrder(msg); if (o?.t === 'promo' && o.h === hash && !(best?.at >= o.at)) best = o; }
+  for (const { msg } of found) { const o = await readOrder(msg); if (o?.t === 'promo' && o.h === hash && (!best || (o.own && !best.own) || (o.own === best.own && o.at > best.at))) best = o; }
   if (!best) return reached ? 'Такого промокода нет' : 'Нет связи с серверами, попробуй позже';
   if (best.off) return 'Этот промокод выключен';
   loot.promos ||= {};
@@ -9631,9 +9637,9 @@ function openGemShop(){
 if (!inTelegram) for (const b of document.querySelectorAll('.buy-gems')) { b.hidden = false; b.onclick = () => { SFX.play('ui'); openGemShop(); }; }
 
 // ---- панель админа ----
-const adm = Object.assign({ key:'', gifts:{}, bans:{}, promos:{} }, isAdmin ? store.get('hvh_admin', {}) : {});
+const adm = Object.assign({ key:'', gifts:{}, bans:{}, promos:{} }, isAdmin || isPromo ? store.get(isPromo ? 'hvh_promo' : 'hvh_admin', {}) : {});
 const admView = { sec:'home', tab:'skins', nick:'Amridin', banNick:'', cat:'knife', st:false };
-const saveAdm = () => store.set('hvh_admin', adm);
+const saveAdm = () => store.set(isPromo ? 'hvh_promo' : 'hvh_admin', adm);
 const admSay = t => $('admMsg').textContent = t;
 const validNick = nick => /^[A-Za-zА-Яа-яЁё0-9_-]{3,32}$/.test(nick);
 const signOrder = async order => { const b = JSON.stringify(order); return { b, s:await EC.sign(b, await EC.secret(adm.key)) }; };
@@ -9812,7 +9818,7 @@ async function saveAdminKey(){
   const phrase = $('admKey').value.trim();
   if (!phrase) return;
   admSay('Проверяю ключ…');
-  if (EC.pub(await EC.secret(phrase)) !== GIFT_PUB) { admSay('Неверный ключ'); SFX.play('deny'); return; }
+  if (EC.pub(await EC.secret(phrase)) !== (isPromo ? PROMO_PUB : GIFT_PUB)) { admSay('Неверный ключ'); SFX.play('deny'); return; }
   adm.key = phrase; $('admKey').value = ''; saveAdm(); admSay('Ключ принят'); renderAdmin();
 }
 // разделы-кубики; пустые ждут новых функций
@@ -9824,7 +9830,9 @@ const CUBES = [
 ];
 function openSection(id){ admView.sec = id; admSay(''); renderAdmin(); $('admin').scrollTop = 0; }
 function renderAdmin(){
-  $('admKeyRow').hidden = !!adm.key; $('admForget').hidden = !adm.key; $('admBack').hidden = admView.sec === 'home';
+  if (isPromo) { admView.sec = 'gifts'; admView.tab = 'promos'; }
+  $('admKeyRow').hidden = !!adm.key; $('admForget').hidden = !adm.key; $('admBack').hidden = admView.sec === 'home' || isPromo;
+  $('admTabs').hidden = isPromo;
   for (const id of ['home','gifts','bans','gems']) $('adm_'+id).hidden = admView.sec !== id;
   if (admView.sec === 'bans') return renderBans();
   if (admView.sec === 'gems') return renderGems();
@@ -9851,8 +9859,8 @@ function renderAdmin(){
     card.appendChild(row); grid.appendChild(card);
   }
 }
-if (isAdmin) {
-  $('tbAdmin').hidden = false; $('bDance').hidden = false; $('bSigns').hidden = false;
+if (isAdmin || isPromo) {
+  $('tbAdmin').hidden = false; $('bDance').hidden = $('bSigns').hidden = !isAdmin;
   $('tbAdmin').addEventListener('click', () => openSection('home'));
   $('admBack').onclick = () => openSection('home');
   for (const cube of CUBES) {
