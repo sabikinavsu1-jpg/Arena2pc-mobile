@@ -883,6 +883,7 @@ body:not(.editing) #bDrop.off{display:none}
     <div class="adm-row"><button class="btn" id="gemCopy">Скопировать код подарка</button></div>
     <div id="gemList"></div>
   </div>
+  <div class="adm-sec" id="adm_sus" hidden><div class="adm-row"><button class="btn" id="susReload">Обновить</button></div><div id="susList"></div></div>
   <div class="adm-sec" id="adm_gifts" hidden>
     <div class="chips" id="admTabs"></div>
     <div id="admSkins">
@@ -7880,7 +7881,7 @@ function mqttOpen(url, topics, will, onMessage, onLost){
 }
 const ICE = { iceServers:[{ urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun.nextcloud.com:443'] }] };
 const SNAPSHOTS = ['s','bots'];
-const NET_V = 44;   // у всех в комнате должна быть одна версия игры
+const NET_V = 47;   // у всех в комнате должна быть одна версия игры
 // ведёт себя как WebSocket к server.py, только лобби ведёт сам хост прямо в игре.
 // Брокер нужен, чтобы найти друг друга; дальше игроки связываются напрямую (WebRTC), а если не вышло — через брокер
 function openRoom(code){
@@ -7954,7 +7955,7 @@ function openRoom(code){
   function fromGuest(m){                 // хост принимает от гостя и передаёт остальным
     if (!players.some(p => p.id === m.from)) return;
     if (m.t === 'ping') return receive(m);
-    if (!m.to || m.to === me) receive(m);
+    if (!m.to || m.to === me || m.t === 'hit') receive(m);
     spread(m);
   }
   const topic = t => `arena2mobile/${room.code}/${t}`;
@@ -7963,8 +7964,17 @@ function openRoom(code){
   const finish = () => { if (closed) return; closed = true; clearInterval(retry); clearInterval(beat); Object.keys(peers).forEach(drop); link?.close(); link = null; room.readyState = 3; room.onclose?.(); };
   const fail = error => { emit({ t:'error', error }); finish(); };
   const lobby = () => { const msg = { t:'lobby', host:'p1', players, v:NET_V }; post('all', msg); emit({ ...msg, you:me }); };
+  const kicked = new Set();
+  room.kick = id => {
+    const who = players.find(p => p.id === id); if (!who) return;
+    kicked.add(who.nick.toLowerCase());
+    post(id, { t:'error', error:'Тебя кикнул античит' });
+    hostGot({ t:'bye', from:id });
+  };
+  room.release = nick => kicked.delete(nick.toLowerCase());
   function hostGot(m){
     if (m.t === 'join') {
+      if (kicked.has(String(m.nick || '').toLowerCase())) return post(m.from, { t:'error', error:'Тебя кикнул античит' });
       if (players.some(p => p.id === m.from)) return lobby();
       const nick = String(m.nick || '').slice(0, 16);
       if (m.v !== NET_V) return post(m.from, { t:'error', error:'У вас разные версии игры. Все должны скачать последнюю: тогда комната запустится у всех.' });
@@ -7973,6 +7983,14 @@ function openRoom(code){
       if (error) return post(m.from, { t:'error', error });
       const ct = players.filter(p => p.team === 'CT').length;
       players.push({ id:m.from, nick, team:ct <= players.length - ct ? 'CT' : 'T', look:cleanLook(m.look) });
+      // забаненных хост выкидывает, даже если у них в игре вырезан экран бана
+      fetchOrders([banTopic(nick)]).then(async ({ found }) => {
+        let best = null;
+        for (const { msg } of found) { const o = await readOrder(msg); if (o?.t === 'ban' && o.n === nick.toLowerCase() && !(best?.at >= o.at)) best = o; }
+        if (!best?.ban) return;
+        post(m.from, { t:'error', error:'Этот аккаунт забанен' });
+        players = players.filter(p => p.id !== m.from); drop(m.from); lobby();
+      });
       return lobby();
     }
     const who = players.find(p => p.id === m.from); if (!who) return;
@@ -8145,6 +8163,7 @@ const r2 = v => Math.round(v*100)/100;
 function netTick(dt){
   if ((net.sendIn -= dt) > 0) return;
   net.sendIn = net.ws?.stats?.direct === false ? .09 : .05;
+  acRecord(); acTape();
   const w = state.weapons[state.currentSlot], p = player.pos;
   const aim = dancing() ? player.danceBack : player;   // в танце player.yaw крутит только камеру
   net.send({ t:'s', p:[r2(p.x), r2(p.y), r2(p.z), r2(aim.yaw), r2(aim.pitch), state.currentSlot === 'grenade' ? 'nade' : state.currentSlot,
@@ -8155,6 +8174,7 @@ function netTick(dt){
 }
 function netApply(b, [x, y, z, yaw, pitch, kind, gun, health, armor, dance, moves]){
   if (!b || !b.alive || owns(b)) return;
+  if (!(dance > 0)) acSpin(b, yaw, pitch);
   b.danceKind = moves ? 'signs' : 'rock';
   if (!(dance > 0)) b.dance = null; else if (b.dance == null || Math.abs(b.dance - dance) > .2) b.dance = +dance;
   const hurtNow = b.health !== health;
@@ -8177,6 +8197,108 @@ function netUpdate(b, dt){
   if (botDance(b, dt)) return;
   animateBot(b, Math.min(speed, 6), dt);
   if (speed > 3.2 && (b.stepDist = (b.stepDist || 0) + speed*dt) > 2.6) { b.stepDist = 0; SFX.play((b.foot = !b.foot) ? 'step' : 'step2', { pos:p }); }
+}
+
+// ===== АНТИЧИТ: каждый клиент сам проверяет чужие сообщения =====
+const acBuckets = {}, acStrikes = {};
+function acFlag(id){
+  if ((acStrikes[id] = (acStrikes[id] || 0) + 1) !== 5) return;
+  const a = actorById(id); if (a) addKillfeed(`⚠️ Подозрение на читы: ${nameTag(a)}`);
+}
+// урон больше возможного, чаще скорострельности или от чужого имени — не засчитывается
+function acHit(m, from){
+  if (m.by !== m.from && !(m.from === net.hostId && !from.human)) return false;
+  const w = m.info?.weapon, amount = Number(m.amount);
+  const gun = w !== 'knife' && Object.prototype.hasOwnProperty.call(WEAPONS, w) ? WEAPONS[w] : null;
+  const max = gun ? gunDamage(w, 'head', 0, 0) : { knife:65, grenade:105, molotov:10, snow:68 }[w];
+  if (!(amount > 0 && amount <= max)) return false;
+  const gap = gun ? gun.fireRate : { knife:550, grenade:500, molotov:200, snow:300 }[w];
+  const key = [m.by, m.victim, w].join(), now = performance.now();
+  const b = acBuckets[key] ||= { n:5, at:now };   // запас на лаги: до 5 сообщений пачкой
+  b.n = Math.min(5, b.n + (now - b.at)/(gap*.8)); b.at = now;
+  if (b.n < 1) return false;
+  b.n--; return true;
+}
+
+// ---- запись последних 30 секунд для раздела «Подозрения» ----
+const susTopic = nick => 'a2mobile/rep1/' + nick.toLowerCase();
+const nickOf = id => net.parts.find(p => p.id === id)?.nick || id;
+function acTape(){
+  const now = performance.now();
+  for (const a of [playerActor, ...state.bots]) {
+    a.tape ||= []; if (a.tape.length && now - a.tape[a.tape.length-1][0] < 95) continue;
+    const p = a.isPlayer ? player.pos : (a.netPos || a.group.position);
+    a.tape.push([now, r2(p.x), r2(p.z), r2(a.isPlayer ? player.yaw : a.yaw), r2((a.isPlayer ? player.pitch : a.pitch) || 0)]);
+    while (a.tape[0][0] < now - 30000) a.tape.shift();
+  }
+}
+function acNote(from, victim, verdict){
+  const now = performance.now();
+  from.shotLog = (from.shotLog || []).filter(s => s[0] > now - 30000); from.shotLog.push([now, victim, verdict]);
+}
+function acReport(a, why){
+  if (!a.human) return;
+  const now = performance.now(), ago = t => r2((t - now)/1000 + 30), list = [a, ...[playerActor, ...state.bots].filter(x => x !== a)];
+  const clip = { nick:nickOf(a.id), why, at:Date.now(),
+    who:list.map(x => ({ n:x.isPlayer ? nickOf(net.id) : x.human ? nickOf(x.id) : 'бот', f:(x.tape || []).map(([t, ...v]) => [ago(t), ...v]) })),
+    shots:(a.shotLog || []).map(([t, v, verdict]) => [ago(t), list.indexOf(actorById(v)), verdict]) };
+  publish([[susTopic(clip.nick), clip]]);
+}
+
+// хост убирает читера из комнаты (навсегда банит только админ из панели)
+function acKick(id, why){
+  const a = actorById(id);
+  if (!net.host || id === net.id || !a || a.acKicked) return;
+  a.acKicked = true; acReport(a, why); addKillfeed(`⛔ Кикнут за читы (${why}): ${nameTag(a)}`); net.ws?.kick?.(id);
+}
+// где кто был и куда смотрел последние 0.7 с
+function acRecord(){
+  const now = performance.now();
+  for (const a of [playerActor, ...state.bots]) {
+    const p = a.isPlayer ? player.pos : (a.netPos || a.group.position);
+    (a.hist ||= []).push({ at:now, x:p.x, y:p.y, z:p.z, yaw:a.isPlayer ? player.yaw : a.yaw });
+    while (a.hist[0].at < now - 700) a.hist.shift();
+  }
+}
+// стрелял ли он в сторону цели и была ли она видна: хватает любой пары недавних положений
+function acAim(from, target, w){
+  const A = from.hist || [], B = target.hist || [];
+  if (!A.length || !B.length) return 'ok';
+  let faced = false;
+  for (const a of A) for (const b of B) {
+    const dx = b.x - a.x, dz = b.z - a.z, dist = Math.hypot(dx, dz);
+    const off = Math.atan2(-dx, -dz) - a.yaw;
+    if (dist > 1.5 && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) > .5 + Math.atan(.6/dist)) continue;
+    faced = true;
+    if (w === 'knife') return 'ok';
+    for (const h of [1.6, 1.1]) for (const t of [1.66, 1, .4])
+      if (canSee(new THREE.Vector3(a.x, a.y+h, a.z), new THREE.Vector3(b.x, b.y+t, b.z))) return 'ok';
+  }
+  return faced ? 'wall' : 'aim';
+}
+// антиаим: невозможный наклон головы или долгая бешеная крутилка
+function acSpin(b, yaw, pitch){
+  if (!b.human) return;
+  if (Math.abs(pitch) > 1.6) return acKick(b.id, 'антиаим');
+  const now = performance.now(), d = yaw - b.yaw;
+  if (!b.spin || now - b.spin.at > 2000) b.spin = { at:now, sum:0 };
+  b.spin.sum += Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+  if (b.spin.sum > 40) acKick(b.id, 'крутилка');
+}
+function acShot(m, from, target){
+  if (!acHit(m, from)) { acNote(from, m.victim, 'damage'); return acFlag(m.from); }
+  const w = m.info.weapon, round = state.round, apply = () => { if (owns(target)) hurt(target, Number(m.amount), from, m.info); };
+  if (!from.human || w === 'grenade' || w === 'molotov' || w === 'snow') return apply();
+  // ждём 150 мс, чтобы успел дойти его поворот (иначе быстрый честный флик сочтём читом)
+  setTimeout(() => {
+    if (!net.match || state.round !== round) return;
+    const verdict = acAim(from, target, w);
+    acNote(from, m.victim, verdict);
+    if (verdict === 'ok') return apply();
+    const now = performance.now();
+    from.bad = (from.bad || []).filter(t => now - t < 10000); from.bad.push(now);
+    if (from.bad.length >= 4) acKick(from.id, verdict === 'wall' ? 'стрельба сквозь стены' : 'аимбот');
+  }, 150);
 }
 
 function netReceive(m){
@@ -8203,15 +8325,17 @@ function netReceive(m){
   else if (m.t === 'bots' && fromHost) { for (const [id, ...data] of m.list) netApply(actorById(id), data); if (Math.abs(state.roundTimer - m.time) > 1) state.roundTimer = m.time; }
   else if (m.t === 'shot') {
     const b = actorById(m.id); if (!b || b.isPlayer || !b.alive) return;
+    acNote(b, null, 'fire');
     if (m.w === 'knife') { b.swing = .3; SFX.play('swing', { pos:b.group.position }); }
     else { b.flashTime = .05; SFX.play(m.w, { pos:b.group.position, far:1.6 }); }
     b.spotted = 1.5; if (net.host) noise(b);
   } else if (m.t === 'hit') {
     const target = actorById(m.victim), from = actorById(m.by);
-    if (target && from && owns(target)) hurt(target, Number(m.amount) || 0, from, m.info);
+    if (target && from && (owns(target) || net.host)) acShot(m, from, target);
   } else if (m.t === 'die') {
     const b = actorById(m.victim), from = actorById(m.by);
-    if (b && !b.isPlayer && b.alive && from) { b.health = 0; killBot(b, from, m.info); if (from.isPlayer) showHit(true); }
+    if (b && !b.isPlayer && m.victim !== m.from && !(fromHost && !b.human)) acFlag(m.from);
+    else if (b && !b.isPlayer && b.alive && from) { b.health = 0; killBot(b, from, m.info); if (from.isPlayer) showHit(true); }
   } else if (m.t === 'nade') {
     const owner = actorById(m.id);
     if (owner && !owner.isPlayer) launchGrenade(new THREE.Vector3(...m.from_), new THREE.Vector3(...m.vel), owner, NADES[m.kind] ? m.kind : 'he', true);
@@ -9726,6 +9850,84 @@ function lineButton(row, label, action){
   const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.onclick = action; row.appendChild(b);
 }
 
+// ---- подозрения: админ ----
+let susList = [], susTimer;
+async function loadSus(){
+  admSay('Загружаю подозрения…');
+  const { found, reached } = await fetchOrders(['a2mobile/rep1/+']), best = {};
+  for (const { msg:c } of found) {   // данные с открытых серверов: проверяем всё
+    if (!validNick(String(c?.nick)) || !Array.isArray(c.who) || !Array.isArray(c.who[0]?.f) || !c.who[0].f.length || !Array.isArray(c.shots)) continue;
+    if (adm.dismissed?.[c.nick.toLowerCase() + c.at]) continue;
+    best[c.nick.toLowerCase()] = c;
+  }
+  susList = Object.values(best).sort((a,b) => b.at - a.at);
+  admSay(reached ? (susList.length ? '' : 'Подозрений нет') : 'Нет связи с серверами');
+  if (admView.sec === 'sus') renderSus();
+}
+function susDone(c, card){
+  (adm.dismissed ||= {})[c.nick.toLowerCase() + c.at] = 1; saveAdm();
+  publish([[susTopic(c.nick), null]]);
+  card.style.transition = 'transform .6s, opacity .6s'; card.style.transform = 'translateY(-120vh)'; card.style.opacity = 0;
+  setTimeout(() => { susList = susList.filter(x => x !== c); renderSus(); }, 600);
+}
+function susPlay(c, card){
+  clearInterval(susTimer);
+  card.querySelector('.sus-view')?.remove();
+  const view = document.createElement('div'); view.className = 'sus-view';
+  const cv = document.createElement('canvas'); cv.width = cv.height = 420; cv.style.cssText = 'width:100%;max-width:420px;background:#0b0e13;border-radius:10px';
+  const bar = document.createElement('input'); bar.type = 'range'; bar.min = 0; bar.max = 30; bar.step = .1; bar.style.width = '100%';
+  const start = Math.max(0, Number(c.who[0].f[0][0]) || 0); bar.value = start;
+  const info = document.createElement('div'); view.append(cv, bar, info); card.appendChild(view);
+  const g = cv.getContext('2d');
+  const at = (f, t) => { let r = null; for (const s of f || []) { if (s[0] > t) break; r = s; } return r && t - r[0] < 1 ? r : null; };
+  const draw = () => {
+    const t = Number(bar.value), me = at(c.who[0].f, t) || c.who[0].f[0], K = 420/50;
+    const X = x => 210 + (x - me[1])*K, Y = z => 210 + (z - me[2])*K;
+    g.clearRect(0, 0, 420, 420); g.font = '12px sans-serif';
+    c.who.forEach((w, i) => {
+      const s = at(w.f, t); if (!s) return;
+      const x = X(s[1]), y = Y(s[2]);
+      g.fillStyle = g.strokeStyle = i ? '#8b96a3' : '#ff4d4d';
+      g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.sin(s[3])*26, y - Math.cos(s[3])*26); g.stroke();
+      g.fillText(String(w.n).slice(0, 16), x + 7, y - 7);
+    });
+    for (const [time, v, verdict] of c.shots) {
+      if (t < time || t - time > .35) continue;
+      const to = at(c.who[v]?.f, t);
+      g.strokeStyle = { ok:'#4ade80', wall:'#f5a623', aim:'#ff4d4d', damage:'#d946ef', fire:'#ffffff' }[verdict] || '#fff';
+      g.lineWidth = 2; g.beginPath(); g.moveTo(X(me[1]), Y(me[2]));
+      if (to) g.lineTo(X(to[1]), Y(to[2])); else g.lineTo(X(me[1]) - Math.sin(me[3])*200, Y(me[2]) - Math.cos(me[3])*200);
+      g.stroke(); g.lineWidth = 1;
+    }
+    const prev = at(c.who[0].f, t - .2), d = prev ? me[3] - prev[3] : 0;
+    info.textContent = `${t.toFixed(1)} / 30 с • поворот ${Math.round(Math.abs(Math.atan2(Math.sin(d), Math.cos(d)))*180/Math.PI/.2)}°/с • наклон ${Math.round(me[4]*180/Math.PI)}°`;
+  };
+  bar.oninput = () => { clearInterval(susTimer); draw(); };
+  draw();
+  susTimer = setInterval(() => { if (!cv.isConnected || Number(bar.value) >= 30) return clearInterval(susTimer); bar.value = Number(bar.value) + .1; draw(); }, 100);
+}
+function renderSus(){
+  const list = $('susList'); list.textContent = '';
+  for (const c of susList) {
+    const card = document.createElement('div'); card.style.cssText = 'border:1px solid #2c3744;border-radius:12px;padding:10px;margin-bottom:10px';
+    const title = document.createElement('div'), name = document.createElement('b'); name.textContent = c.nick;
+    title.append(name, ` — ${String(c.why).slice(0, 40)}, ${new Date(c.at).toLocaleString('ru')}`);
+    const row = document.createElement('div'); row.className = 'adm-row';
+    card.append(title, row); list.appendChild(card);
+    lineButton(row, '▶ Запись', () => susPlay(c, card));
+    lineButton(row, 'Отпустить', () => { net.ws?.release?.(c.nick); admSay(`${c.nick} отпущен`); susDone(c, card); });
+    lineButton(row, 'Бан', async () => {
+      if (needKey()) return;
+      if (ADMIN_NICKS.includes(c.nick.toLowerCase())) return admSay('Себя забанить нельзя');
+      const rec = adm.bans[c.nick.toLowerCase()] = { nick:c.nick, ban:1, why:String(c.why).slice(0, 80), at:Date.now() };
+      saveAdm(); admSay('Баню…');
+      if (!await publish([[banTopic(c.nick), await banPacket(rec)]])) return admSay('Нет связи с серверами, нажми ещё раз');
+      SFX.play('upwin'); admSay(`${c.nick} забанен`); susDone(c, card);
+    });
+  }
+}
+
 // ---- промокоды: админ ----
 async function sendPromo(rec, done){
   saveAdm(); renderAdmin(); admSay('Отправляю…');
@@ -9826,15 +10028,17 @@ const CUBES = [
   { id:'gifts', icon:'🎁', name:'Скины и промокоды', text:'выдать, забрать, коды' },
   { id:'bans', icon:'⛔', name:'Бан и разбан', text:'по нику' },
   { id:'gems', icon:'💎', name:'Алмазы', text:'выдать за донат' },
-  ...Array(6).fill({ icon:'🔒', name:'Скоро', text:'пока пусто' })
+  { id:'sus', icon:'🕵️', name:'Подозрения', text:'кикнутые и записи' },
+  ...Array(5).fill({ icon:'🔒', name:'Скоро', text:'пока пусто' })
 ];
-function openSection(id){ admView.sec = id; admSay(''); renderAdmin(); $('admin').scrollTop = 0; }
+function openSection(id){ admView.sec = id; admSay(''); renderAdmin(); $('admin').scrollTop = 0; if (id === 'sus' && isAdmin) loadSus(); }
 function renderAdmin(){
   if (isPromo) { admView.sec = 'gifts'; admView.tab = 'promos'; }
   $('admKeyRow').hidden = !!adm.key; $('admForget').hidden = !adm.key; $('admBack').hidden = admView.sec === 'home' || isPromo;
   $('admTabs').hidden = isPromo;
-  for (const id of ['home','gifts','bans','gems']) $('adm_'+id).hidden = admView.sec !== id;
+  for (const id of ['home','gifts','bans','gems','sus']) $('adm_'+id).hidden = admView.sec !== id;
   if (admView.sec === 'bans') return renderBans();
+  if (admView.sec === 'sus') return renderSus();
   if (admView.sec === 'gems') return renderGems();
   if (admView.sec !== 'gifts') return;
   chips($('admTabs'), [['skins','Скины'], ['promos','Промокоды']], admView.tab, v => { admView.tab = v; renderAdmin(); });
@@ -9869,7 +10073,7 @@ if (isAdmin || isPromo) {
     if (cube.id) b.onclick = () => { SFX.play('ui'); openSection(cube.id); };
     $('admCubes').appendChild(b);
   }
-  $('prCreate').onclick = createPromo; $('prRandom').onclick = randomPromo; $('prCode').autocomplete = 'off';
+  $('susReload').onclick = loadSus; $('prCreate').onclick = createPromo; $('prRandom').onclick = randomPromo; $('prCode').autocomplete = 'off';
   $('banDo').onclick = () => admBan(true); $('banUndo').onclick = () => admBan(false);
   $('banNick').oninput = e => { admView.banNick = e.target.value.trim(); };
   $('banNick').onchange = renderAdmin;
