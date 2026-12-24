@@ -744,6 +744,53 @@ body:not(.editing) #bDrop.off{display:none}
   #upgrader .site-head{padding:3px 10px}#upgrader .site-tabs button{padding:5px 2px}#upgrader .site-body{padding:6px}
   #upgrader .site .up-wheel{width:130px;height:130px}#upgrader .site .up-title{margin-bottom:4px}
 }
+/* апгрейдер: фиолетовая тема по макету */
+#upgrader .site{--accent:#a855f7;color:#e9e0ff;background:radial-gradient(ellipse 45% 60% at 0 70%,#5b17c499,transparent),radial-gradient(ellipse 45% 60% at 100% 70%,#5b17c499,transparent),#0c0820}
+#upgrader .site-head,#upgrader .site-tabs{background:#100b28;border-color:#2b1d55}
+#upgrader .site-logo span{color:#c084fc}
+#upgrader .site-tabs button.on{color:#fff;border-color:#a855f7}
+#upgrader [data-page=upg]{display:flex;flex-direction:column;align-items:center;gap:8px}
+#upgrader [data-page=upg][hidden]{display:none}
+#upgrader [data-page=upg]>*{width:100%;box-sizing:border-box}
+#upgrader .up-title{justify-content:center;margin:0;font-size:12px}
+#upgrader .up-top{margin:0 auto}
+#upgrader .up-card{position:relative;margin-top:20px;min-height:130px;border:2px solid #38bdf8;border-radius:16px 16px 26px 16px;background:linear-gradient(160deg,#16163f,#0d0a26);box-shadow:0 0 18px #38bdf855,inset 0 0 24px #38bdf822}
+#upgrader #upTo{border-color:#a855f7;box-shadow:0 0 18px #a855f777,inset 0 0 24px #a855f733}
+#upgrader .up-card::before{content:'Ваш предмет';position:absolute;top:-22px;left:0;right:0;text-align:center;font-weight:700;color:#c4b5fd;font-size:14px}
+#upgrader #upTo::before{content:'Результат'}
+#upgrader .up-wheel{filter:drop-shadow(0 0 10px #a855f7)}
+#upgrader .up-ring,#upgrader .up-pointer{filter:hue-rotate(235deg) saturate(1.3)}
+#upgrader .up-auto{margin:0 auto;gap:8px}
+#upgrader .up-auto .chips button{min-width:58px;border-radius:10px;border:1px solid #4c2f8f;background:#150f35;color:#c4b5fd;font-weight:700}
+#upgrader .up-auto .chips button:active,#upgrader .up-auto .chips button.on{background:#6d28d9;color:#fff;border-color:#c084fc;box-shadow:0 0 12px #a855f7}
+#upgrader #btnUpgrade{width:min(340px,80%);padding:13px;border:0;font-size:16px;color:#fff;background:linear-gradient(90deg,#9333ea,#4338ca);clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%)}
+#upgrader #upResult:empty{display:none}
+#upgrader .up-lists{display:flex;flex-direction:column;gap:6px;max-width:none;padding:4px 10px 8px;border-radius:18px 18px 0 0;background:#0f0a28;border-top:1px solid #3b2577}
+#upgrader .up-lists>div{min-width:0}
+#upgrader .up-lists h3{color:#ddd0ff;margin:6px 0}
+#upgrader .up-grid{flex-wrap:nowrap;overflow-x:auto;padding:3px}
+#upgrader .up-grid .loot-card{flex:0 0 112px;border:1px solid #3b2a80;border-radius:10px;background:#14103a}
+#upgrader .up-grid .loot-card.on{outline:2px solid #c084fc;background:#2e1065;box-shadow:0 0 12px #a855f7}
+/* одна раскладка на ПК и телефоне: рисуется в 960px и масштабируется под экран */
+#upgrader .site .site-body{padding:0}
+#upgrader .site [data-page=upg]:not([hidden]){width:960px;margin:0 auto;padding:6px 10px;gap:6px}
+#upgrader .site [data-page=upg] .up-title{display:flex;position:absolute;left:10px;width:auto;margin:0;z-index:2}
+#upgrader .site [data-page=upg] .up-grid{display:flex;flex-wrap:nowrap;overflow-x:auto}
+#upgrader .site [data-page=upg] .up-title span{display:none}
+#upgrader .site [data-page=upg] .up-top{display:grid;grid-template-columns:270px 1fr 270px;gap:12px;align-items:center;max-width:none}
+#upgrader .site [data-page=upg] .up-card{grid-column:auto;grid-row:auto;max-width:none;min-height:190px;margin-top:22px}
+#upgrader .site [data-page=upg] .up-mid{grid-column:2;grid-row:1;gap:7px}
+#upgrader .site [data-page=upg] #upFrom{grid-column:1;grid-row:1}
+#upgrader .site [data-page=upg] #upTo{grid-column:3;grid-row:1}
+#upgrader .site [data-page=upg] .up-wheel{width:150px;height:150px}
+#upgrader .site [data-page=upg] .up-auto{flex-direction:column;gap:5px}
+#upgrader .site [data-page=upg] .up-auto .chips{flex-wrap:nowrap;margin:0;gap:5px}
+#upgrader .site [data-page=upg] .up-auto button{min-width:48px;padding:5px 8px}
+#upgrader .site [data-page=upg] #btnUpgrade{width:300px;padding:10px}
+#upgrader .site [data-page=upg] .up-lists{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#upgrader .site [data-page=upg] #upFilter{flex-wrap:nowrap;overflow-x:auto;margin:0 0 4px}
+#upgrader .site [data-page=upg] #upFilter button{flex:none;padding:3px 9px}
+#upgrader .site [data-page=upg] .up-note{display:none}
 </style>
 </head>
 <body>
@@ -886,17 +933,17 @@ body:not(.editing) #bDrop.off{display:none}
     <div class="up-card" id="upFrom"></div>
     <div class="up-mid">
       <div class="up-wheel"><div class="up-ring" id="upRing"></div><div class="up-num"><b id="upNum"></b><small id="upLabel"></small></div><div class="up-pointer" id="upPointer"></div></div>
+      <div class="up-auto"><div class="chips" id="upPct"></div><div class="chips" id="upMul"></div></div>
       <button class="btn btn-primary" id="btnUpgrade">Улучшить</button>
     </div>
     <div class="up-card" id="upTo"></div>
   </div>
-  <div class="up-auto"><div class="chips" id="upPct"></div><div class="chips" id="upMul"></div></div>
   <div id="upResult"></div>
   <div class="up-lists">
     <div><h3>Мои предметы</h3><div class="up-grid" id="upMine"></div></div>
     <div><h3>Выбери, что получить</h3><div class="chips" id="upFilter"></div><div class="up-grid" id="upTargets"></div></div>
   </div>
-  <p class="up-note">Предмет, который ты ставишь, уходит в любом случае. Победа, если стрелка остановилась на жёлтой дуге.</p>
+  <p class="up-note">Предмет, который ты ставишь, уходит в любом случае. Победа, если стрелка остановилась на фиолетовой дуге.</p>
       </div>
     </div>
     <div id="upUser"></div>
@@ -2552,7 +2599,7 @@ function paintUV(g, scale){
 }
 function buildParts(id, mats, uvScale){
   const g = new THREE.Group();
-  g.userData = {};
+  g.userData = { uvScale };
   for (const p of MODELS[id].parts) {
     const geom = partGeometry(p);
     if ((p.m === 's' || p.m === 'k' || p.m === 'v') && !p.st) paintUV(geom, uvScale);
@@ -2674,6 +2721,12 @@ function useImported(g, id){
     h.position.set(-turn*c.x*kk, y - (c.y + r[1])*kk, -f - (turn*c.z + r[0])*kk);
   }
   g.add(h);
+  // скин ложится той же раскладкой, что и на твоих прежних стволах (как paintUV)
+  h.updateMatrix(); const q = new THREE.Vector3(), k2 = g.userData.uvScale;
+  if (k2) for (const m of h.children) {
+    const P = m.imp.skinned.attributes.position, uv = m.imp.skinned.attributes.uv;
+    for (let i = 0; i < P.count; i++) { q.fromBufferAttribute(P, i).applyMatrix4(h.matrix); uv.setXY(i, -q.z*k2 + q.x*.5 + .5, q.y*k2*2 + .5); }
+  }
   // и ставим её так же вплотную к цевью новой модели
   if (left && Number.isFinite(left.gap)) { const low = bottomAt(g, left[1]); if (Number.isFinite(low)) left[2] = low + left.gap; }
 }
@@ -7519,7 +7572,7 @@ function autoPick(kind, value){
   say(`${off ? (kind === 'pct' ? `Ровно ${value}% не подобрать. ` : `Ровно x${value} не подобрать. `) : ''}Выбрано: ${lootName(it)} — x${times}, шанс ${chance}%`);
 }
 function autoButtons(){
-  for (const [box, title, kind, values] of [['upPct','Шанс','pct',[75,50,30]], ['upMul','Иксы','mul',[2,3,5,10,50]]]) {
+  for (const [box, title, kind, values] of [['upPct','Шанс','pct',[75,50,30]], ['upMul','Множитель:','mul',[2,3,5,10,50]]]) {
     if ($(box).firstChild) continue;
     $(box).innerHTML = `<b>${title}</b>`;
     for (const v of values) {
@@ -8834,6 +8887,9 @@ const NEWS = [
     'Револьвер, M4A4 и M4A1-S без скина стали обычными',
     'Загрузка всех моделей при входе и облегчённые модели, чтобы меньше лагало',
   ] },
+  { ver:103, items:[ 'Скины на новых моделях оружия ложатся так же, как на старых' ] },
+  { ver:104, items:[ 'Апгрейдер в новом фиолетовом оформлении' ] },
+  { ver:105, items:[ 'Апгрейдер на телефоне выглядит так же, как на ПК, и помещается на один экран' ] },
 ];
 const NEWS_VER = NEWS[NEWS.length - 1].ver;
 function showNews(){
@@ -9815,6 +9871,13 @@ if (isAdmin) {
     try { if (playerData.carl?.ready) { newAgent('T'); newAgent('CT'); } renderer.compile(wScene, camera); } catch (e) { console.warn(e); }
     cover.remove();
   })();
+}
+
+// апгрейдер: подгоняем масштаб под любой экран
+{
+  const body = $('siteBody'), page = body.querySelector('[data-page=upg]');
+  const fit = () => { if (body.clientWidth) page.style.zoom = Math.min(1.5, body.clientWidth / 960, body.clientHeight / 455); };
+  new ResizeObserver(fit).observe(body);
 }
 </script>
 </body>
