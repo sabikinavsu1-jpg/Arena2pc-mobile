@@ -7881,7 +7881,7 @@ function mqttOpen(url, topics, will, onMessage, onLost){
 }
 const ICE = { iceServers:[{ urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun.nextcloud.com:443'] }] };
 const SNAPSHOTS = ['s','bots'];
-const NET_V = 47;   // у всех в комнате должна быть одна версия игры
+const NET_V = 48;   // у всех в комнате должна быть одна версия игры
 // ведёт себя как WebSocket к server.py, только лобби ведёт сам хост прямо в игре.
 // Брокер нужен, чтобы найти друг друга; дальше игроки связываются напрямую (WebRTC), а если не вышло — через брокер
 function openRoom(code){
@@ -7983,12 +7983,11 @@ function openRoom(code){
       if (error) return post(m.from, { t:'error', error });
       const ct = players.filter(p => p.team === 'CT').length;
       players.push({ id:m.from, nick, team:ct <= players.length - ct ? 'CT' : 'T', look:cleanLook(m.look) });
-      // забаненных хост выкидывает, даже если у них в игре вырезан экран бана
-      fetchOrders([banTopic(nick)]).then(async ({ found }) => {
-        let best = null;
-        for (const { msg } of found) { const o = await readOrder(msg); if (o?.t === 'ban' && o.n === nick.toLowerCase() && !(best?.at >= o.at)) best = o; }
-        if (!best?.ban) return;
-        post(m.from, { t:'error', error:'Этот аккаунт забанен' });
+      // забаненных по нику или устройству хост выкидывает
+      (net.ids ||= {})[m.from] = m.ids;
+      acBanned(nick, m.ids).then(bad => {
+        if (!bad) return;
+        post(m.from, { t:'error', error:'Ты забанен' });
         players = players.filter(p => p.id !== m.from); drop(m.from); lobby();
       });
       return lobby();
@@ -8047,8 +8046,8 @@ function openRoom(code){
     const m = JSON.parse(text);
     if (m.t === 'join') {          // пароль никуда не отправляется, только ник
       if (hosting) { players = [{ id:me, nick:m.nick, team:'CT', look:m.look }]; return lobby(); }
-      let tries = 0; room.joinMsg = () => ({ t:'join', nick:m.nick, look:m.look, v:NET_V, from:me });
-      const ask = () => { if (++tries > 6) fail('Комната не найдена. Проверь код, и пусть хост не закрывает игру.'); else post('h', { t:'join', nick:m.nick, look:m.look, v:NET_V }); };
+      let tries = 0; room.joinMsg = () => ({ t:'join', nick:m.nick, look:m.look, v:NET_V, ids:acMe, from:me });
+      const ask = () => { if (++tries > 6) fail('Комната не найдена. Проверь код, и пусть хост не закрывает игру.'); else post('h', { t:'join', nick:m.nick, look:m.look, v:NET_V, ids:acMe }); };
       clearInterval(retry); retry = setInterval(ask, 2500); return ask();
     }
     if (m.t === 'team' || m.t === 'look') return hosting ? hostGot({ ...m, from:me }) : post('h', m);
@@ -8239,10 +8238,12 @@ function acNote(from, victim, verdict){
 function acReport(a, why){
   if (!a.human) return;
   const now = performance.now(), ago = t => r2((t - now)/1000 + 30), list = [a, ...[playerActor, ...state.bots].filter(x => x !== a)];
-  const clip = { nick:nickOf(a.id), why, at:Date.now(),
+  const clip = { nick:nickOf(a.id), why, at:Date.now(), ids:net.ids?.[a.id],
     who:list.map(x => ({ n:x.isPlayer ? nickOf(net.id) : x.human ? nickOf(x.id) : 'бот', f:(x.tape || []).map(([t, ...v]) => [ago(t), ...v]) })),
     shots:(a.shotLog || []).map(([t, v, verdict]) => [ago(t), list.indexOf(actorById(v)), verdict]) };
   publish([[susTopic(clip.nick), clip]]);
+  // крутилку банит сразу, если комнату держит сам админ
+  if (isAdmin && (why === 'антиаим' || why === 'крутилка')) acBan(clip);
 }
 
 // хост убирает читера из комнаты (навсегда банит только админ из панели)
@@ -8283,7 +8284,7 @@ function acSpin(b, yaw, pitch){
   const now = performance.now(), d = yaw - b.yaw;
   if (!b.spin || now - b.spin.at > 2000) b.spin = { at:now, sum:0 };
   b.spin.sum += Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
-  if (b.spin.sum > 40) acKick(b.id, 'крутилка');
+  if (b.spin.sum > 25) acKick(b.id, 'крутилка');
 }
 function acShot(m, from, target){
   if (!acHit(m, from)) { acNote(from, m.victim, 'damage'); return acFlag(m.from); }
@@ -9813,6 +9814,7 @@ async function admBan(ban, nick = admView.banNick.trim()){
   if (needKey()) return;
   if (!validNick(nick)) { admSay('Выбери или впиши ник'); SFX.play('deny'); return; }
   if (ADMIN_NICKS.includes(nick.toLowerCase()) || ADMIN_TG.includes(nick.toLowerCase())) { admSay('Себя забанить нельзя'); SFX.play('deny'); return; }
+  if (!ban) for (const k of adm.bans[nick.toLowerCase()]?.keys || []) publish([[devTopic(k), await banPacket({ nick:'dev:' + k, ban:0, why:'', at:Date.now() })]]);
   const rec = adm.bans[nick.toLowerCase()] = { nick, ban:ban ? 1 : 0, why:ban ? $('banWhy').value.trim() : '', at:Date.now() };
   saveAdm(); renderAdmin(); SFX.play('ui'); admSay(`Отправляю…`);
   const ok = await publish([[banTopic(nick), await banPacket(rec)]]);
@@ -9848,6 +9850,49 @@ function deleteButton(row, action){
 }
 function lineButton(row, label, action){
   const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.onclick = action; row.appendChild(b);
+}
+
+// ---- метки устройства и сети (только отпечатки, сами данные не отправляются) ----
+const acHash = s => { let a = 0x811c9dc5, b = 0x01000193; for (const c of 'a2m|' + s) { a = Math.imul(a ^ c.charCodeAt(0), 16777619); b = Math.imul(b ^ c.charCodeAt(0), 2246822519); } return (a>>>0).toString(16) + (b>>>0).toString(16); };
+const acMe = (() => {
+  const ids = {};
+  try { let d = localStorage.getItem('hvh_dev'); if (!d) localStorage.setItem('hvh_dev', d = Math.random().toString(36).slice(2) + Date.now().toString(36)); ids.dev = acHash(d); } catch {}
+  try {
+    const gl = document.createElement('canvas').getContext('webgl'), x = gl?.getExtension('WEBGL_debug_renderer_info');
+    ids.hw = acHash([Math.max(screen.width, screen.height), Math.min(screen.width, screen.height), devicePixelRatio, navigator.hardwareConcurrency, navigator.deviceMemory, x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : '', Intl.DateTimeFormat().resolvedOptions().timeZone].join());
+  } catch {}
+  try {
+    const pc = new RTCPeerConnection({ iceServers:[{ urls:'stun:stun.l.google.com:19302' }] });
+    pc.createDataChannel('ip');
+    pc.onicecandidate = e => { const m = /(\d+\.\d+\.\d+\.\d+) \d+ typ srflx/.exec(e.candidate?.candidate || ''); if (m) { ids.ip = acHash(m[1]); pc.close(); } };
+    pc.createOffer().then(o => pc.setLocalDescription(o));
+  } catch {}
+  return ids;
+})();
+const acKeys = ids => ['dev','hw','ip'].filter(k => /^[0-9a-f]{2,16}$/.test(ids?.[k])).map(k => `${k}-${ids[k]}`);
+const devTopic = key => 'a2mobile/dev1/' + key;
+// есть ли действующий бан на ник или на одну из меток (приказы подписаны ключом админа)
+async function acBanned(nick, ids){
+  const keys = acKeys(ids), names = [...(nick ? [nick.toLowerCase()] : []), ...keys.map(k => 'dev:' + k)];
+  if (!names.length) return false;
+  const { found } = await fetchOrders([...(nick ? [banTopic(nick)] : []), ...keys.map(devTopic)]), last = {};
+  for (const { msg } of found) { const o = await readOrder(msg); if (o?.t === 'ban' && names.includes(o.n) && !(last[o.n]?.at >= o.at)) last[o.n] = o; }
+  return Object.values(last).some(o => o.ban);
+}
+setTimeout(async () => { if (!isAdmin && await acBanned('', acMe)) showBan({ ban:1, why:'это устройство или сеть забанены' }); }, 4000);
+// бан из «Подозрений»: что именно банить, выбирает админ (adm.mode)
+const acMode = () => adm.mode ||= { name:true, hw:false, ip:false };
+async function acBan(c){
+  const nick = c.nick, low = nick.toLowerCase(), mode = acMode();
+  if (!adm.key || ADMIN_NICKS.includes(low) || ADMIN_TG.includes(low)) return false;
+  const keys = acKeys(c.ids).filter(k => !acKeys(acMe).includes(k) && (k.startsWith('ip-') ? mode.ip : mode.hw));
+  if (!mode.name && !keys.length) return false;
+  const at = Date.now(), why = String(c.why).slice(0, 80), rec = adm.bans[low] = { nick, ban:1, why, at, keys, name:mode.name };
+  saveAdm();
+  const list = [];
+  if (mode.name) list.push([banTopic(nick), await banPacket(rec)]);
+  for (const k of keys) list.push([devTopic(k), await banPacket({ nick:'dev:' + k, ban:1, why, at })]);
+  return publish(list);
 }
 
 // ---- подозрения: админ ----
@@ -9909,6 +9954,9 @@ function susPlay(c, card){
 }
 function renderSus(){
   const list = $('susList'); list.textContent = '';
+  const pick = document.createElement('div'); pick.className = 'adm-row'; pick.append('Банить: '); list.appendChild(pick);
+  for (const [k, label] of [['name','по нику'], ['hw','телефон'], ['ip','IP']])
+    lineButton(pick, (acMode()[k] ? '✅ ' : '⬜ ') + label, () => { acMode()[k] = !acMode()[k]; saveAdm(); renderSus(); });
   for (const c of susList) {
     const card = document.createElement('div'); card.style.cssText = 'border:1px solid #2c3744;border-radius:12px;padding:10px;margin-bottom:10px';
     const title = document.createElement('div'), name = document.createElement('b'); name.textContent = c.nick;
@@ -9916,13 +9964,11 @@ function renderSus(){
     const row = document.createElement('div'); row.className = 'adm-row';
     card.append(title, row); list.appendChild(card);
     lineButton(row, '▶ Запись', () => susPlay(c, card));
-    lineButton(row, 'Отпустить', () => { net.ws?.release?.(c.nick); admSay(`${c.nick} отпущен`); susDone(c, card); });
+    lineButton(row, 'Отпустить', () => { if (adm.bans[c.nick.toLowerCase()]?.ban) admBan(false, c.nick); net.ws?.release?.(c.nick); admSay(`${c.nick} отпущен`); susDone(c, card); });
     lineButton(row, 'Бан', async () => {
       if (needKey()) return;
-      if (ADMIN_NICKS.includes(c.nick.toLowerCase())) return admSay('Себя забанить нельзя');
-      const rec = adm.bans[c.nick.toLowerCase()] = { nick:c.nick, ban:1, why:String(c.why).slice(0, 80), at:Date.now() };
-      saveAdm(); admSay('Баню…');
-      if (!await publish([[banTopic(c.nick), await banPacket(rec)]])) return admSay('Нет связи с серверами, нажми ещё раз');
+      admSay('Баню…');
+      if (!await acBan(c)) return admSay('Не вышло: выбери, что банить, и проверь связь');
       SFX.play('upwin'); admSay(`${c.nick} забанен`); susDone(c, card);
     });
   }
