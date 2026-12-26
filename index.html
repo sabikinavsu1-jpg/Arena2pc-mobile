@@ -885,44 +885,7 @@ body.uppage #btnCases{display:none}
 @keyframes a2fade{from{opacity:0}}
 </style>
 </head>
-<body><style>
-#gw-gate{position:fixed;inset:0;z-index:2147483647;background:#0b0e13;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;text-align:center;padding:20px}
-#gw-gate a{color:#4ad1ff;font-size:18px;font-weight:700;text-decoration:underline}
-#gw-gate .gw-msg{font-size:13px;color:#8b96a3;max-width:320px}
-</style>
-<div id="gw-gate"></div>
-<script>
-(function(){
-  var ALLOWED_HOSTS = ['sabikinavsu1-jpg.github.io'];
-  var isAppWrapper = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '' || /^(capacitor|ionic|androidapp|content|about)/i.test(location.protocol);
-  var hostOk = isAppWrapper || ALLOWED_HOSTS.indexOf(location.hostname) !== -1;
-  var gate = document.getElementById('gw-gate');
-  if (!hostOk) {
-    gate.innerHTML = '<div style="font-size:20px;font-weight:700">Это не оригинальная страница игры</div>'
-      + '<div class="gw-msg">Играйте только с оригинального APK и сайта: sabikinavsu1-jpg.github.io/Arena2pc-mobile. ТГК @kokzb</div>';
-    return;
-  }
-  var CACHE_KEY = 'gw_sub_ok';
-  var ok = false;
-  try { ok = !!localStorage.getItem(CACHE_KEY); } catch(e) {}
-  if (ok) return;
-  gate.innerHTML = '<div style="font-size:20px;font-weight:700">Подпишитесь, чтобы продолжить играть в Arena2PC-mobile</div>'
-    + '<a href="https://t.me/kokzb" target="_blank" rel="noopener" id="gw-link">Открыть @kokzb</a>';
-  var went = false;
-  document.getElementById('gw-link').addEventListener('click', function(){ went = true; });
-  function backHere(){
-    if (!went || document.hidden) return;
-    try { localStorage.setItem(CACHE_KEY, '1'); } catch(e) {}
-    gate.remove();
-    document.removeEventListener('visibilitychange', backHere);
-    window.removeEventListener('focus', backHere);
-  }
-  document.addEventListener('visibilitychange', backHere);
-  window.addEventListener('focus', backHere);
-})();
-</script>
-
-<div id="menu">
+<body><div id="menu">
   <div id="sparks" aria-hidden="true"></div>
   <div id="lobbyTags"></div>
   <div class="topbar">
