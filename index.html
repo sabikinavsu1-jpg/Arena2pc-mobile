@@ -1295,36 +1295,6 @@ const _0x172126=_0x2d15;(function(_0x384ad0,_0x592608){const _0x47f562=_0x2d15,_
   const receive = netReceive;
   netReceive = m => { if (m.t === 'start') { P.clear(); banned.clear(); hits.length = 0; } if (!watch(m)) receive(m); };
 }
-
-// ---- ТЕСТЕР АНТИЧИТА (только админ, в релиз не заливать) ----
-if (isAdmin) {
-  let spin = false, away = null, a = 0;
-  const realSend = net.send;
-  net.send = function(m){
-    if (m.t === 's' && Array.isArray(m.p) && (spin || away !== null)) {
-      const p = m.p.slice(); if (away !== null) p[3] = away; else { p[3] = a += 2; p[4] = 1.4; }
-      m = { ...m, p };
-    }
-    return realSend.call(this, m);
-  };
-  const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:6px;top:45%;z-index:99999;display:flex;flex-direction:column;gap:6px';
-  const button = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.style.cssText = 'padding:8px;font:700 12px sans-serif;opacity:.85'; b.onclick = () => fn(b); box.appendChild(b); };
-  button('Тест крутилки: ВЫКЛ', b => { spin = !spin; b.textContent = 'Тест крутилки: ' + (spin ? 'ВКЛ' : 'ВЫКЛ'); });
-  button('Тест silent aim', () => {
-    const t = state.bots.find(x => x.human && x.alive);
-    if (!net.match || !t) return toast('Нужен матч с живым другом');
-    const dx = t.group.position.x - player.pos.x, dz = t.group.position.z - player.pos.z;
-    if (Math.hypot(dx, dz) <= 4) return toast('Отойди от друга подальше');
-    away = Math.atan2(dx, dz);   // смотрим в противоположную от него сторону
-    let n = 0;
-    const timer = setInterval(() => {
-      net.send({ t:'hit', to:t.id, victim:t.id, by:net.id, amount:1, info:{ weapon:'ak47' } });
-      if (++n === 4) { clearInterval(timer); setTimeout(() => away = null, 300); }
-    }, 700);
-  });
-  document.body.appendChild(box);
-}
 </script>
 </body>
 </html>
