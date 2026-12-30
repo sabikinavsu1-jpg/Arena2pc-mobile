@@ -2,8 +2,8 @@
  'use strict';
  const home = new URL('https://sabikinavsu1-jpg.github.io/Arena2pc-mobile/');
  const expected = {
-  "index.html": "574b9b6efa9f22042439c2891f7181b3aaf94ffa04a81c2698a35bdebae53a69",
-  "upgrader.html": "46a16f9d84104aa4fa06f3bb06eba2807d39d9d2dddfd229400458da06a08fb9"
+  "index.html": "827492df8723ef1661cebb470c660f505ee3003e80e6152f39ade123683f1b15",
+  "upgrader.html": "cbc66394b4919f8e5a208a11d30454750da21d7fe32550d57c7c3c101c0c852a"
 };
  const file = location.pathname === home.pathname ? 'index.html' :
    Object.keys(expected).find(name => location.pathname === home.pathname + name);
